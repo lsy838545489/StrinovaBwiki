@@ -120,7 +120,7 @@
   {
     "Type": "Projectile_Attack_SECCrystalloid_C",
     "Name": "Default__Projectile_Attack_SECCrystalloid_C",
-    "Flags": "RF_Public | RF_ClassDefaultObject | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
+    "Flags": "RF_Public | RF_Transactional | RF_ClassDefaultObject | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
     "Class": "BlueprintGeneratedClass'PM/Content/PaperMan/CyAbilities/SECAbilities/Crystalloid/Attack/Weapon/Projectile_Attack_SECCrystalloid.Projectile_Attack_SECCrystalloid_C'",
     "Package": "PM/Content/PaperMan/CyAbilities/SECAbilities/Crystalloid/Attack/Weapon/Projectile_Attack_SECCrystalloid",
     "Properties": {
@@ -151,10 +151,6 @@
         "ObjectPath": "PM/Content/PaperMan/CyAbilities/SECAbilities/Crystalloid/Attack/Weapon/Projectile_Attack_SECCrystalloid.10"
       },
       "TimeToDestroy": 0.1,
-      "AkConfig": {
-        "ObjectName": "AkProjectileConfig'AkProjectileConfigTrackingOrb'",
-        "ObjectPath": "PM/Content/WwiseAssets/AkConfigs/AkProjectileConfigTrackingOrb.0"
-      },
       "bSendEventOnHit": true,
       "bSendEventOnExplode": true,
       "bStopAttachToHitActor": false,
@@ -227,9 +223,34 @@
           "EventActions": []
         }
       ],
-      "TotalDuration": {
-        "Value": 0.5
-      }
+      "AssetEvents": [
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "RequireTags": {
+            "RequireTagType": "ERequireTagType::AND",
+            "bInverse": false,
+            "RequireAnyTags": [],
+            "IgnoreAllTags": [],
+            "RequireTags": [],
+            "IgnoreTags": []
+          },
+          "TriggerType": "ECySEventTriggerType::None",
+          "AssetTagContainers": [
+            {
+              "AttachComponentType": "EAttachComponentType::None",
+              "ResourceClassify": "ECyGCResourceClassify::Effect",
+              "MeshName": "None",
+              "AssetTagContainer": [
+                "Resource.Audio.Entry.A"
+              ],
+              "AssetTagStopContainer": [],
+              "DefaultAssetKey": 0,
+              "bAllowLoop": false
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -258,7 +279,6 @@
     },
     "Properties": {
       "InitStateQueue": [
-        "EAIStateType::Entry",
         "EAIStateType::Work",
         "EAIStateType::Leave",
         "EAIStateType::None"
@@ -297,6 +317,35 @@
           },
           "SubAtoms": [],
           "EventActions": []
+        }
+      ],
+      "AssetEvents": [
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "RequireTags": {
+            "RequireTagType": "ERequireTagType::AND",
+            "bInverse": false,
+            "RequireAnyTags": [],
+            "IgnoreAllTags": [],
+            "RequireTags": [],
+            "IgnoreTags": []
+          },
+          "TriggerType": "ECySEventTriggerType::None",
+          "AssetTagContainers": [
+            {
+              "AttachComponentType": "EAttachComponentType::None",
+              "ResourceClassify": "ECyGCResourceClassify::Effect",
+              "MeshName": "None",
+              "AssetTagContainer": [
+                "Resource.Audio.Work.A",
+                "Resource.Audio.Work.B"
+              ],
+              "AssetTagStopContainer": [],
+              "DefaultAssetKey": 0,
+              "bAllowLoop": true
+            }
+          ]
         }
       ],
       "TotalDuration": {

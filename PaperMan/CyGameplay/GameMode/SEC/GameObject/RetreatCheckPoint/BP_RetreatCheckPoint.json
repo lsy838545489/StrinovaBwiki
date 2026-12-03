@@ -8,7 +8,7 @@
     "Properties": {
       "SimpleConstructionScript": {
         "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
       }
     },
     "SuperStruct": {
@@ -16,6 +16,17 @@
       "ObjectPath": "/Script/PMGame"
     },
     "ChildProperties": [
+      {
+        "Type": "ObjectProperty",
+        "Name": "CyMark",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
+        "PropertyClass": {
+          "ObjectName": "Class'CyMarkComponent'",
+          "ObjectPath": "/Script/PMGame"
+        }
+      },
       {
         "Type": "ObjectProperty",
         "Name": "CySceneMapRetreatCheckPoint",
@@ -141,7 +152,7 @@
       },
       "PerceptionSystemComponent": {
         "ObjectName": "PMAIPerceptionStimuliSourceComponent'Default__BP_RetreatCheckPoint_C:PerceptionSystemComponent'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.14"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.15"
       },
       "bEnableAIMachineTickOnlyOverlap": true,
       "OverlapComp": {
@@ -154,8 +165,11 @@
       },
       "RootComponent": {
         "ObjectName": "SceneComponent'Default__BP_RetreatCheckPoint_C:Root'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.16"
-      }
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.17"
+      },
+      "Tags": [
+        "SCMapCanMarkItem"
+      ]
     }
   },
   {
@@ -170,17 +184,36 @@
     "Properties": {
       "bGenerateOverlapEvents": true,
       "BodyInstance": {
-        "ObjectType": "ECC_WorldStatic",
-        "CollisionProfileName": "OverlapAll",
+        "CollisionProfileName": "Custom",
         "CollisionResponses": {
           "ResponseArray": [
             {
-              "Channel": "WorldStatic",
+              "Channel": "WorldDynamic",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "PhysicsBody",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Vehicle",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Destructible",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Mesh",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Summon",
               "Response": "ECR_Overlap"
             },
             {
-              "Channel": "WorldDynamic",
-              "Response": "ECR_Overlap"
+              "Channel": "WorldStatic",
+              "Response": "ECR_Ignore"
             },
             {
               "Channel": "Pawn",
@@ -188,46 +221,22 @@
             },
             {
               "Channel": "Visibility",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Camera",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "PhysicsBody",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Vehicle",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Destructible",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Weapon",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Projectile",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Pickup",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Mesh",
-              "Response": "ECR_Overlap"
-            },
-            {
-              "Channel": "Mark",
               "Response": "ECR_Ignore"
             },
             {
-              "Channel": "Summon",
+              "Channel": "Camera",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Weapon",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Projectile",
+              "Response": "ECR_Ignore"
+            },
+            {
+              "Channel": "Pickup",
               "Response": "ECR_Overlap"
             }
           ]
@@ -235,7 +244,7 @@
       },
       "AttachParent": {
         "ObjectName": "SceneComponent'Default__BP_RetreatCheckPoint_C:Root'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.16"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.17"
       },
       "RelativeLocation": {
         "X": 0.0,
@@ -777,6 +786,25 @@
     }
   },
   {
+    "Type": "CyMarkComponent",
+    "Name": "CyMark_GEN_VARIABLE",
+    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'CyMarkComponent'",
+    "Outer": {
+      "ObjectName": "BlueprintGeneratedClass'BP_RetreatCheckPoint_C'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.0"
+    },
+    "Properties": {
+      "MarkType": "ECyMarkType::SCMapCanMarkItem",
+      "FixedMarkTargetName": {
+        "TableId": "/Game/PaperMan/CyTable/StringTable/ST_Mark.ST_Mark",
+        "Key": "TargetName_MainTarget3",
+        "SourceString": "常规撤离点",
+        "LocalizedString": "常规撤离点"
+      }
+    }
+  },
+  {
     "Type": "CyRetainComponent",
     "Name": "CyRetain_GEN_VARIABLE",
     "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
@@ -844,6 +872,7 @@
         "ObjectName": "ParticleSystem'FX_88qu_box_1'",
         "ObjectPath": "PM/Content/PaperMan/Effects/FX_NE/Scene/88qu/FX_88qu_box_1.18"
       },
+      "bIgnoreDistanceTickRate": true,
       "PrimaryComponentTick": {
         "bStartWithTickEnabled": false
       }
@@ -918,7 +947,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -927,10 +956,32 @@
       },
       "ComponentTemplate": {
         "ObjectName": "SceneComponent'BP_RetreatCheckPoint_C:DefaultSceneRoot_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.15"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.16"
       },
       "VariableGuid": "604BDB33-43977EB3-51ADA3BE-A8D6F0FC",
       "InternalVariableName": "DefaultSceneRoot"
+    }
+  },
+  {
+    "Type": "SCS_Node",
+    "Name": "SCS_Node_1",
+    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'SCS_Node'",
+    "Outer": {
+      "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
+    },
+    "Properties": {
+      "ComponentClass": {
+        "ObjectName": "Class'CyMarkComponent'",
+        "ObjectPath": "/Script/PMGame"
+      },
+      "ComponentTemplate": {
+        "ObjectName": "CyMarkComponent'BP_RetreatCheckPoint_C:CyMark_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.8"
+      },
+      "VariableGuid": "A9CBA25D-4F52373C-C6DDEEAE-B52DDFA9",
+      "InternalVariableName": "CyMark"
     }
   },
   {
@@ -940,7 +991,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -962,7 +1013,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -984,7 +1035,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1006,7 +1057,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1015,7 +1066,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySearchTargetsComponent'BP_RetreatCheckPoint_C:CySearchTargets_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.10"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.11"
       },
       "VariableGuid": "4B8D6553-4E5375DD-B866E5BA-B3E8D0EA",
       "InternalVariableName": "CySearchTargets"
@@ -1028,7 +1079,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1037,7 +1088,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "ParticleSystemComponent'BP_RetreatCheckPoint_C:FX_88qu_box_1_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.12"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.13"
       },
       "ParentComponentOrVariableName": "Root",
       "bIsParentComponentNative": true,
@@ -1052,7 +1103,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1061,7 +1112,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CyRetainComponent'BP_RetreatCheckPoint_C:CyRetain_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.8"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.9"
       },
       "VariableGuid": "EDDB7BC7-474BC9CF-A80B6F9A-65B2A330",
       "InternalVariableName": "CyRetain"
@@ -1074,7 +1125,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1083,7 +1134,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySkinComponent'BP_RetreatCheckPoint_C:CySkin_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.11"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.12"
       },
       "VariableGuid": "3E188104-4534521C-805004A0-66178A59",
       "InternalVariableName": "CySkin"
@@ -1096,7 +1147,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1105,7 +1156,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "ParticleSystemComponent'BP_RetreatCheckPoint_C:ParticleSystem_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.13"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.14"
       },
       "ParentComponentOrVariableName": "Root",
       "bIsParentComponentNative": true,
@@ -1120,7 +1171,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_RetreatCheckPoint_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1129,7 +1180,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySceneMapRetreatCheckPoint'BP_RetreatCheckPoint_C:CySceneMapRetreatCheckPoint_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.9"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.10"
       },
       "VariableGuid": "527292FD-400D3F47-9526FF8C-2F68698C",
       "InternalVariableName": "CySceneMapRetreatCheckPoint"
@@ -1148,82 +1199,90 @@
       "RootNodes": [
         {
           "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_2'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.23"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.25"
         },
         {
           "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_3'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.24"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_11'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.18"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_13'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.19"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_14'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.20"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_15'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.21"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_8'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.26"
         },
         {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_16'",
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_11'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.20"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_13'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.21"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_14'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.22"
         },
         {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_15'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.23"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_8'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.28"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_16'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.24"
+        },
+        {
           "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_6'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.25"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_1'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.19"
         }
       ],
       "AllNodes": [
         {
           "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_2'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.23"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_3'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.24"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_11'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.18"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_13'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.19"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_14'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.20"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_15'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.21"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_16'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.22"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_6'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.25"
         },
         {
-          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_8'",
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_3'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.26"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_11'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.20"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_13'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.21"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_14'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.22"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_15'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.23"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_16'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.24"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_6'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.27"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_8'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.28"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_1'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.19"
         }
       ],
       "DefaultSceneRootNode": {
         "ObjectName": "SCS_Node'BP_RetreatCheckPoint_C:SimpleConstructionScript_0.SCS_Node_0'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.17"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/GameObject/RetreatCheckPoint/BP_RetreatCheckPoint.18"
       }
     }
   }

@@ -8,7 +8,7 @@
     "Properties": {
       "SimpleConstructionScript": {
         "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
       }
     },
     "SuperStruct": {
@@ -16,6 +16,17 @@
       "ObjectPath": "/Script/PMGame"
     },
     "ChildProperties": [
+      {
+        "Type": "ObjectProperty",
+        "Name": "CyMark",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
+        "PropertyClass": {
+          "ObjectName": "Class'CyMarkComponent'",
+          "ObjectPath": "/Script/PMGame"
+        }
+      },
       {
         "Type": "ObjectProperty",
         "Name": "CySceneMapSCBossPortal",
@@ -204,7 +215,7 @@
       },
       "bGenerateOverlapEvents": true,
       "BodyInstance": {
-        "CollisionProfileName": "OverlapPawnOnly",
+        "CollisionProfileName": "OverlapOnlyPawnAndBlockMark",
         "CollisionResponses": {
           "ResponseArray": [
             {
@@ -253,10 +264,6 @@
             },
             {
               "Channel": "Mesh",
-              "Response": "ECR_Ignore"
-            },
-            {
-              "Channel": "Mark",
               "Response": "ECR_Ignore"
             },
             {
@@ -471,6 +478,25 @@
     }
   },
   {
+    "Type": "CyMarkComponent",
+    "Name": "CyMark_GEN_VARIABLE",
+    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'CyMarkComponent'",
+    "Outer": {
+      "ObjectName": "BlueprintGeneratedClass'BP_BossBattle_Portal_Enter_C'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.0"
+    },
+    "Properties": {
+      "MarkType": "ECyMarkType::SCMapCanMarkItem",
+      "FixedMarkTargetName": {
+        "TableId": "/Game/PaperMan/CyTable/StringTable/ST_Mark.ST_Mark",
+        "Key": "TargetName_MainTarget8",
+        "SourceString": "超阈截点",
+        "LocalizedString": "超阈截点"
+      }
+    }
+  },
+  {
     "Type": "CySceneMapSCBossPortalComponent",
     "Name": "CySceneMapSCBossPortal_GEN_VARIABLE",
     "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
@@ -518,7 +544,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -527,20 +553,20 @@
       },
       "ComponentTemplate": {
         "ObjectName": "SceneComponent'BP_BossBattle_Portal_Enter_C:DefaultSceneRoot_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.12"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.13"
       },
       "ChildNodes": [
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_1'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.14"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.15"
         },
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_3'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.19"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.20"
         },
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_4'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.20"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.21"
         }
       ],
       "VariableGuid": "97918556-40A20836-20A85481-79B097FA",
@@ -554,7 +580,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -563,7 +589,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "StaticMeshComponent'BP_BossBattle_Portal_Enter_C:StaticMesh_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.26"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.28"
       },
       "VariableGuid": "026425CE-485B7AA4-FB0DB5B7-AF6FEF0D",
       "InternalVariableName": "StaticMesh"
@@ -576,7 +602,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -598,7 +624,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -620,7 +646,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -642,7 +668,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -651,7 +677,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySkinComponent'BP_BossBattle_Portal_Enter_C:CySkin_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.11"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.12"
       },
       "VariableGuid": "7F406A8B-4863BAAA-335DC4AE-6AE85FAF",
       "InternalVariableName": "CySkin"
@@ -664,7 +690,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -686,7 +712,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -708,7 +734,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -730,7 +756,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -747,12 +773,34 @@
   },
   {
     "Type": "SCS_Node",
+    "Name": "SCS_Node_7",
+    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'SCS_Node'",
+    "Outer": {
+      "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
+    },
+    "Properties": {
+      "ComponentClass": {
+        "ObjectName": "Class'CyMarkComponent'",
+        "ObjectPath": "/Script/PMGame"
+      },
+      "ComponentTemplate": {
+        "ObjectName": "CyMarkComponent'BP_BossBattle_Portal_Enter_C:CyMark_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.10"
+      },
+      "VariableGuid": "3842081B-4DCB2C54-2F24C196-FD7B7FE7",
+      "InternalVariableName": "CyMark"
+    }
+  },
+  {
+    "Type": "SCS_Node",
     "Name": "SCS_Node_8",
     "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -761,7 +809,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySceneMapSCBossPortalComponent'BP_BossBattle_Portal_Enter_C:CySceneMapSCBossPortal_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.10"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.11"
       },
       "VariableGuid": "39DB2641-4CF1813D-AB40C3A0-31532B23",
       "InternalVariableName": "CySceneMapSCBossPortal"
@@ -774,7 +822,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.27"
     },
     "Properties": {
       "ComponentClass": {
@@ -802,94 +850,102 @@
       "RootNodes": [
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_0'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.13"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.14"
         },
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_2'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.18"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.19"
         },
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_5'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.21"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_6'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.22"
         },
         {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_6'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.23"
+        },
+        {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_9'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.24"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.26"
         },
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_12'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.15"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_13'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.16"
         },
         {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_14'",
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_13'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.17"
         },
         {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_14'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.18"
+        },
+        {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_8'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.23"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_7'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.24"
         }
       ],
       "AllNodes": [
         {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_0'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.13"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_1'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.14"
         },
         {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_2'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.18"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_3'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.19"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_4'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.20"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_5'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.21"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_6'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.22"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_9'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.24"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_12'",
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_1'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.15"
         },
         {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_13'",
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_2'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.19"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_3'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.20"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_4'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.21"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_5'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.22"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_6'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.23"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_9'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.26"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_12'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.16"
         },
         {
-          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_14'",
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_13'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.17"
         },
         {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_14'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.18"
+        },
+        {
           "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_8'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.23"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.25"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_7'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.24"
         }
       ],
       "DefaultSceneRootNode": {
         "ObjectName": "SCS_Node'BP_BossBattle_Portal_Enter_C:SimpleConstructionScript_0.SCS_Node_0'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.13"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/BossBattle/Object/Portal_Enter/BP_BossBattle_Portal_Enter.14"
       }
     }
   },

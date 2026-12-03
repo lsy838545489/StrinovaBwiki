@@ -8,7 +8,7 @@
     "Properties": {
       "SimpleConstructionScript": {
         "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
       }
     },
     "SuperStruct": {
@@ -18,6 +18,28 @@
     "ChildProperties": [
       {
         "Type": "ObjectProperty",
+        "Name": "CyMark",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
+        "PropertyClass": {
+          "ObjectName": "Class'CyMarkComponent'",
+          "ObjectPath": "/Script/PMGame"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "CySummonAnimation",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
+        "PropertyClass": {
+          "ObjectName": "Class'CySummonAnimationComponent'",
+          "ObjectPath": "/Script/ALSV4_CPP"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
         "Name": "CySceneMapRangeMask",
         "Flags": "RF_Public | RF_LoadCompleted",
         "ElementSize": 8,
@@ -25,28 +47,6 @@
         "PropertyClass": {
           "ObjectName": "Class'CySceneMapRangeMaskComponent'",
           "ObjectPath": "/Script/PMGame"
-        }
-      },
-      {
-        "Type": "ObjectProperty",
-        "Name": "StaticMesh_Leave",
-        "Flags": "RF_Public | RF_LoadCompleted",
-        "ElementSize": 8,
-        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
-        "PropertyClass": {
-          "ObjectName": "Class'StaticMeshComponent'",
-          "ObjectPath": "/Script/Engine"
-        }
-      },
-      {
-        "Type": "ObjectProperty",
-        "Name": "Capsule_Interact_Overlap",
-        "Flags": "RF_Public | RF_LoadCompleted",
-        "ElementSize": 8,
-        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
-        "PropertyClass": {
-          "ObjectName": "Class'CapsuleComponent'",
-          "ObjectPath": "/Script/Engine"
         }
       },
       {
@@ -73,13 +73,35 @@
       },
       {
         "Type": "ObjectProperty",
-        "Name": "CyAILeaveState",
+        "Name": "CyAIDeathState",
         "Flags": "RF_Public | RF_LoadCompleted",
         "ElementSize": 8,
         "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
         "PropertyClass": {
-          "ObjectName": "Class'CyAILeaveState'",
+          "ObjectName": "Class'CyAIDeathState'",
           "ObjectPath": "/Script/PMGame"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "SkeletalMesh",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
+        "PropertyClass": {
+          "ObjectName": "Class'SkeletalMeshComponent'",
+          "ObjectPath": "/Script/Engine"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "Capsule_Interact_Overlap",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
+        "PropertyClass": {
+          "ObjectName": "Class'CapsuleComponent'",
+          "ObjectPath": "/Script/Engine"
         }
       },
       {
@@ -102,17 +124,6 @@
         "PropertyClass": {
           "ObjectName": "Class'CyAIEntryState'",
           "ObjectPath": "/Script/PMGame"
-        }
-      },
-      {
-        "Type": "ObjectProperty",
-        "Name": "StaticMesh",
-        "Flags": "RF_Public | RF_LoadCompleted",
-        "ElementSize": 8,
-        "PropertyFlags": "BlueprintVisible | InstancedReference | NonTransactional",
-        "PropertyClass": {
-          "ObjectName": "Class'StaticMeshComponent'",
-          "ObjectPath": "/Script/Engine"
         }
       },
       {
@@ -179,7 +190,8 @@
     "Class": "BlueprintGeneratedClass'PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
     "Package": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation",
     "Properties": {
-      "bReplicates": true
+      "bReplicates": true,
+      "NetCullDistanceSquared": 1E+10
     }
   },
   {
@@ -192,8 +204,8 @@
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
     },
     "Properties": {
-      "CapsuleHalfHeight": 350.0,
-      "CapsuleRadius": 100.0,
+      "CapsuleHalfHeight": 300.0,
+      "CapsuleRadius": 180.0,
       "AreaClass": {
         "ObjectName": "Class'NavArea_Obstacle'",
         "ObjectPath": "/Script/NavigationSystem"
@@ -265,7 +277,7 @@
       "RelativeLocation": {
         "X": 0.0,
         "Y": 0.0,
-        "Z": 301.0
+        "Z": 260.0
       }
     }
   },
@@ -735,6 +747,22 @@
     }
   },
   {
+    "Type": "CyAIDeathState",
+    "Name": "CyAIDeathState_GEN_VARIABLE",
+    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'CyAIDeathState'",
+    "Outer": {
+      "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
+    },
+    "Properties": {
+      "bDisableCollision": false,
+      "bSendDestoryEvent": false,
+      "bDestroyOnEnd": false,
+      "bNetDormant": true
+    }
+  },
+  {
     "Type": "CyAIEntryState",
     "Name": "CyAIEntryState_GEN_VARIABLE",
     "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
@@ -744,31 +772,6 @@
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
     },
     "Properties": {
-      "HideMeshNames": [
-        "StaticMesh_Leave"
-      ],
-      "TotalDuration": {
-        "Value": 100000000.0
-      }
-    }
-  },
-  {
-    "Type": "CyAILeaveState",
-    "Name": "CyAILeaveState_GEN_VARIABLE",
-    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
-    "Class": "UScriptClass'CyAILeaveState'",
-    "Outer": {
-      "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
-    },
-    "Properties": {
-      "bSendDestroyEvent": false,
-      "bDestroyOnEnd": false,
-      "bDisableCollision": false,
-      "bNetDormant": true,
-      "HideMeshNames": [
-        "StaticMesh"
-      ],
       "TotalDuration": {
         "Value": 100000000.0
       }
@@ -794,9 +797,6 @@
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
     },
     "Properties": {
-      "HideMeshNames": [
-        "StaticMesh"
-      ],
       "TotalDuration": {
         "Value": 10.0
       }
@@ -845,6 +845,25 @@
     }
   },
   {
+    "Type": "CyMarkComponent",
+    "Name": "CyMark_GEN_VARIABLE",
+    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'CyMarkComponent'",
+    "Outer": {
+      "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
+    },
+    "Properties": {
+      "MarkType": "ECyMarkType::SCMapCanMarkItem",
+      "FixedMarkTargetName": {
+        "TableId": "/Game/PaperMan/CyTable/StringTable/ST_Mark.ST_Mark",
+        "Key": "TargetName_MainTarget9",
+        "SourceString": "空投呼叫站",
+        "LocalizedString": "空投呼叫站"
+      }
+    }
+  },
+  {
     "Type": "CySceneMapRangeMaskComponent",
     "Name": "CySceneMapRangeMask_GEN_VARIABLE",
     "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
@@ -856,6 +875,7 @@
     "Properties": {
       "ShowLimitDistance": 10000.0,
       "ToolTipID": 1019,
+      "SceneMapItemNameOption": "SceneMap_SC_AirDropCall",
       "StrategyName": {
         "Name": "SC_Strategy_SceneMapMask",
         "Group": "UIMapStrategy"
@@ -867,6 +887,19 @@
     "Name": "CySkin_GEN_VARIABLE",
     "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
     "Class": "UScriptClass'CySkinComponent'",
+    "Outer": {
+      "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
+    },
+    "Properties": {
+      "MeshTag": "SkeletalMesh"
+    }
+  },
+  {
+    "Type": "CySummonAnimationComponent",
+    "Name": "CySummonAnimation_GEN_VARIABLE",
+    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'CySummonAnimationComponent'",
     "Outer": {
       "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
@@ -889,7 +922,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -898,20 +931,16 @@
       },
       "ComponentTemplate": {
         "ObjectName": "SceneComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:DefaultSceneRoot_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.12"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.14"
       },
       "ChildNodes": [
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_14'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.17"
-        },
-        {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_6'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.22"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_7'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.23"
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_11'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.18"
         }
       ],
       "VariableGuid": "1ABE7865-49DAF1EE-270EDA9C-C2BFE1DF",
@@ -925,7 +954,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -934,7 +963,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CyAIEntryState'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyAIEntryState_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.4"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.5"
       },
       "VariableGuid": "9CA419E2-477B0DA1-879529BB-41D4E753",
       "InternalVariableName": "CyAIEntryState"
@@ -947,7 +976,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -964,12 +993,100 @@
   },
   {
     "Type": "SCS_Node",
-    "Name": "SCS_Node_12",
+    "Name": "SCS_Node_11",
     "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
+    },
+    "Properties": {
+      "ComponentClass": {
+        "ObjectName": "Class'SkeletalMeshComponent'",
+        "ObjectPath": "/Script/Engine"
+      },
+      "ComponentTemplate": {
+        "ObjectName": "SkeletalMeshComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SkeletalMesh_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.30"
+      },
+      "VariableGuid": "2F7494D7-407E5EAF-C2E48590-C236C9AD",
+      "InternalVariableName": "SkeletalMesh"
+    }
+  },
+  {
+    "Type": "SCS_Node",
+    "Name": "SCS_Node_13",
+    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'SCS_Node'",
+    "Outer": {
+      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
+    },
+    "Properties": {
+      "ComponentClass": {
+        "ObjectName": "Class'CyAIDeathState'",
+        "ObjectPath": "/Script/PMGame"
+      },
+      "ComponentTemplate": {
+        "ObjectName": "CyAIDeathState'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyAIDeathState_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.4"
+      },
+      "VariableGuid": "CA241B61-49FE3B6C-53089BB6-3261D565",
+      "InternalVariableName": "CyAIDeathState"
+    }
+  },
+  {
+    "Type": "SCS_Node",
+    "Name": "SCS_Node_15",
+    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'SCS_Node'",
+    "Outer": {
+      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
+    },
+    "Properties": {
+      "ComponentClass": {
+        "ObjectName": "Class'CyInteractComponent'",
+        "ObjectPath": "/Script/PMGame"
+      },
+      "ComponentTemplate": {
+        "ObjectName": "CyInteractComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyInteract_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.9"
+      },
+      "VariableGuid": "2CDBBC72-4AC5D50F-B05D738F-419E87A3",
+      "InternalVariableName": "CyInteract"
+    }
+  },
+  {
+    "Type": "SCS_Node",
+    "Name": "SCS_Node_16",
+    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'SCS_Node'",
+    "Outer": {
+      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
+    },
+    "Properties": {
+      "ComponentClass": {
+        "ObjectName": "Class'CyEventActionComponent'",
+        "ObjectPath": "/Script/PMGame"
+      },
+      "ComponentTemplate": {
+        "ObjectName": "CyEventActionComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyEventAction_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.8"
+      },
+      "VariableGuid": "78371F39-4221C584-A5430584-9F25B001",
+      "InternalVariableName": "CyEventAction"
+    }
+  },
+  {
+    "Type": "SCS_Node",
+    "Name": "SCS_Node_17",
+    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'SCS_Node'",
+    "Outer": {
+      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -978,32 +1095,10 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySceneMapRangeMaskComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CySceneMapRangeMask_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.10"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.11"
       },
-      "VariableGuid": "607DC5AF-48440970-CB0B10B1-BCE0B7A3",
+      "VariableGuid": "FAAB3736-4AA09B68-409D8694-D17C2AC8",
       "InternalVariableName": "CySceneMapRangeMask"
-    }
-  },
-  {
-    "Type": "SCS_Node",
-    "Name": "SCS_Node_14",
-    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
-    "Class": "UScriptClass'SCS_Node'",
-    "Outer": {
-      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
-    },
-    "Properties": {
-      "ComponentClass": {
-        "ObjectName": "Class'StaticMeshComponent'",
-        "ObjectPath": "/Script/Engine"
-      },
-      "ComponentTemplate": {
-        "ObjectName": "StaticMeshComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:StaticMesh_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.27"
-      },
-      "VariableGuid": "824774BF-4859B807-7537F99B-126A6AC9",
-      "InternalVariableName": "StaticMesh"
     }
   },
   {
@@ -1013,7 +1108,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1035,19 +1130,19 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
-        "ObjectName": "Class'CyAILeaveState'",
+        "ObjectName": "Class'CyMarkComponent'",
         "ObjectPath": "/Script/PMGame"
       },
       "ComponentTemplate": {
-        "ObjectName": "CyAILeaveState'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyAILeaveState_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.5"
+        "ObjectName": "CyMarkComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyMark_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.10"
       },
-      "VariableGuid": "4401CAFD-4FB3307D-E8646F9D-4607E1C0",
-      "InternalVariableName": "CyAILeaveState"
+      "VariableGuid": "0E255D32-41E8CA8A-AAD92BA8-0127771F",
+      "InternalVariableName": "CyMark"
     }
   },
   {
@@ -1057,41 +1152,19 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
-        "ObjectName": "Class'CyInteractComponent'",
-        "ObjectPath": "/Script/PMGame"
+        "ObjectName": "Class'CySummonAnimationComponent'",
+        "ObjectPath": "/Script/ALSV4_CPP"
       },
       "ComponentTemplate": {
-        "ObjectName": "CyInteractComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyInteract_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.9"
+        "ObjectName": "CySummonAnimationComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CySummonAnimation_GEN_VARIABLE'",
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.13"
       },
-      "VariableGuid": "E1CB1B82-4B6627F5-B0D350B9-27E849A4",
-      "InternalVariableName": "CyInteract"
-    }
-  },
-  {
-    "Type": "SCS_Node",
-    "Name": "SCS_Node_5",
-    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
-    "Class": "UScriptClass'SCS_Node'",
-    "Outer": {
-      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
-    },
-    "Properties": {
-      "ComponentClass": {
-        "ObjectName": "Class'CyEventActionComponent'",
-        "ObjectPath": "/Script/PMGame"
-      },
-      "ComponentTemplate": {
-        "ObjectName": "CyEventActionComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CyEventAction_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.8"
-      },
-      "VariableGuid": "632BDBA8-4EFBD6E8-F6FBAFA6-82EBDAAC",
-      "InternalVariableName": "CyEventAction"
+      "VariableGuid": "331E7D46-47DE8D6A-37C325B0-BE53AABD",
+      "InternalVariableName": "CySummonAnimation"
     }
   },
   {
@@ -1101,7 +1174,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1118,34 +1191,12 @@
   },
   {
     "Type": "SCS_Node",
-    "Name": "SCS_Node_7",
-    "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
-    "Class": "UScriptClass'SCS_Node'",
-    "Outer": {
-      "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
-    },
-    "Properties": {
-      "ComponentClass": {
-        "ObjectName": "Class'StaticMeshComponent'",
-        "ObjectPath": "/Script/Engine"
-      },
-      "ComponentTemplate": {
-        "ObjectName": "StaticMeshComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:StaticMesh_Leave_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.28"
-      },
-      "VariableGuid": "0520ADED-434F5013-66ADE79D-6CE3AD3E",
-      "InternalVariableName": "StaticMesh_Leave"
-    }
-  },
-  {
-    "Type": "SCS_Node",
     "Name": "SCS_Node_8",
     "Flags": "RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1154,7 +1205,7 @@
       },
       "ComponentTemplate": {
         "ObjectName": "CySkinComponent'BP_SharedEvent_Airdrop_Call_AirdropStation_C:CySkin_GEN_VARIABLE'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.11"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.12"
       },
       "VariableGuid": "C19952AD-48E26615-6D856BA4-4D873555",
       "InternalVariableName": "CySkin"
@@ -1167,7 +1218,7 @@
     "Class": "UScriptClass'SCS_Node'",
     "Outer": {
       "ObjectName": "SimpleConstructionScript'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.29"
     },
     "Properties": {
       "ComponentClass": {
@@ -1195,123 +1246,139 @@
       "RootNodes": [
         {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_0'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.13"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_8'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.24"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_9'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.25"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_10'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.15"
         },
         {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_8'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.27"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_9'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.28"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_10'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.17"
+        },
+        {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_1'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.14"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.16"
         },
         {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_2'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.18"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.23"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_3'",
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_13'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.19"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_4'",
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_15'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.20"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_5'",
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_16'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.21"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_12'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.16"
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_17'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.22"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_4'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.25"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_3'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.24"
         }
       ],
       "AllNodes": [
         {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_0'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.13"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_8'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.24"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_9'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.25"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_10'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.15"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_14'",
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_8'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.27"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_9'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.28"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_10'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.17"
         },
         {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_1'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.14"
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.16"
         },
         {
           "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_2'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.18"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_3'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.19"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_4'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.20"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_5'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.21"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_6'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.22"
-        },
-        {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_7'",
           "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.23"
         },
         {
-          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_12'",
-          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.16"
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_6'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.26"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_11'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.18"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_13'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.19"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_15'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.20"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_16'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.21"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_17'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.22"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_4'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.25"
+        },
+        {
+          "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_3'",
+          "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.24"
         }
       ],
       "DefaultSceneRootNode": {
         "ObjectName": "SCS_Node'BP_SharedEvent_Airdrop_Call_AirdropStation_C:SimpleConstructionScript_0.SCS_Node_0'",
-        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.13"
+        "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.15"
       }
     }
   },
   {
-    "Type": "StaticMeshComponent",
-    "Name": "StaticMesh_GEN_VARIABLE",
+    "Type": "SkeletalMeshComponent",
+    "Name": "SkeletalMesh_GEN_VARIABLE",
     "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
-    "Class": "UScriptClass'StaticMeshComponent'",
+    "Class": "UScriptClass'SkeletalMeshComponent'",
     "Outer": {
       "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
-    }
-  },
-  {
-    "Type": "StaticMeshComponent",
-    "Name": "StaticMesh_Leave_GEN_VARIABLE",
-    "Flags": "RF_Public | RF_Transactional | RF_ArchetypeObject | RF_WasLoaded | RF_LoadCompleted",
-    "Class": "UScriptClass'StaticMeshComponent'",
-    "Outer": {
-      "ObjectName": "BlueprintGeneratedClass'BP_SharedEvent_Airdrop_Call_AirdropStation_C'",
-      "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/MapEvent/SharedEvent/AirDrop_Call/Object/AirdropStation/BP_SharedEvent_Airdrop_Call_AirdropStation.0"
+    },
+    "Properties": {
+      "ClothingSimulationFactory": {
+        "ObjectName": "Class'ClothingSimulationFactoryNv'",
+        "ObjectPath": "/Script/ClothingSystemRuntimeNv"
+      },
+      "BodyInstance": {
+        "ObjectType": "ECC_WorldDynamic",
+        "CollisionEnabled": "ECollisionEnabled::QueryAndPhysics",
+        "CollisionProfileName": "BlockAllDynamic",
+        "CollisionResponses": {
+          "ResponseArray": []
+        }
+      }
     }
   }
 ]

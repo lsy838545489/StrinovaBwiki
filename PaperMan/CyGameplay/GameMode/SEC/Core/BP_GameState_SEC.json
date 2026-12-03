@@ -186,7 +186,8 @@
       "bUseGrenade": false,
       "bSupportSelectRole": true,
       "SECWeaponGradientDamageRule": {
-        "ReductionPerGradient": 0.45
+        "ReductionPerGradient": 0.3,
+        "MinDamageFactor": 0.5
       },
       "DefaultMapId": 4201,
       "ModeType": "EPMGameModeType::SEC",
@@ -589,6 +590,10 @@
         "DefaultValue": 9999.0,
         "PlatformOverrides": {}
       },
+      "MultiKillMonsterTypes": [
+        "ECyMonsterType::EliteMonster",
+        "ECyMonsterType::BossMonster"
+      ],
       "DefaultCustomGameMask": 4294957571,
       "DefaultCustomPlayerMask": 4294615099,
       "DefaultCustomGameMask_Mobile": 4294957571,
@@ -1263,6 +1268,9 @@
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/Core/BP_GameState_SEC.0"
     },
     "Properties": {
+      "TotalDuration": {
+        "Value": 30.0
+      },
       "Events": [
         {
           "PositionStart": 0.0,
@@ -1500,6 +1508,9 @@
       "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/Core/BP_GameState_SEC.0"
     },
     "Properties": {
+      "MonitorStateTypes": [
+        "EGStateType::FightLevelLoad"
+      ],
       "Events": [
         {
           "PositionStart": 0.0,
@@ -1543,7 +1554,67 @@
           "bEndWithState": false,
           "bNoSkipped": false,
           "Atom": {
+            "ObjectName": "Class'CyDataTrackAtomSCContainerSummaryData'",
+            "ObjectPath": "/Script/PMGame"
+          },
+          "SubAtoms": [],
+          "EventActions": []
+        },
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "bEndWithState": false,
+          "bNoSkipped": false,
+          "Atom": {
             "ObjectName": "Class'CyDataTrackAtomSCMatchItemData'",
+            "ObjectPath": "/Script/PMGame"
+          },
+          "SubAtoms": [],
+          "EventActions": []
+        },
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "bEndWithState": false,
+          "bNoSkipped": false,
+          "Atom": {
+            "ObjectName": "Class'CyDataTrackAtomMatchPlayerDataBase'",
+            "ObjectPath": "/Script/PMGame"
+          },
+          "SubAtoms": [],
+          "EventActions": []
+        },
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "bEndWithState": false,
+          "bNoSkipped": false,
+          "Atom": {
+            "ObjectName": "Class'CyDataTrackAtomGeneralRoundData'",
+            "ObjectPath": "/Script/PMGame"
+          },
+          "SubAtoms": [],
+          "EventActions": []
+        },
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "bEndWithState": false,
+          "bNoSkipped": false,
+          "Atom": {
+            "ObjectName": "Class'CyDataTrackAtomUsingFlowPlayerData'",
+            "ObjectPath": "/Script/PMGame"
+          },
+          "SubAtoms": [],
+          "EventActions": []
+        },
+        {
+          "PositionStart": 0.0,
+          "PositionEnd": 1.0,
+          "bEndWithState": false,
+          "bNoSkipped": false,
+          "Atom": {
+            "ObjectName": "Class'CyDataTrackAtomAntiCheatBase'",
             "ObjectPath": "/Script/PMGame"
           },
           "SubAtoms": [],
@@ -1741,7 +1812,7 @@
         "ObjectName": "CyGStateMonitor'BP_GameState_SEC_C:CyGStateMonitor_LoadLevel_BirthIsland_GEN_VARIABLE'",
         "ObjectPath": "PM/Content/PaperMan/CyGameplay/GameMode/SEC/Core/BP_GameState_SEC.18"
       },
-      "VariableGuid": "529919C7-44C1B287-380AF4A1-62EC0BA6",
+      "VariableGuid": "0875161E-41AC848B-E4261FB8-A95F021F",
       "InternalVariableName": "CyGStateMonitor_LoadLevel_BirthIsland"
     }
   },
