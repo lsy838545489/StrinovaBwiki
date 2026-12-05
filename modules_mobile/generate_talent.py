@@ -40,9 +40,12 @@ def export_talent_data():
     print("开始处理天赋(Talent)数据喵...")
 
     out_dir = os.path.join(DATA_ROOT, "data")
-    os.makedirs(out_dir, exist_ok=True)
-    json_path = os.path.join(out_dir, "Talent.json")
-    wiki_path = os.path.join(out_dir, "Talent.txt")
+    json_dir = os.path.join(out_dir, "json")
+    txt_dir = os.path.join(out_dir, "txt")
+    os.makedirs(json_dir, exist_ok=True)
+    os.makedirs(txt_dir, exist_ok=True)
+    json_path = os.path.join(json_dir, "Talent.json")
+    wiki_path = os.path.join(txt_dir, "Talent.txt")
 
     talent_data = load_json_file("Talent")
     if not talent_data:

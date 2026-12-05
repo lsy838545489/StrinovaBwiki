@@ -125,7 +125,7 @@ def export_zombie_talent_data():
     wiki_content = '\n'.join(wiki_lines)
 
     # 保存为 txt 文件
-    data_dir = Path(DATA_ROOT) / "data"
+    data_dir = Path(DATA_ROOT) / "data" / "txt"
     data_dir.mkdir(parents=True, exist_ok=True)
 
     output_path = data_dir / "zombie_talent_wiki_table.txt"

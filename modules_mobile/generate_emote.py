@@ -105,7 +105,7 @@ def export_emote_data():
                 added_get_data[Emote_id] = get_mapping[Emote_id]
 
         if added_get_data:
-            data_dir = os.path.join(DATA_ROOT, "data_mobile")
+            data_dir = os.path.join(DATA_ROOT, "data_mobile", "lua")
             _save_lua_only(data_dir, "Emote_Get_Added", added_get_data)
             print(f"✨ [Emote] 已将 {len(added_get_data)} 条新增数据的获得方式单独输出至 data_mobile/Emote_Get_Added.lua 喵！")
 

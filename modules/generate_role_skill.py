@@ -1,5 +1,7 @@
 # modules/generate_role_skill.py
-from utils.common import id_to_Role_name, load_json_file, save_data_file, format_lua_table, upload_wiki_data
+import os
+
+from utils.common import id_to_Role_name, load_json_file, save_data_file, format_lua_table, upload_wiki_data, data_output_dir
 
 def export_role_skill_data():
     print("开始处理角色技能数据...")
@@ -53,4 +55,4 @@ def export_role_skill_data():
 
     save_data_file("RoleSkill", output_data, fileType='json')
     save_data_file("RoleSkill", format_lua_table(output_data), fileType='lua')
-    upload_wiki_data( '模块:角色/SkillData', '.\\data\\RoleSkill.lua' )
+    upload_wiki_data( '模块:角色/SkillData', os.path.join(data_output_dir("lua"), "RoleSkill.lua") )

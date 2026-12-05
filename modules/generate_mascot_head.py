@@ -56,7 +56,7 @@ def export_mascot_head_data():
                 added_get_data[id] = get_mapping[id]
 
         if added_get_data:
-            data_dir = os.path.join(DATA_ROOT, "data")
+            data_dir = os.path.join(DATA_ROOT, "data", "lua")
             _save_lua_only(data_dir, "MascotHead_Get_Added", added_get_data)
             print(f"✨ [MascotHead] 已将 {len(added_get_data)} 条新增数据单独输出至 data/MascotHead_Get_Added.lua 喵！")
     print("头套（MascotHead）数据处理完成喵！")

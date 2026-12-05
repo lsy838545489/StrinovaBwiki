@@ -49,7 +49,7 @@ def export_hud_skin_data():
                 added_get_data[item_id] = get_mapping[item_id]
 
         if added_get_data:
-            data_dir = os.path.join(DATA_ROOT, "data_mobile")
+            data_dir = os.path.join(DATA_ROOT, "data_mobile", "lua")
             _save_lua_only(data_dir, "HudSkin_Get_Added", added_get_data)
             print(f"✨ [HudSkin] 已将 {len(added_get_data)} 条新增数据的获得方式单独输出至 data_mobile/HudSkin_Get_Added.lua 喵！")
 

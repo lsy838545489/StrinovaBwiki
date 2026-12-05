@@ -58,7 +58,7 @@ def export_change_background_data():
                 added_get_data[ChangeBg_id] = get_mapping[ChangeBg_id]
 
         if added_get_data:
-            data_dir = os.path.join(DATA_ROOT, "data")
+            data_dir = os.path.join(DATA_ROOT, "data", "lua")
             _save_lua_only(data_dir, "ChangeBg_Get_Added", added_get_data)
             print(f"✨ [ChangeBg] 已将 {len(added_get_data)} 条新增数据的获得方式单独输出至 data/ChangeBg_Get_Added.lua 喵！")
     print("房间背景(ChangeBackground)数据处理完成喵！")

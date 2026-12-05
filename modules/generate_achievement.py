@@ -1,7 +1,7 @@
 # modules/generate_achievement.py
 import os
 # 从 utils 导入
-from utils.common import id_to_Role_name, load_json_file, upload_wiki_data, format_lua_table, save_data_file
+from utils.common import id_to_Role_name, load_json_file, upload_wiki_data, format_lua_table, save_data_file, data_output_dir
 
 
 def export_achievement_data():
@@ -106,6 +106,6 @@ def export_achievement_data():
     save_data_file("RoleAchievement", output_data_role, fileType='json')
     save_data_file("RoleAchievement", format_lua_table(output_data_role), fileType='lua')
 
-    upload_wiki_data('模块:成就印迹/AchievementData', '.\\data\\Achievement.lua')
-    upload_wiki_data('模块:成就印迹/RoleAchievementData', '.\\data\\RoleAchievement.lua')
+    upload_wiki_data('模块:成就印迹/AchievementData', os.path.join(data_output_dir("lua"), "Achievement.lua"))
+    upload_wiki_data('模块:成就印迹/RoleAchievementData', os.path.join(data_output_dir("lua"), "RoleAchievement.lua"))
     print("成就与印迹数据更新完毕喵！")

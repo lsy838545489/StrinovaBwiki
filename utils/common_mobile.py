@@ -302,18 +302,31 @@ def format_lua_table(input_val, indent_level=0, is_root=True):
     return result
 
 
-def _save_full_files(output_dir, file_name, data):
-    """写出全量 JSON 和 Lua 文件"""
+def data_output_dir(ext, base_dir="data_mobile", create=True):
+    """按后缀二次分类的输出目录：GameOrganizeData/<base_dir>/<ext>。
+
+    例如 data_output_dir("lua")                   → GameOrganizeData/data_mobile/lua
+         data_output_dir("json", "data_old_mobile") → GameOrganizeData/data_old_mobile/json
+    """
+    path = os.path.join(DATA_ROOT, base_dir, ext)
+    if create:
+        os.makedirs(path, exist_ok=True)
+    return path
+
+
+def _save_full_files(json_dir, lua_dir, file_name, data):
+    """写出全量 JSON 和 Lua 文件（分别落到 json/ 与 lua/ 子目录）"""
     # 保存全量 JSON（作为下次运行时的旧数据对比参照）
-    with open(os.path.join(output_dir, f"{file_name}.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(json_dir, f"{file_name}.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=4)
 
     # 保存全量 Lua
-    _save_lua_only(output_dir, file_name, data)
+    _save_lua_only(lua_dir, file_name, data)
 
 
 def _save_lua_only(output_dir, file_name, data):
     """仅写出 Lua 文件"""
+    os.makedirs(output_dir, exist_ok=True)
     lua_str = format_lua_table(data)
     with open(os.path.join(output_dir, f"{file_name}.lua"), "w", encoding="utf-8") as f:
         f.write(lua_str)
@@ -324,23 +337,36 @@ def save_and_diff_data(file_name, new_data, id_key="id"):
     """
     data_dir = os.path.join(DATA_ROOT, "data_mobile")
     data_old_dir = os.path.join(DATA_ROOT, "data_old_mobile")
+    json_dir = data_output_dir("json", "data_mobile")
+    lua_dir = data_output_dir("lua", "data_mobile")
+    old_json_dir = data_output_dir("json", "data_old_mobile")
+    old_lua_dir = data_output_dir("lua", "data_old_mobile")
 
     os.makedirs(data_dir, exist_ok=True)
     os.makedirs(data_old_dir, exist_ok=True)
 
-    json_path = os.path.join(data_dir, f"{file_name}.json")
-    lua_path = os.path.join(data_dir, f"{file_name}.lua")
-    old_json_path = os.path.join(data_old_dir, f"{file_name}.json")
-    old_lua_path = os.path.join(data_old_dir, f"{file_name}.lua")
+    json_path = os.path.join(json_dir, f"{file_name}.json")
+    lua_path = os.path.join(lua_dir, f"{file_name}.lua")
+    old_json_path = os.path.join(old_json_dir, f"{file_name}.json")
+    old_lua_path = os.path.join(old_lua_dir, f"{file_name}.lua")
 
     old_data = None
 
-    # 1. 读取旧数据：优先从 data_mobile/ 读取并移动备份，若 data_mobile/ 没有则从 data_old_mobile/ 读取兜底
+    # 兼容旧版扁平目录：新后缀子目录没有、但 data_mobile/ 根下还有旧文件时，按旧文件迁移
+    if not os.path.exists(json_path):
+        legacy_json_path = os.path.join(data_dir, f"{file_name}.json")
+        if os.path.exists(legacy_json_path):
+            json_path = legacy_json_path
+            legacy_lua_path = os.path.join(data_dir, f"{file_name}.lua")
+            if os.path.exists(legacy_lua_path):
+                lua_path = legacy_lua_path
+
+    # 1. 读取旧数据：优先从 data_mobile/json/ 读取并移动备份，若没有则从 data_old_mobile/json/ 读取兜底
     if os.path.exists(json_path):
         try:
             with open(json_path, "r", encoding="utf-8") as f:
                 old_data = json.load(f)
-            # 移动覆盖到 data_old_mobile/
+            # 移动覆盖到 data_old_mobile/json/
             shutil.move(json_path, old_json_path)
             if os.path.exists(lua_path):
                 shutil.move(lua_path, old_lua_path)
@@ -354,20 +380,38 @@ def save_and_diff_data(file_name, new_data, id_key="id"):
             print(f"[{file_name}] 从 data_old_mobile/ 读取到了历史数据喵！")
         except Exception as e:
             print(f"[{file_name}] 读取 data_old_mobile 旧数据出错: {e}")
+    else:
+        # 兼容旧版扁平备份：把 data_old_mobile/<file>.json 归类到 data_old_mobile/json/ 后再读取
+        legacy_old_json_path = os.path.join(data_old_dir, f"{file_name}.json")
+        if os.path.exists(legacy_old_json_path):
+            try:
+                shutil.move(legacy_old_json_path, old_json_path)
+                legacy_old_lua_path = os.path.join(data_old_dir, f"{file_name}.lua")
+                if os.path.exists(legacy_old_lua_path):
+                    shutil.move(legacy_old_lua_path, old_lua_path)
+                print(f"[{file_name}] 旧版 data_old_mobile 文件已归类至后缀子目录喵！")
+            except Exception as e:
+                print(f"[{file_name}] 归类 data_old_mobile 旧文件出错: {e}")
+            if os.path.exists(old_json_path):
+                try:
+                    with open(old_json_path, "r", encoding="utf-8") as f:
+                        old_data = json.load(f)
+                except Exception as e:
+                    print(f"[{file_name}] 读取 data_old_mobile 旧数据出错: {e}")
 
     # 2. 比对数据提取纯新增项
     added_data = extract_added_by_id(old_data, new_data, id_key)
 
     # 3. 保存全量数据（保存 JSON 作为下次比对基准 + 全量 Lua）
-    _save_full_files(data_dir, file_name, new_data)
-    print(f"[{file_name}] 全量新数据已保存至 data_mobile/{file_name}.lua 喵！")
+    _save_full_files(json_dir, lua_dir, file_name, new_data)
+    print(f"[{file_name}] 全量新数据已保存至 data_mobile/lua/{file_name}.lua 喵！")
 
     # 4. 如果存在新增数据，仅单独输出 *_Added.lua 文件喵！
     if added_data:
         added_file_name = f"{file_name}_Added"
-        _save_lua_only(data_dir, added_file_name, added_data)
+        _save_lua_only(lua_dir, added_file_name, added_data)
         count = len(added_data) if isinstance(added_data, (dict, list)) else "若干"
-        print(f"✨ [{file_name}] 检测到 {count} 条纯新增数据，已单独输出至 data_mobile/{added_file_name}.lua 喵！")
+        print(f"✨ [{file_name}] 检测到 {count} 条纯新增数据，已单独输出至 data_mobile/lua/{added_file_name}.lua 喵！")
     else:
         print(f"[{file_name}] 与旧数据比对无新 ID 增加喵。")
 
@@ -450,17 +494,17 @@ def backup_existing_file(filePath):
         return False
 
     try:
-        # 3. 确保脚本根目录下的 data_old_mobile 目录存在
-        backupDir = os.path.join(DATA_ROOT, "data_old_mobile")
-        os.makedirs(backupDir, exist_ok=True)
+        # 3. 保留“后缀子目录/文件名”的相对结构：data_mobile/lua/x.lua → data_old_mobile/lua/x.lua
+        dataDir = os.path.join(DATA_ROOT, "data_mobile")
+        relPath = os.path.relpath(os.path.abspath(filePath), os.path.abspath(dataDir))
+        if relPath.startswith(".."):
+            relPath = os.path.basename(filePath)
+        backupPath = os.path.join(DATA_ROOT, "data_old_mobile", relPath)
+        os.makedirs(os.path.dirname(backupPath), exist_ok=True)
 
-        # 4. 只提取当前这一个文件的文件名 (例如 "ProfileData.json")
-        fileName = os.path.basename(filePath)
-        backupPath = os.path.join(backupDir, fileName)
-
-        # 5. 只移动这单份旧文件到 data_old_mobile 目录喵
+        # 4. 只移动这单份旧文件到 data_old_mobile 下同后缀子目录喵
         os.replace(filePath, backupPath)
-        print(f"检测到旧文件，已单独将 {fileName} 移动并覆盖至 data_old_mobile/{fileName} 喵！")
+        print(f"检测到旧文件，已单独将 {os.path.basename(filePath)} 移动并覆盖至 data_old_mobile/{relPath} 喵！")
         return True
 
     except Exception as e:

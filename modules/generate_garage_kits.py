@@ -58,7 +58,7 @@ def export_garage_kits_data():
                 added_get_data[id] = get_mapping[id]
 
         if added_get_data:
-            data_dir = os.path.join(DATA_ROOT, "data")
+            data_dir = os.path.join(DATA_ROOT, "data", "lua")
             _save_lua_only(data_dir, "GarageKits_Get_Added", added_get_data)
             print(f"✨ [GarageKits] 已将 {len(added_get_data)} 条新增数据的获得方式单独输出至 data/GarageKits_Get_Added.lua 喵！")
 

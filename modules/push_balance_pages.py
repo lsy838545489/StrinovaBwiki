@@ -8,6 +8,8 @@
 只做"新建"：若目标页面已存在且内容不同，默认拒绝覆盖，避免误伤线上内容。
 传 --force 才允许覆盖。
 
+赛季分片默认只推送最新两个赛季，旧赛季分片保持不变；传 --all-seasons 可推送全部。
+
 用法：
   python -m modules.push_balance_pages            # 检查后推送
   python -m modules.push_balance_pages --dry-run  # 只检查不写
@@ -26,7 +28,7 @@ if _PKG_ROOT not in sys.path:
 from utils.common import WIKI_ROOT, wiki_login  # noqa: E402
 
 # 分片粒度 = 模式 × 赛季，文件名形如 BalanceCards-排位-16.json
-SHARD_GLOB = os.path.join(WIKI_ROOT, "GameOrganizeData", "data", "BalanceCards-*.json")
+SHARD_GLOB = os.path.join(WIKI_ROOT, "GameOrganizeData", "data", "json", "BalanceCards-*.json")
 
 # 早期版本按模式整体分片（4 MB），现已被按赛季拆分取代，推送时顺手删除
 OBSOLETE_TITLES = [
@@ -35,11 +37,30 @@ OBSOLETE_TITLES = [
 ]
 
 
-def discover_shards():
-    pages = []
+# 每次只更新最新 N 个赛季的分片页（与 generate_balance_data.py 的赛季缓存策略一致）
+LATEST_SEASON_COUNT = 2
+
+
+def _season_of(stem):
+    """从「排位-16」这样的分片名里取赛季码。"""
+    return stem.rsplit("-", 1)[-1]
+
+
+def discover_shards(all_seasons=False):
+    entries = []
     for path in sorted(glob.glob(SHARD_GLOB)):
         name = os.path.basename(path)                      # BalanceCards-排位-16.json
         stem = name[len("BalanceCards-"):-len(".json")]    # 排位-16
+        entries.append((stem, path))
+
+    if not all_seasons:
+        codes = sorted({_season_of(stem) for stem, _ in entries},
+                       key=lambda c: int(c) if c.lstrip("-").isdigit() else 0)
+        keep = set(codes[-LATEST_SEASON_COUNT:]) if LATEST_SEASON_COUNT > 0 else set(codes)
+        entries = [(stem, path) for stem, path in entries if _season_of(stem) in keep]
+
+    pages = []
+    for stem, path in entries:
         pages.append({
             "title": f"MediaWiki:平衡数据-{stem}.json",
             "path": path,
@@ -50,10 +71,10 @@ def discover_shards():
     return pages
 
 
-PAGES = [
+PAGE_DEFS = [
     {
         "title": "模块:平衡数据/Default",
-        "path": os.path.join(WIKI_ROOT, "GameOrganizeData", "data", "BalanceDefault.lua"),
+        "path": os.path.join(WIKI_ROOT, "GameOrganizeData", "data", "lua", "BalanceDefault.lua"),
         "summary": "Bot：更新平衡数据默认切片（卡片视图首屏）",
         "allow_update": True,
     },
@@ -82,11 +103,11 @@ PAGES = [
     },
     {
         "title": "模块:平衡数据/Data",
-        "path": os.path.join(WIKI_ROOT, "GameOrganizeData", "data", "BalanceData.lua"),
+        "path": os.path.join(WIKI_ROOT, "GameOrganizeData", "data", "lua", "BalanceData.lua"),
         "summary": "Bot：更新平衡数据（表格视图保留）",
         "allow_update": True,
     },
-] + discover_shards()
+]
 
 
 def main():
@@ -94,6 +115,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="只检查，不写入")
     parser.add_argument("--force", action="store_true", help="允许覆盖已存在页面")
     parser.add_argument("--only", help="只推送标题包含该子串的页面（调试用）")
+    parser.add_argument("--all-seasons", action="store_true",
+                        help=f"推送全部赛季分片（默认只推送最新 {LATEST_SEASON_COUNT} 个赛季）")
     args = parser.parse_args()
 
     site = wiki_login()
@@ -102,7 +125,10 @@ def main():
         return 1
     print(f"✅ 登录态正常：{site.username}\n")
 
-    pages = PAGES
+    pages = PAGE_DEFS + discover_shards(args.all_seasons)
+    if not args.all_seasons:
+        print(f"（赛季缓存策略：只推送最新 {LATEST_SEASON_COUNT} 个赛季的分片，"
+              f"--all-seasons 可推送全部）\n")
     if args.only:
         pages = [p for p in pages if args.only in p["title"]]
         print(f"（--only {args.only} 过滤后剩 {len(pages)} 个页面）\n")

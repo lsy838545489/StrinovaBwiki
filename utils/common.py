@@ -29,8 +29,8 @@ sys.path.append(PROJECT_ROOT)
 
 # 5. 源数据路径，基于 WIKI_ROOT 拼接
 DEFAULT_FOLDERS = [
-    os.path.join(WIKI_ROOT, "GameSourceDataCN", "PaperMan", "CSV"),
-    os.path.join(WIKI_ROOT, "GameSourceDataCN", "PaperMan", "CyTable", "StringTable"),
+    os.path.join(WIKI_ROOT, "GameSourceDataCN_TYF", "PaperMan", "CSV"),
+    os.path.join(WIKI_ROOT, "GameSourceDataCN_TYF", "PaperMan", "CyTable", "StringTable"),
 ]
 
 # 导入所需模块
@@ -146,7 +146,8 @@ Weapon_en_name_to_cn_name = {
     "HK417": "枫鸣",
     "M1887": "潮音",
     "P90": "雨晦",
-    "CrossBow": "静风"
+    "CrossBow": "静风",
+    "ChargeRifle": "伏闪"
 }
 
 # 武器ID和武器中文名的映射
@@ -175,7 +176,8 @@ Weapon_id_to_cn_name = {
     10305001: "枫鸣",
     10604001: "潮音",
     10504001: "雨晦",
-    10306001: "静风"
+    10306001: "静风",
+    10205001: "伏闪"
 }
 
 # 稀有度ID和稀有度名称的映射
@@ -269,6 +271,59 @@ def upload_wiki_data(page_title, filename):
         print("登录失败，请检查 SESSDATA 是否有效")
 
 
+# ================= 废弃条目检测 =================
+# 游戏数据里的废弃条目会在**名称**后加括号标记，实测源数据里的写法只有两种：
+#   「轻型扩容弹匣 Ⅰ【废弃】」「【废弃】」「减速【废弃】」  → 756 处
+#   「秘纹（废弃）」「卡核素材（废弃）」                      → 84 处
+# 而**裸**「废弃」不能作为判据：源数据里「废弃弹药」（弹种名）、
+# 「在废弃工地里钻来钻去…」（描述文本）、「红皮局内彩蛋5-…(118,废弃)」（内部标记）
+# 都含这两个字但并非废弃条目，误判会漏掉正常数据。
+# 因此只认括号标记，另加「名称恰好就是『废弃』」的精确匹配。
+DEPRECATED_NAME_KEYWORDS = ("【废弃】", "（废弃）", "[废弃]")
+DEPRECATED_EXACT_NAMES = ("废弃", "已废弃")
+
+# 各脚本里条目名称字段的常见写法（按优先级依次尝试）
+_ROW_NAME_KEYS = (
+    "name", "Name", "title", "Title", "itemName", "ItemName",
+    "RoleName", "SkinName", "WeaponName", "DirectoryName",
+)
+
+
+def is_deprecated_name(name):
+    """按名称判定是否废弃条目喵"""
+    if not name:
+        return False
+    text = str(name).strip()
+    if any(k in text for k in DEPRECATED_NAME_KEYWORDS):
+        return True
+    return text in DEPRECATED_EXACT_NAMES
+
+
+def row_name(row):
+    """取一行数据里的名称（兼容各脚本不同的字段命名）"""
+    if not isinstance(row, dict):
+        return ""
+    for key in _ROW_NAME_KEYS:
+        val = row.get(key)
+        if isinstance(val, str) and val:
+            return val
+    return ""
+
+
+def filter_deprecated_rows(rows):
+    """剔除名称含「废弃」的条目 → (保留的列表, 被跳过的名称列表)"""
+    if not isinstance(rows, list):
+        return rows, []
+    kept, skipped = [], []
+    for row in rows:
+        name = row_name(row)
+        if is_deprecated_name(name):
+            skipped.append(name)
+        else:
+            kept.append(row)
+    return kept, skipped
+
+
 # Lua 保留关键字集合
 LUA_KEYWORDS = {
     "and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto",
@@ -348,72 +403,148 @@ def format_lua_table(input_val, indent_level=0, is_root=True):
     return result
 
 
-def _save_full_files(output_dir, file_name, data):
-    """写出全量 JSON 和 Lua 文件"""
+# 各数据目录对应的旧数据目录（用于自动备份）
+OLD_BASE_DIRS = {
+    "data": "data_old",
+    "data_sec": "data_old_sec",
+}
+
+
+def data_output_dir(ext, base_dir="data", create=True):
+    """按后缀二次分类的输出目录：GameOrganizeData/<base_dir>/<ext>。
+
+    例如 data_output_dir("lua")              → GameOrganizeData/data/lua
+         data_output_dir("json", "data_old") → GameOrganizeData/data_old/json
+    """
+    path = os.path.join(DATA_ROOT, base_dir, ext)
+    if create:
+        os.makedirs(path, exist_ok=True)
+    return path
+
+
+def _save_full_files(json_dir, lua_dir, file_name, data):
+    """写出全量 JSON 和 Lua 文件（分别落到 json/ 与 lua/ 子目录）"""
     # 保存全量 JSON（作为下次运行时的旧数据对比参照）
-    with open(os.path.join(output_dir, f"{file_name}.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(json_dir, f"{file_name}.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=4)
 
     # 保存全量 Lua
-    _save_lua_only(output_dir, file_name, data)
+    _save_lua_only(lua_dir, file_name, data)
 
 
 def _save_lua_only(output_dir, file_name, data):
     """仅写出 Lua 文件"""
+    os.makedirs(output_dir, exist_ok=True)
     lua_str = format_lua_table(data)
     with open(os.path.join(output_dir, f"{file_name}.lua"), "w", encoding="utf-8") as f:
         f.write(lua_str)
 
-def save_and_diff_data(file_name, new_data, id_key="id"):
+def save_and_diff_data(file_name, new_data, id_key="id", skip_deprecated=True, base_dir="data"):
     """
     保存数据并对比增量，增量数据仅导出 Lua 表文件喵！
+
+    skip_deprecated=True 时，落盘前会先剔除名称含「废弃」的条目
+    （见 is_deprecated_name），让所有导出脚本默认都跳过废弃数据。
+
+    base_dir 可指定 GameOrganizeData 下的数据目录，例如 "data_sec"。
     """
-    data_dir = os.path.join(DATA_ROOT, "data")
-    data_old_dir = os.path.join(DATA_ROOT, "data_old")
+    old_base_dir = OLD_BASE_DIRS.get(base_dir, base_dir + "_old")
+    data_dir = os.path.join(DATA_ROOT, base_dir)
+    data_old_dir = os.path.join(DATA_ROOT, old_base_dir)
+    json_dir = data_output_dir("json", base_dir)
+    lua_dir = data_output_dir("lua", base_dir)
+    old_json_dir = data_output_dir("json", old_base_dir)
+    old_lua_dir = data_output_dir("lua", old_base_dir)
 
     os.makedirs(data_dir, exist_ok=True)
     os.makedirs(data_old_dir, exist_ok=True)
 
-    json_path = os.path.join(data_dir, f"{file_name}.json")
-    lua_path = os.path.join(data_dir, f"{file_name}.lua")
-    old_json_path = os.path.join(data_old_dir, f"{file_name}.json")
-    old_lua_path = os.path.join(data_old_dir, f"{file_name}.lua")
+    # 0. 剔除废弃条目（在比对与保存之前，保证统计口径与落盘内容一致）
+    if skip_deprecated:
+        new_data, skipped_names = filter_deprecated_rows(new_data)
+        if skipped_names:
+            print(f"[{file_name}] 已跳过 {len(skipped_names)} 条废弃条目喵！")
+
+    json_path = os.path.join(json_dir, f"{file_name}.json")
+    lua_path = os.path.join(lua_dir, f"{file_name}.lua")
+    old_json_path = os.path.join(old_json_dir, f"{file_name}.json")
+    old_lua_path = os.path.join(old_lua_dir, f"{file_name}.lua")
 
     old_data = None
 
-    # 1. 读取旧数据：优先从 data/ 读取并移动备份，若 data/ 没有则从 data_old/ 读取兜底
+    # 兼容旧版扁平目录 / 旧 data 目录：新后缀子目录没有时按旧位置回退
+    if not os.path.exists(json_path):
+        legacy_dirs = [data_dir]
+        if base_dir != "data":
+            legacy_dirs += [os.path.join(DATA_ROOT, "data", "json"),
+                            os.path.join(DATA_ROOT, "data")]
+        for legacy_dir in legacy_dirs:
+            legacy_json_path = os.path.join(legacy_dir, f"{file_name}.json")
+            if os.path.exists(legacy_json_path):
+                json_path = legacy_json_path
+                legacy_lua_path = os.path.join(legacy_dir, f"{file_name}.lua")
+                if os.path.exists(legacy_lua_path):
+                    lua_path = legacy_lua_path
+                break
+
+    # 1. 读取旧数据：优先从当前目录读取并移动备份，若没有则从旧数据目录读取兜底
     if os.path.exists(json_path):
         try:
             with open(json_path, "r", encoding="utf-8") as f:
                 old_data = json.load(f)
-            # 移动覆盖到 data_old/
+            # 移动覆盖到 old_json_dir/
             shutil.move(json_path, old_json_path)
             if os.path.exists(lua_path):
                 shutil.move(lua_path, old_lua_path)
-            print(f"[{file_name}] 旧数据已备份至 data_old/ 目录喵！")
+            print(f"[{file_name}] 旧数据已备份至 {old_base_dir}/ 目录喵！")
         except Exception as e:
             print(f"[{file_name}] 备份旧数据时出错: {e}")
     elif os.path.exists(old_json_path):
         try:
             with open(old_json_path, "r", encoding="utf-8") as f:
                 old_data = json.load(f)
-            print(f"[{file_name}] 从 data_old/ 读取到了历史数据喵！")
+            print(f"[{file_name}] 从 {old_base_dir}/ 读取到了历史数据喵！")
         except Exception as e:
-            print(f"[{file_name}] 读取 data_old 旧数据出错: {e}")
+            print(f"[{file_name}] 读取 {old_base_dir} 旧数据出错: {e}")
+    else:
+        # 兼容旧版扁平备份：把旧数据目录下的文件归类到后缀子目录后再读取
+        legacy_old_dirs = [data_old_dir]
+        if base_dir != "data":
+            legacy_old_dirs += [os.path.join(DATA_ROOT, "data_old", "json"),
+                                os.path.join(DATA_ROOT, "data_old")]
+        for legacy_old_dir in legacy_old_dirs:
+            legacy_old_json_path = os.path.join(legacy_old_dir, f"{file_name}.json")
+            if not os.path.exists(legacy_old_json_path):
+                continue
+            try:
+                shutil.move(legacy_old_json_path, old_json_path)
+                legacy_old_lua_path = os.path.join(legacy_old_dir, f"{file_name}.lua")
+                if os.path.exists(legacy_old_lua_path):
+                    shutil.move(legacy_old_lua_path, old_lua_path)
+                print(f"[{file_name}] 旧版 {old_base_dir} 文件已归类至后缀子目录喵！")
+            except Exception as e:
+                print(f"[{file_name}] 归类 {old_base_dir} 旧文件出错: {e}")
+            if os.path.exists(old_json_path):
+                try:
+                    with open(old_json_path, "r", encoding="utf-8") as f:
+                        old_data = json.load(f)
+                except Exception as e:
+                    print(f"[{file_name}] 读取 {old_base_dir} 旧数据出错: {e}")
+            break
 
     # 2. 比对数据提取纯新增项
     added_data = extract_added_by_id(old_data, new_data, id_key)
 
     # 3. 保存全量数据（保存 JSON 作为下次比对基准 + 全量 Lua）
-    _save_full_files(data_dir, file_name, new_data)
-    print(f"[{file_name}] 全量新数据已保存至 data/{file_name}.lua 喵！")
+    _save_full_files(json_dir, lua_dir, file_name, new_data)
+    print(f"[{file_name}] 全量新数据已保存至 {base_dir}/lua/{file_name}.lua 喵！")
 
     # 4. 如果存在新增数据，仅单独输出 *_Added.lua 文件喵！
     if added_data:
         added_file_name = f"{file_name}_Added"
-        _save_lua_only(data_dir, added_file_name, added_data)
+        _save_lua_only(lua_dir, added_file_name, added_data)
         count = len(added_data) if isinstance(added_data, (dict, list)) else "若干"
-        print(f"✨ [{file_name}] 检测到 {count} 条纯新增数据，已单独输出至 data/{added_file_name}.lua 喵！")
+        print(f"✨ [{file_name}] 检测到 {count} 条纯新增数据，已单独输出至 {base_dir}/lua/{added_file_name}.lua 喵！")
     else:
         print(f"[{file_name}] 与旧数据比对无新 ID 增加喵。")
 
@@ -481,24 +612,32 @@ def extract_added_by_id(old_data, new_data, id_key="id"):
 
 def backup_existing_file(filePath):
     """
-    备份逻辑：只移动指定的目标文件到 data_old 目录喵！
+    备份逻辑：只移动指定的目标文件到 data_old 下同后缀的子目录喵！
     """
-    if not os.path.exists(filePath):
-        return True
-
     if not os.path.isfile(filePath):
-        print(f"警告：备份路径 {filePath} 不是单个文件（可能是目录），已拦截操作以防破坏数据喵！")
-        return False
+        # 兼容旧版扁平目录中的同名文件（迁移到 data_old/<后缀>/ 后重新归类）
+        legacyPath = os.path.join(DATA_ROOT, "data", os.path.basename(filePath))
+        if os.path.isfile(legacyPath):
+            filePath = legacyPath
+        elif os.path.exists(filePath):
+            print(f"警告：备份路径 {filePath} 不是单个文件（可能是目录），已拦截操作以防破坏数据喵！")
+            return False
+        else:
+            return True
 
     try:
-        backupDir = os.path.join(DATA_ROOT, "data_old")
-        os.makedirs(backupDir, exist_ok=True)
-
-        fileName = os.path.basename(filePath)
-        backupPath = os.path.join(backupDir, fileName)
+        dataDir = os.path.join(DATA_ROOT, "data")
+        # 保留“后缀子目录/文件名”的相对结构：data/lua/x.lua → data_old/lua/x.lua
+        relPath = os.path.relpath(os.path.abspath(filePath), os.path.abspath(dataDir))
+        if os.path.dirname(relPath) == "" or relPath.startswith(".."):
+            # 旧版扁平文件在 data/ 根下，按扩展名归类到 data_old/<后缀>/
+            relPath = os.path.join(os.path.splitext(filePath)[1].lstrip(".").lower(),
+                                   os.path.basename(filePath))
+        backupPath = os.path.join(DATA_ROOT, "data_old", relPath)
+        os.makedirs(os.path.dirname(backupPath), exist_ok=True)
 
         os.replace(filePath, backupPath)
-        print(f"检测到旧文件，已单独将 {fileName} 移动并覆盖至 GameOrganizeData/data_old/{fileName} 喵！")
+        print(f"检测到旧文件，已单独将 {os.path.basename(filePath)} 移动并覆盖至 GameOrganizeData/data_old/{relPath} 喵！")
         return True
     except Exception as e:
         print(f"移动备份文件 {filePath} 到 data_old 失败了喵！错误信息: {e}")
@@ -508,10 +647,11 @@ def save_data_file(fileName, data, fileType="json"):
     """
     通用导出与备份函数喵！
     """
-    outputDir = os.path.join(DATA_ROOT, "data")
+    fileType = fileType.lower()
+    outputDir = data_output_dir(fileType, "data")
     os.makedirs(outputDir, exist_ok=True)
 
-    fileExt = ".json" if fileType.lower() == "json" else ".lua"
+    fileExt = ".json" if fileType == "json" else ".lua"
     filePath = os.path.join(outputDir, f"{fileName}{fileExt}")
 
     # 1. 优先在内存中处理数据序列化，避免格式错误导致误触发备份喵
@@ -533,7 +673,7 @@ def save_data_file(fileName, data, fileType="json"):
     try:
         with open(filePath, "w", encoding="utf-8") as f:
             f.write(content)
-        print(f"成功保存新 {fileType.upper()} 文件至 data 目录: {os.path.basename(filePath)} 喵！")
+        print(f"成功保存新 {fileType.upper()} 文件至 data/{fileType} 目录: {os.path.basename(filePath)} 喵！")
         return True
     except Exception as e:
         print(f"写入文件失败了喵！错误信息: {e}")

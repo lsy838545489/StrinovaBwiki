@@ -1,4 +1,4 @@
-# modules/generate_balance_data.py
+# generate_balance_data.py
 """抓取卡拉彼丘官网「平衡数据」（角色胜率）并推送至 WIKI。
 
 数据来源（公开接口，无需登录）：
@@ -8,6 +8,10 @@
 产出：
   GameOrganizeData/data/BalanceData.json  全量数据（供比对/回溯）
   GameOrganizeData/data/BalanceData.lua   数据模块正文，推送到 模块:平衡数据/Data
+
+缓存策略：
+  每次运行只重新抓取最新两个赛季（BALANCE_LATEST_SEASONS 可调）；
+  更早赛季直接沿用本地已落盘的数据/分片，不重新抓取、不重写文件，WIKI 上也不变。
 
 接口注意事项（均为实测结论，勿改）：
   * /api/common/ide 只接受 POST + Content-Type: application/json；
@@ -27,7 +31,7 @@ import sys
 import time
 
 # 支持「直接运行本文件」与「经 main.py 调用」两种方式
-_PKG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_PKG_ROOT = os.path.dirname(os.path.abspath(__file__))
 if _PKG_ROOT not in sys.path:
     sys.path.insert(0, _PKG_ROOT)
 
@@ -79,6 +83,12 @@ FIXED_SEASON2 = "0"
 
 WIKI_PAGE_TITLE = "模块:平衡数据/Data"
 LOCAL_LUA_FILENAME = "BalanceData.lua"
+
+# 赛季级缓存：每次只重抓最新 N 个赛季，更早赛季直接沿用本地已落盘的数据
+LATEST_SEASON_COUNT = int(os.environ.get("BALANCE_LATEST_SEASONS", "2") or 2)
+
+# 项目最外层根目录（StrinovaBwiki），用于定位 GameOrganizeData
+_WIKI_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 # 抓取节流与重试
 SLEEP_BETWEEN = 0.85
@@ -245,6 +255,20 @@ def _build_max(side_max):
     return out
 
 
+def _season_sort_key(code):
+    """赛季码按数值排序（官网数组顺序不可靠：17/18 是后追加的）。"""
+    text = str(code)
+    return int(text) if text.lstrip("-").isdigit() else 0
+
+
+def _latest_season_codes(seasons, count=LATEST_SEASON_COUNT):
+    """需要重新抓取的赛季码：code 数值最大的 count 个；count<=0 时返回空集。"""
+    if count <= 0:
+        return set()
+    ordered = sorted(seasons, key=lambda s: _season_sort_key(s["code"]))
+    return {s["code"] for s in ordered[-count:]}
+
+
 def export_balance_data(limit=None, skip_upload=None, verbose=True):
     """主流程：抓取 → 组装 → 落盘 → 推送。返回统计信息字典。"""
     limit = LIMIT if limit is None else limit
@@ -255,9 +279,35 @@ def export_balance_data(limit=None, skip_upload=None, verbose=True):
     ranks = dims["rank"] + [{"code": "-255", "name": "全选"}]
     seasons = dims["season"]
 
+    # 赛季级缓存：读上次落盘的全量数据，旧赛季直接复用（不重新抓取）
+    cache_path = os.path.join(OUT_DIR or os.path.join(_WIKI_ROOT, "GameOrganizeData", "data", "json"),
+                              "BalanceData.json")
+    cached_data = {}
+    if os.path.exists(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                cached_data = json.load(f) or {}
+        except Exception as exc:  # noqa: BLE001 - 缓存损坏时降级为全部重抓
+            print(f"⚠️ 旧数据缓存读取失败，将全部重新抓取：{exc}")
+    cached_tree = cached_data.get("data") or {}
+    cached_meta = cached_data.get("meta") or {}
+
+    default_code = max(seasons, key=lambda s: _season_sort_key(s["code"]))["code"]
+    refresh_codes = _latest_season_codes(seasons) or {default_code}
+    fetch_codes, reused_codes = set(), set()
+    for season in seasons:
+        scode = season["code"]
+        if scode in refresh_codes or scode not in cached_tree:
+            fetch_codes.add(scode)
+        else:
+            reused_codes.add(scode)
+    if reused_codes:
+        print(f"赛季缓存：本次重抓 {sorted(fetch_codes, key=_season_sort_key)}，"
+              f"沿用 {sorted(reused_codes, key=_season_sort_key)}（{cache_path}）")
+
     combos = [
         (season["code"], mode["code"], rank["code"])
-        for season in seasons
+        for season in seasons if season["code"] in fetch_codes
         for mode in modes
         for rank in ranks
     ]
@@ -265,7 +315,7 @@ def export_balance_data(limit=None, skip_upload=None, verbose=True):
         combos = combos[:limit]
 
     print(f"开始抓取平衡数据：{len(combos)} 个组合"
-          f"（模式 {len(modes)} × 段位 {len(ranks)} × 赛季 {len(seasons)}）")
+          f"（模式 {len(modes)} × 段位 {len(ranks)} × 赛季 {len(fetch_codes)}）")
     if limit:
         print(f"⚠️ 已启用 BALANCE_LIMIT={limit}，仅抓取前 {len(combos)} 个组合")
 
@@ -307,6 +357,15 @@ def export_balance_data(limit=None, skip_upload=None, verbose=True):
         if index < len(combos):
             time.sleep(SLEEP_BETWEEN)
 
+    # 旧赛季数据原样并入（缓存命中时不做任何改动）
+    for scode in reused_codes:
+        body_tree[scode] = cached_tree[scode]
+    if reused_codes:
+        old_combos = [c for c in (cached_meta.get("combos") or [])
+                      if c.get("season") in reused_codes]
+        combos_meta = old_combos + combos_meta
+        combos_meta.sort(key=lambda c: _season_sort_key(c.get("season")))
+
     # 角色码 → 全名（只写一次；接口的 heroName 是简称，不一致时以 id_to_Role_name 为准）
     roles = {}
     unmapped = []
@@ -317,16 +376,20 @@ def export_balance_data(limit=None, skip_upload=None, verbose=True):
             unmapped.append(hero_id)
         roles[hero_id] = full_name or hero_ids[hero_id] or str(hero_id)
 
+    # 旧赛季的角色名沿用缓存，避免新数据缺失历史角色
+    for hero_id, name in (cached_meta.get("roles") or {}).items():
+        roles.setdefault(str(hero_id), name)
+
     if unmapped:
         print(f"⚠️ 以下角色码在 id_to_Role_name 中缺失，暂用接口简称：{unmapped}")
     else:
-        print(f"角色名映射：{len(roles)} 个角色码全部命中 id_to_Role_name 全名")
+        print(f"角色名映射：{len(hero_ids)} 个角色码全部命中 id_to_Role_name 全名")
 
     data = {
         "meta": {
             "updateTime": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "serial": serial,
-            "serverDate": resp_date,
+            "serial": serial or cached_meta.get("serial", ""),
+            "serverDate": resp_date or cached_meta.get("serverDate", ""),
             "source": IDE_URL,
             "fixed": {"map": FIXED_MAP, "season2": FIXED_SEASON2},
             "seasons": seasons,
@@ -351,8 +414,8 @@ def export_balance_data(limit=None, skip_upload=None, verbose=True):
         save_data_file("BalanceData", data, fileType="json")
         save_data_file("BalanceData", format_lua_table(data), fileType="lua")
         lua_path = os.path.normpath(os.path.join(
-            os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")),
-            "..", "GameOrganizeData", "data", LOCAL_LUA_FILENAME,
+            os.path.dirname(os.path.abspath(__file__)),
+            "..", "GameOrganizeData", "data", "lua", LOCAL_LUA_FILENAME,
         ))
 
     size = os.path.getsize(lua_path) if os.path.exists(lua_path) else 0
@@ -365,7 +428,8 @@ def export_balance_data(limit=None, skip_upload=None, verbose=True):
         print(f"✅ 已推送 {WIKI_PAGE_TITLE}")
 
     summary = {"combos": len(combos), "withData": ok, "empty": zero,
-               "bytes": size, "roles": len(roles)}
+               "bytes": size, "roles": len(roles),
+               "reusedSeasons": sorted(reused_codes, key=_season_sort_key)}
     print(f"完成：{summary}")
     return summary
 
@@ -474,6 +538,21 @@ DEFAULT_MODE = "5"       # 排位爆破
 DEFAULT_RANK = "-255"    # 全段位
 
 
+def _card_out_dir():
+    """卡片视图分片的落盘目录（与 utils.common 的 GameOrganizeData/data/json 一致）。"""
+    return OUT_DIR or os.path.join(_WIKI_ROOT, "GameOrganizeData", "data", "json")
+
+
+def _card_lua_dir():
+    """卡片视图默认切片的 Lua 落盘目录（GameOrganizeData/data/lua）。"""
+    return OUT_DIR or os.path.join(_WIKI_ROOT, "GameOrganizeData", "data", "lua")
+
+
+def _card_shard_name(mode_code, season_code):
+    """单个「模式 × 赛季」分片的文件名。"""
+    return f"BalanceCards-{SHARD_SUFFIX.get(mode_code, mode_code)}-{season_code}.json"
+
+
 def _dims_4d(dims):
     """把 setting 展开成四维选项列表（地图/段位都带「全选」）。"""
     return {
@@ -511,11 +590,37 @@ def export_card_view(dry_run=False):
     ranks = dims["rank"]
 
     # 默认赛季 = code 最大（官方数组顺序不可靠：17/18 是后追加的）
-    default_season = max(seasons, key=lambda s: int(s["code"]))["code"]
+    default_season = max(seasons, key=lambda s: _season_sort_key(s["code"]))["code"]
 
-    total = len(seasons) * len(modes) * len(maps) * len(ranks)
-    print(f"卡片视图导出：{total} 个切片"
-          f"（赛季 {len(seasons)} × 模式 {len(modes)} × 地图 {len(maps)} × 段位 {len(ranks)}）"
+    out_dir = _card_out_dir()
+    os.makedirs(out_dir, exist_ok=True)
+    lua_dir = _card_lua_dir()
+    os.makedirs(lua_dir, exist_ok=True)
+
+    # 赛季级缓存：只重抓最新两个赛季；更早赛季只要本地分片齐全就直接沿用（文件不重写）
+    refresh_codes = _latest_season_codes(seasons) or {default_season}
+    fetch_plan = {}
+    reused_codes = set()
+    for season in seasons:
+        scode = season["code"]
+        if scode in refresh_codes:
+            fetch_plan[scode] = True
+            continue
+        missing = [m["code"] for m in modes
+                   if not os.path.exists(os.path.join(out_dir, _card_shard_name(m["code"], scode)))]
+        fetch_plan[scode] = bool(missing)
+        if missing:
+            print(f"  ℹ️ 赛季{scode} 本地缺分片 {missing}，该赛季仍会重新抓取以补齐缓存")
+        else:
+            reused_codes.add(scode)
+
+    fetch_seasons = [s for s in seasons if fetch_plan[s["code"]]]
+    fetch_sorted = sorted((s["code"] for s in fetch_seasons), key=_season_sort_key)
+    reused_sorted = sorted(reused_codes, key=_season_sort_key)
+    total = len(fetch_seasons) * len(modes) * len(maps) * len(ranks)
+    print(f"卡片视图导出：本次抓取 {total} 个切片"
+          f"（赛季 {','.join(fetch_sorted)} × 模式 {len(modes)} × 地图 {len(maps)} × 段位 {len(ranks)}）"
+          f"｜沿用本地缓存 {','.join(reused_sorted) or '无'}"
           f"｜默认 = 赛季{default_season} 模式{DEFAULT_MODE} 地图{DEFAULT_MAP} 段位{DEFAULT_RANK}")
 
     # 维度可用性：某维度某取值在任意组合下出现过有数据的切片
@@ -545,6 +650,8 @@ def export_card_view(dry_run=False):
         idx = 0
         for season in seasons:
             scode = season["code"]
+            if not fetch_plan[scode]:
+                continue
             for mp in maps:
                 mpcode = mp["code"]
                 for rk in ranks:
@@ -594,6 +701,25 @@ def export_card_view(dry_run=False):
         print(f"  模式 {mcode}({mode['name']})：{idx} 个有效切片，"
               f"{len(shard['heroes'])} 个角色", flush=True)
 
+    # 沿用赛季的元信息从本地分片回填，保证新分片 meta 的可用维度/角色/职业完整
+    for scode in reused_sorted:
+        for mode in modes:
+            path = os.path.join(out_dir, _card_shard_name(mode["code"], scode))
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    meta_cached = (json.load(f) or {}).get("meta") or {}
+            except Exception as exc:  # noqa: BLE001
+                print(f"  ⚠️ 读取缓存分片失败 {os.path.basename(path)}：{exc}")
+                continue
+            for dim, codes in (meta_cached.get("usable") or {}).items():
+                for code in codes:
+                    usable.setdefault(dim, {})[code] = True
+            for hid, name in (meta_cached.get("roles") or {}).items():
+                roles.setdefault(str(hid), name)
+            for hid, job in (meta_cached.get("jobs") or {}).items():
+                jobs.setdefault(str(hid), job)
+            all_ids.update(str(hid) for hid in meta_cached.get("heroes") or [])
+
     # 用 utils.common 的全名覆盖官方简称
     for hid in list(roles):
         code = int(hid) if str(hid).isdigit() else hid
@@ -631,9 +757,6 @@ def export_card_view(dry_run=False):
 
     # ---- 落盘：每个「模式 × 赛季」一个 JSON 分片 ----
     # 不按模式整体分片：那样单文件 4 MB，浏览器拉取/解析都很吃力（实测）。
-    out_dir = OUT_DIR or os.path.normpath(os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "..", "GameOrganizeData", "data"))
-    os.makedirs(out_dir, exist_ok=True)
 
     # 把原来的按模式分片拆成按「模式 × 赛季」
     season_of_key = {}
@@ -694,12 +817,13 @@ def export_card_view(dry_run=False):
     # ---- 默认切片 Lua（服务端首屏） ----
     default_data = {"meta": common_meta, "slice": default_slice}
     lua_text = format_lua_table(default_data)
-    lua_path = os.path.join(out_dir, "BalanceDefault.lua")
+    lua_path = os.path.join(lua_dir, "BalanceDefault.lua")
     if not dry_run:
         with open(lua_path, "w", encoding="utf-8") as f:
             f.write(lua_text)
 
     print(f"\n汇总：空切片 {empty_slices}，角色 {len(roles)}，"
+          f"沿用赛季 {','.join(reused_sorted) or '无'}，"
           f"用时 {(time.time() - t0) / 60:.1f} 分钟")
     for fname, size, count in sorted(shard_report):
         print(f"  {fname:36s} {size / 1024:7.0f} KiB  {count:>3} 切片")

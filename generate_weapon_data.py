@@ -16,6 +16,11 @@ GAME_MODE_CURVE_FILE = os.path.join(Files_DIR, "CyAbilities", "Shared", "CurveTa
 # 整理数据目录：与 utils/common.py 的 DATA_ROOT 保持一致，统一落在 GameOrganizeData
 DATA_ROOT = os.path.join(WIKI_ROOT, "GameOrganizeData", "data")
 DATA_OLD_ROOT = os.path.join(WIKI_ROOT, "GameOrganizeData", "data_old")
+# 按文件后缀二次分类的子目录
+DATA_JSON_DIR = os.path.join(DATA_ROOT, "json")
+DATA_TXT_DIR = os.path.join(DATA_ROOT, "txt")
+DATA_CSV_DIR = os.path.join(DATA_ROOT, "csv")
+DATA_OLD_JSON_DIR = os.path.join(DATA_OLD_ROOT, "json")
 # =========================================================
 
 def compare_json_data(old_data, new_data, id_key="ID"):
@@ -82,9 +87,9 @@ def compare_json_data(old_data, new_data, id_key="ID"):
     return new_data if new_data != old_data else None
 
 def save_and_diff_json(file_name, new_data, id_key="ID"):
-    # 输出到 GameOrganizeData/data 与 data_old，与 utils/common.py 的 DATA_ROOT 保持一致
-    data_dir = DATA_ROOT
-    data_old_dir = DATA_OLD_ROOT
+    # 输出到 GameOrganizeData/data/json 与 data_old/json，与 utils/common.py 的目录规范保持一致
+    data_dir = DATA_JSON_DIR
+    data_old_dir = DATA_OLD_JSON_DIR
 
     os.makedirs(data_dir, exist_ok=True)
     os.makedirs(data_old_dir, exist_ok=True)
@@ -181,10 +186,6 @@ def generate_mediawiki_templates(nested_data_list, output_filepath):
     blocks = []
 
     for item in nested_data_list:
-        dir_name = item.get("DirectoryName", "")
-        weapon_id = item.get("ID", "")
-        weapon_name = item.get("WeaponName", "")
-
         lines = ["{{武器详细数据"]
         for wiki_param, json_key in param_mapping:
             val_obj = item.get(json_key)
@@ -197,9 +198,8 @@ def generate_mediawiki_templates(nested_data_list, output_filepath):
             lines.append(f"|{wiki_param}={val_str}")
         lines.append("}}")
 
-        header = f"<!-- 武器: {dir_name} ({weapon_name}) ID: {weapon_id} -->"
-        block_text = header + "\n" + "\n".join(lines)
-        blocks.append(block_text)
+        # 产物直接贴进页面，不写任何内部标识（目录名 / 枚举名 / ID）
+        blocks.append("\n".join(lines))
 
     full_text = "\n\n".join(blocks)
 
@@ -538,13 +538,13 @@ if not all_data:
 
 all_data.sort(key=lambda x: x.get("ID", 0))
 
-# 1. 导出 CSV 文件至 GameOrganizeData/data
+# 1. 导出 CSV 文件至 GameOrganizeData/data/csv
 df = pd.DataFrame(all_data)
 new_columns = {col: f"{col} ({CHINESE_MAP.get(col, col)})" for col in df.columns}
 df.rename(columns=new_columns, inplace=True)
 
-os.makedirs(DATA_ROOT, exist_ok=True)
-output_csv = os.path.join(DATA_ROOT, "weapons_summary.csv")
+os.makedirs(DATA_CSV_DIR, exist_ok=True)
+output_csv = os.path.join(DATA_CSV_DIR, "weapons_summary.csv")
 df.to_csv(output_csv, index=False, encoding='utf-8-sig')
 print(f"汇总数据已成功导出至 CSV 文件：{output_csv} 喵！")
 
@@ -554,6 +554,7 @@ nested_json_data = build_nested_json_data(all_data, CHINESE_MAP)
 # 3. 保存嵌套 JSON 并自动对比导出精炼差异 JSON
 save_and_diff_json("weapons_summary", nested_json_data, id_key="ID")
 
-# 4. 生成 Mediawiki 模板文本文件至 GameOrganizeData/data
-output_txt = os.path.join(DATA_ROOT, "weapons_wiki_template.txt")
+# 4. 生成 Mediawiki 模板文本文件至 GameOrganizeData/data/txt
+os.makedirs(DATA_TXT_DIR, exist_ok=True)
+output_txt = os.path.join(DATA_TXT_DIR, "weapons_wiki_template.txt")
 generate_mediawiki_templates(nested_json_data, output_txt)

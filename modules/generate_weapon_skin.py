@@ -124,7 +124,7 @@ def export_weapon_skin_data():
                             }
 
             if added_get_data:
-                data_dir = os.path.join(DATA_ROOT, "data")
+                data_dir = os.path.join(DATA_ROOT, "data", "lua")
                 _save_lua_only(data_dir, "WeaponSkin_Get_Added", added_get_data)
                 print(
                     f"✨ 已成功导出 {len(added_get_data)} 条新增数据！"

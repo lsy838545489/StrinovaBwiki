@@ -38,9 +38,12 @@ def export_role_proficiency_data():
     print("开始处理角色熟练度任务(RoleProficiencyTask)数据喵...")
 
     out_dir = os.path.join(DATA_ROOT, "data")
-    os.makedirs(out_dir, exist_ok=True)
-    out_json = os.path.join(out_dir, "RoleProficiencyTask.json")
-    out_wiki = os.path.join(out_dir, "RoleProficiencyTask.txt")
+    json_dir = os.path.join(out_dir, "json")
+    txt_dir = os.path.join(out_dir, "txt")
+    os.makedirs(json_dir, exist_ok=True)
+    os.makedirs(txt_dir, exist_ok=True)
+    out_json = os.path.join(json_dir, "RoleProficiencyTask.json")
+    out_wiki = os.path.join(txt_dir, "RoleProficiencyTask.txt")
 
     # 读取数据，兼容几种导出包装格式
     data = load_json_file(INPUT_NAME)

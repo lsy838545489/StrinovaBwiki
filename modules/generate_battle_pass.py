@@ -85,7 +85,7 @@ def export_battle_pass_task_data():
     lines.append("|}")
 
     # 保存文件到 data 目录
-    data_dir = os.path.join(DATA_ROOT, "data")
+    data_dir = os.path.join(DATA_ROOT, "data", "txt")
     os.makedirs(data_dir, exist_ok=True)
     output_path = os.path.join(data_dir, "赛季通行证挑战任务.txt")
 
@@ -95,7 +95,7 @@ def export_battle_pass_task_data():
     print(f"赛季挑战任务数据已成功保存至 data/赛季通行证挑战任务.txt 喵！")
 
 
-def export_battle_pass_data(target_season=18):
+def export_battle_pass_data(target_season=19):
     """主函数：同时处理战令奖励数据与赛季挑战任务数据喵！"""
     print(f"开始处理 Season {target_season} 战斗通行证（Battle Pass）数据喵...")
 
@@ -155,7 +155,7 @@ def export_battle_pass_data(target_season=18):
                     output.append(_parse_prize_item(prize, bp_id, is_free=False, dicts=dicts))
 
         # 4. 保存战令奖励数据
-        data_dir = os.path.join(DATA_ROOT, "data")
+        data_dir = os.path.join(DATA_ROOT, "data", "txt")
         os.makedirs(data_dir, exist_ok=True)
         output_file_path = os.path.join(data_dir, "赛季通行证奖励.txt")
 

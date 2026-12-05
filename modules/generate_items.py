@@ -95,7 +95,7 @@ def export_items_data():
                 added_get_data[id] = get_mapping[id]
 
         if added_get_data:
-            data_dir = os.path.join(DATA_ROOT, "data")
+            data_dir = os.path.join(DATA_ROOT, "data", "lua")
             _save_lua_only(data_dir, "Item_Get_Added", added_get_data)
             print(f"✨ [Item] 已将 {len(added_get_data)} 条新增数据单独输出至 data/Item_Get_Added.lua 喵！")
     print("道具(Item)数据处理完成喵！")
