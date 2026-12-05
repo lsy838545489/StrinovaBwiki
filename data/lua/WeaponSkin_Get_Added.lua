@@ -1,0 +1,98 @@
+return {
+	[10112110] = {
+		get = { "限时商城" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[15401102] = {
+		get = { "绝世好猫领养指南" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[15701102] = {
+		get = { "活动奖励" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[18701053] = {
+		get = { "绝世好猫领养指南" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[18802051] = {
+		get = { "绝世好猫领养指南" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108114] = {
+		get = { "定向重构" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108115] = {
+		get = { "活动奖励" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108116] = {
+		get = { "意识重构" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108118] = {
+		get = { "特别行动" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108119] = {
+		get = { "意识重构" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108120] = {
+		get = {},
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10108121] = {
+		get = {},
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10602115] = {
+		get = { "特别行动" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10305106] = {
+		get = { "特别行动" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10604104] = {
+		get = { "星轨共振" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+	[10504102] = {
+		get = { "限时商城" },
+		BabloCrystals = "",
+		Basestrings = "",
+		remark = "",
+	},
+}
