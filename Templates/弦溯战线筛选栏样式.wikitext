@@ -1,14 +1,7 @@
 {{#if:{{#varexists:弦溯战线筛选栏-css}} || {{#vardefine:弦溯战线筛选栏-css | 1 }}<bstyle>/*<pre>*/
-/* ===== 弦溯战线 · 图鉴筛选栏样式（筛选 + 排序） =====
-   物品图鉴与配件图鉴共用这一份样式。
-   筛选与排序都交给 [[Widget:CardSelectGallery]]：
-     · 筛选按钮 .cardSelectOption —— 读卡片上的 data-paramN
-     · 排序按钮 .cardSortOption   —— 读卡片上的 data-sort-<键>
-   排序写的是行内 order，不需要锚点、不走 :target；
-   脚本不执行时卡片保持模块输出的顺序（游戏内展示序）。
-   这里只补按钮尺寸与选中态，容器样式沿用 模板:筛选面板（它自带的 #css 在本站不生效）。 */
+/* 弦溯战线图鉴筛选栏样式（筛选 + 排序） */
 
-/* ---- 面板容器 ---- */
+/* 面板容器 */
 .gallery-filter {
     background: rgb(var(--klbq-surface-rgb) / .9);
     border-radius: 12px;
@@ -57,7 +50,7 @@
     list-style: none !important;
 }
 
-/* ---- 筛选 / 排序按钮（同款外形，行为由 data-* 区分） ---- */
+/* 筛选 / 排序按钮 */
 .gallery-filter__options .cardSelectOption,
 .gallery-filter__options .cardSortOption {
     cursor: pointer;
@@ -90,13 +83,13 @@
     content: " ▲";
 }
 
-/* ---- 窄屏 ---- */
+/* 窄屏 */
 @media screen and (max-width: 768px) {
     .gallery-filter { padding: 12px; border-radius: 8px; }
     .gallery-filter__label { width: 100%; text-align: left; line-height: 20px; font-size: .875rem; }
 }
 
-/* ---- 暗色模式 ---- */
+/* 暗色模式 */
 .client-js.wiki-dark-mode .gallery-filter {
     background: rgba(30, 41, 59, .8);
     border-color: rgba(14, 165, 233, .25);
@@ -107,5 +100,30 @@
 }
 .client-js.wiki-dark-mode .gallery-filter__label {
     color: var(--klbq-text-muted);
+}
+/* 暗色：排序按钮补三态 */
+.client-js.wiki-dark-mode .gallery-filter__options .cardSortOption {
+    background-color: rgba(30, 41, 59, .6);
+    color: var(--klbq-text-muted);
+    border-color: var(--klbq-border);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .3);
+}
+.client-js.wiki-dark-mode .gallery-filter__options .cardSortOption:hover {
+    background-color: rgba(14, 165, 233, .15);
+    color: var(--klbq-accent-hover);
+    border-color: var(--klbq-accent-hover);
+    box-shadow: 0 4px 12px rgba(0, 172, 193, .3);
+}
+.client-js.wiki-dark-mode .gallery-filter__options .cardSortOption.selected {
+    background-color: var(--klbq-accent-hover);
+    color: var(--klbq-on-accent);
+    border-color: var(--klbq-accent-hover);
+    filter: brightness(1.1);
+    box-shadow: 0 0 12px rgba(0, 172, 193, .5);
+}
+/* 悬停底色一并压掉 */
+.client-js.wiki-dark-mode .gallery-filter__options .cardSelectOption:hover,
+.client-js.wiki-dark-mode .gallery-filter__options .cardSortOption:hover {
+    background-color: rgba(14, 165, 233, .15);
 }
 /*</pre>*/</bstyle>}}

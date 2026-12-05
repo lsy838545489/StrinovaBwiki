@@ -1,0 +1,751 @@
+<includeonly><style>
+/* 升变掉落反向查询：按单件抽中率反查容器 */
+
+.sec-rev {
+    max-width: 720px;
+    margin: 0.6em 0 1.4em;
+    padding: 14px 16px 12px;
+    background: rgba(248, 249, 250, 0.88);
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+/* 说明条 */
+.sec-rev__hint {
+    display: block;
+    margin: 0 0 10px;
+    padding: 2px 0 2px 9px;
+    border-left: 3px solid rgba(0, 172, 193, 0.55);
+    font-size: 0.75rem;
+    color: var(--klbq-text-muted);
+    line-height: 1.7;
+}
+
+.sec-rev__box {
+    position: relative;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.sec-rev__input {
+    flex: 1 1 240px; min-width: 200px;
+    padding: 9px 12px 9px 34px;
+    font-size: 0.875rem; font-family: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 10px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 11px center;
+    background-size: 15px 15px;
+    color: #1e293b;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.18s, box-shadow 0.18s;
+}
+.sec-rev__input::placeholder { color: #b6c2d1; }
+.sec-rev__input:focus {
+    border-color: rgba(0, 172, 193, 0.55);
+    box-shadow: 0 0 0 3px rgba(0, 172, 193, 0.12);
+}
+
+/* 自定义下拉：portal 到 body，避免被卡片裁切 */
+.sec-rev__dd {
+    position: fixed; z-index: 9999;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: #fff;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    padding: 6px;
+}
+.sec-rev__dd[hidden] { display: none; }
+.sec-rev__dd-grp {
+    position: sticky; top: -6px; z-index: 1;
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 -6px; padding: 5px 12px;
+    font-size: 0.6875rem; font-weight: 800; color: var(--klbq-text-muted);
+    background: rgba(241, 245, 249, 0.97);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+.sec-rev__dd-opt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; font-size: 0.8125rem; color: #1e293b; cursor: pointer;
+    border-radius: 8px; line-height: 1.4;
+    transition: background 0.12s;
+}
+.sec-rev__dd-opt--on,
+.sec-rev__dd-opt:hover { background: rgba(0, 172, 193, 0.09); }
+.sec-rev__dd-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 下拉品级 chip */
+.sec-rev__dd-q {
+    flex: 0 0 auto;
+    font-size: 0.6875rem; font-weight: 800;
+    padding: 1px 6px; border-radius: 5px;
+    white-space: nowrap;
+}
+.sec-rev__dd-empty { padding: 12px; font-size: 0.8125rem; color: var(--klbq-text-subtle); text-align: center; }
+
+/* 状态行 */
+.sec-rev__status {
+    font-size: 0.75rem;
+    color: var(--klbq-text-subtle);
+    padding: 0 2px 8px;
+    line-height: 1.6;
+}
+.sec-rev__status:empty { display: none; }
+
+/* 结果列表 */
+.sec-rev__list { margin: 0; padding: 0; list-style: none; }
+.sec-rev__item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    transition: background 0.16s, border-color 0.16s;
+}
+.sec-rev__item + .sec-rev__item { margin-top: 2px; }
+@media (hover: hover) and (pointer: fine) {
+    .sec-rev__item:hover {
+        background: rgba(255, 255, 255, 0.75);
+        border-color: rgba(226, 232, 240, 0.95);
+    }
+}
+
+/* 排名徽章 */
+.sec-rev__rank {
+    flex: 0 0 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--klbq-text-muted);
+    font-size: 0.6875rem; font-weight: 800;
+    line-height: 24px; text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.sec-rev__item:nth-child(1) .sec-rev__rank { background: rgba(255, 197, 85, 0.28); color: #92400e; }
+.sec-rev__item:nth-child(2) .sec-rev__rank { background: rgba(148, 163, 184, 0.3); color: var(--klbq-text-muted); }
+.sec-rev__item:nth-child(3) .sec-rev__rank { background: rgba(247, 134, 83, 0.24); color: #9a3412; }
+
+/* 掉落源名 */
+.sec-rev__src {
+    flex: 1 1 180px; min-width: 0;
+    font-family: "Roboto Mono", monospace;
+    font-weight: 700;
+    color: #1e293b;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 类型徽章 */
+.sec-rev__tag {
+    flex: 0 0 auto;
+    font-size: 0.6875rem; font-weight: 700;
+    padding: 1px 8px; border-radius: 20px;
+    white-space: nowrap;
+}
+.sec-rev__tag--container { background: rgba(56, 138, 221, 0.12); color: #185FA5; }
+.sec-rev__tag--monster { background: rgba(213, 83, 126, 0.12); color: #993556; }
+.sec-rev__tag--boss { background: rgba(83, 74, 183, 0.12); color: #3c3489; }
+
+/* 品质色：色阶 1 优秀 … 6 传说 */
+.sec-rev__q {
+    flex: 0 0 auto;
+    font-size: 0.6875rem; font-weight: 800;
+    padding: 1px 6px; border-radius: 5px;
+    white-space: nowrap;
+}
+.sec-rev__q--1 { background: var(--item-quality-Initial); color: #334155; }
+.sec-rev__q--2 { background: var(--item-quality-Exquisite); color: #0b2545; }
+.sec-rev__q--3 { background: var(--item-quality-Superior); color: #3b0a4d; }
+.sec-rev__q--4 { background: var(--item-quality-Perfect); color: #4a3000; }
+.sec-rev__q--5 { background: var(--item-quality-Secret); color: #fff; }
+.sec-rev__q--6 { background: var(--item-quality-Legendary); color: #fff; }
+.sec-rev__q--7, .sec-rev__q--8 { background: var(--item-quality-Secret); color: #fff; }
+
+/* 池类型 */
+.sec-rev__pool { flex: 0 0 auto; font-size: 0.6875rem; color: var(--klbq-text-subtle); }
+.sec-rev__pool--must { color: var(--klbq-warn); font-weight: 800; }
+/* 专属徽标：前一档掉不到 */
+.sec-rev__ex {
+    flex: 0 0 auto;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(217, 119, 6, 0.4);
+    border-radius: 4px;
+    padding: 0 5px;
+    line-height: 1.6;
+}
+
+/* 抽中率 */
+.sec-rev__rate { flex: 0 0 112px; text-align: right; white-space: nowrap; }
+.sec-rev__bar {
+    display: inline-block; vertical-align: middle;
+    width: 62px; height: 6px;
+    background: rgba(148, 163, 184, 0.22);
+    border-radius: 3px; overflow: hidden;
+    margin-right: 7px;
+}
+.sec-rev__bar i {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, #22d3ee, #0e7490);
+    border-radius: 3px;
+}
+.sec-rev__pct {
+    font-size: 0.8125rem; font-weight: 800;
+    color: var(--klbq-accent-strong);
+    font-variant-numeric: tabular-nums;
+}
+.sec-rev__pct--max { color: var(--klbq-warn); }
+
+/* 空状态 */
+.sec-rev__empty {
+    padding: 18px 14px;
+    border: 1px dashed rgba(148, 163, 184, 0.45);
+    border-radius: 12px;
+    background: rgba(241, 245, 249, 0.6);
+    font-size: 0.8125rem;
+    color: var(--klbq-text-subtle);
+    text-align: center;
+    line-height: 1.7;
+}
+
+/* 暗色模式 */
+.client-js.wiki-dark-mode .sec-rev {
+    background: rgba(30, 41, 59, 0.88);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+.client-js.wiki-dark-mode .sec-rev__hint { color: var(--klbq-text-muted); border-left-color: rgba(94, 234, 212, 0.5); }
+.client-js.wiki-dark-mode .sec-rev__input {
+    background-color: rgba(15, 23, 42, 0.6);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: var(--klbq-text);
+    box-shadow: none;
+}
+.client-js.wiki-dark-mode .sec-rev__input:focus {
+    border-color: rgba(94, 234, 212, 0.55);
+    box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.12);
+}
+.client-js.wiki-dark-mode .sec-rev__dd {
+    background: var(--klbq-surface);
+    border-color: rgba(148, 163, 184, 0.25);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.client-js.wiki-dark-mode .sec-rev__dd-grp {
+    background: rgba(51, 65, 85, 0.97);
+    color: var(--klbq-text-muted);
+    border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+.client-js.wiki-dark-mode .sec-rev__dd-opt { color: var(--klbq-text); }
+.client-js.wiki-dark-mode .sec-rev__dd-opt--on,
+.client-js.wiki-dark-mode .sec-rev__dd-opt:hover { background: rgba(94, 234, 212, 0.12); }
+.client-js.wiki-dark-mode .sec-rev__dd-empty,
+.client-js.wiki-dark-mode .sec-rev__status { color: var(--klbq-text-muted); }
+.client-js.wiki-dark-mode .sec-rev__src { color: var(--klbq-text); }
+.client-js.wiki-dark-mode .sec-rev__rank { background: rgba(148, 163, 184, 0.2); color: var(--klbq-text-muted); }
+.client-js.wiki-dark-mode .sec-rev__item:hover {
+    background: rgba(15, 23, 42, 0.45);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+.client-js.wiki-dark-mode .sec-rev__tag--container { background: rgba(56, 189, 248, 0.15); color: var(--klbq-accent); }
+.client-js.wiki-dark-mode .sec-rev__tag--monster { background: rgba(244, 114, 182, 0.15); color: #f9a8d4; }
+.client-js.wiki-dark-mode .sec-rev__tag--boss { background: rgba(165, 158, 240, 0.15); color: #c4b5fd; }
+.client-js.wiki-dark-mode .sec-rev__pct { color: #5eead4; }
+.client-js.wiki-dark-mode .sec-rev__pct--max { color: #fbbf24; }
+.client-js.wiki-dark-mode .sec-rev__pool { color: #5eead4; }
+.client-js.wiki-dark-mode .sec-rev__pool--must { color: #fbbf24; }
+.client-js.wiki-dark-mode .sec-rev__empty {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: var(--klbq-text-muted);
+}
+.sec-rev__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    font-size: 0.8125rem;
+}
+.sec-rev__nav-label { color: var(--klbq-text-subtle); margin-right: 2px; }
+.sec-rev__nav a,
+.sec-rev__nav b {
+    padding: 1px 10px;
+    border-radius: 12px;
+    line-height: 1.8;
+    text-decoration: none;
+}
+.sec-rev__nav a {
+    color: #0e7490;
+    border: 1px solid rgba(14, 116, 144, 0.28);
+}
+.sec-rev__nav a:hover { background: rgba(14, 116, 144, 0.08); }
+.sec-rev__nav b { color: #fff; background: #0e7490; font-weight: 700; }
+.client-js.wiki-dark-mode .sec-rev__nav a { color: #5eead4; border-color: rgba(45, 212, 191, 0.32); }
+.client-js.wiki-dark-mode .sec-rev__nav a:hover { background: rgba(45, 212, 191, 0.12); }
+
+</style>
+<div class="sec-rev__nav"><span class="sec-rev__nav-label">难度</span><a href="/klbq/%E6%88%98%E6%96%97%E6%A8%A1%E5%BC%8F/%E5%BC%A6%E6%BA%AF%E6%88%98%E7%BA%BF/%E6%8E%89%E8%90%BD%E5%9B%BE%E9%89%B4(%E5%9F%BA%E7%82%B9)">基点</a><b>升变</b><a href="/klbq/%E6%88%98%E6%96%97%E6%A8%A1%E5%BC%8F/%E5%BC%A6%E6%BA%AF%E6%88%98%E7%BA%BF/%E6%8E%89%E8%90%BD%E5%9B%BE%E9%89%B4(%E5%8D%B1%E5%B3%B0)">危峰</a></div>
+<div class="sec-rev" id="sec-rev-root" data-json-prefix="MediaWiki:弦溯战线升变反向" data-json-index="MediaWiki:弦溯战线升变反向索引.json" data-shard-count="8" data-api="/klbq/api.php" data-api-path="/api.php"></div>
+<script>
+(function () {
+    if (window.__secRevLoaded) { return; }
+    window.__secRevLoaded = true;
+
+    // 不用 window.RLQ / $(function(){})：实测两者在本站都可能不触发（参考 Widget:BalanceFilter）。
+    // 可靠做法：轮询等待目标元素 + jQuery 就绪后再 boot()。
+    function boot() {
+        if (typeof window.jQuery === 'undefined') {
+            console.error('[sec-rev] jQuery 未加载，无法初始化');
+            return;
+        }
+        var $ = window.jQuery;
+        var root = document.getElementById('sec-rev-root');
+        if (!root) {
+            console.warn('[sec-rev] 未找到 #sec-rev-root，跳过初始化');
+            return;
+        }
+
+        var apiPath = root.getAttribute('data-api-path') || '/api.php';
+        var apiBase = root.getAttribute('data-api') || '';
+        if (!apiBase) {
+            var sp = (window.mw && mw.config && mw.config.get('wgScriptPath')) || '';
+            if (!sp) {
+                var m = location.pathname.match(/^(.*?)\/(index\.php|[^\/]+)$/);
+                sp = (m && m[1]) || '';
+            }
+            apiBase = sp + apiPath;
+        }
+        var SHARD_PREFIX = root.getAttribute('data-json-prefix');   // 分片页标题前缀
+        var INDEX_TITLE = root.getAttribute('data-json-index');     // 索引页标题（物品名 → 分片号）
+        var SHARD_COUNT = parseInt(root.getAttribute('data-shard-count') || '8', 10);
+
+        // 类型标签中文
+        var TYPE_LABEL = {
+            '地图场景容器': '场景', '野怪掉落容器': '晶骸', '首领掉落容器': '首领',
+            '据点战利品箱': '据点', '空投箱': '空投',
+            '容器': '容器', '晶源体': '晶源体', 'Boss阶段': 'Boss阶段'
+        };
+        var TYPE_CLS = {
+            '地图场景容器': 'container', '野怪掉落容器': 'monster', '首领掉落容器': 'boss',
+            '据点战利品箱': 'container', '空投箱': 'container',
+            '容器': 'container', '晶源体': 'monster', 'Boss阶段': 'boss'
+        };
+
+        // 构建 DOM
+        root.innerHTML =
+            '<p class="sec-rev__hint">查某件物品在升变各容器的「单件抽中率」（该件恰好是它的概率），降序排列。标「专属」的是基点掉不到、升变才出的品质档或物资（金色描边；同名物品的新品质档也算）。低于 0.005% 的默认隐藏。</p>' +
+            '<div class="sec-rev__box">' +
+            '<input class="sec-rev__input" type="text" autocomplete="off" spellcheck="false" placeholder="输入物品名，如「中控室钥匙」「双发扳机」「尊享款序列转容背包」…">' +
+            '<div class="sec-rev__dd" hidden><div class="sec-rev__dd-body"></div></div>' +
+            '</div>' +
+            '<div class="sec-rev__status"></div>' +
+            '<ul class="sec-rev__list">' +
+            '<li class="sec-rev__empty">输入物品名，或点输入框从列表中选择</li>' +
+            '</ul>';
+
+        var input = root.querySelector('.sec-rev__input');
+        var dd = root.querySelector('.sec-rev__dd');
+        var ddBody = root.querySelector('.sec-rev__dd-body');
+        var statusEl = root.querySelector('.sec-rev__status');
+        var listEl = root.querySelector('.sec-rev__list');
+
+        var names = [];        // 全部物品名（来自索引，供下拉框）
+        var nameToShard = {};  // itemName -> 分片号（来自索引）
+        var rarOf = {};        // itemName -> 稀有度名称（或 [低, 高] 多档）
+        var shards = {};       // 分片号 -> { itemName: [entries] }（已加载的分片缓存）
+        var pending = null;    // 当前进行中的查询（避免快速输入时的竞态）
+
+        // 下拉状态
+        var ddItems = [];      // 当前渲染的选项（物品名数组），顺序与 DOM 中 .sec-rev__dd-opt 一致
+        var ddActive = -1;     // 键盘高亮的下标
+        var ddSuppress = false; // 刚由下拉选中时抑制重新弹出
+
+        // 稀有度：分片与索引里存的是游戏内名称（r），排序与配色在此映射。
+        // 不要改回品质编号——装备 Q5 = 传说、物资 Q5 = 臻藏，两套编号在 5 上含义相反，
+        // 前端只拿到数字时无法判断该显示哪个名字。
+        var RARITY = {
+            '优秀': { rank: 1, color: 1 },
+            '精致': { rank: 2, color: 2 },
+            '卓越': { rank: 3, color: 3 },
+            '完美': { rank: 4, color: 4 },
+            '臻藏': { rank: 6, color: 5 },
+            '传说': { rank: 7, color: 6 },
+            '特殊': { rank: 0, color: 7 }
+        };
+        var RANK_NAME = { 0: '未分类', 1: '优秀', 2: '精致', 3: '卓越', 4: '完美', 6: '臻藏', 7: '传说' };
+
+        function setStatus(t) { statusEl.textContent = t; }
+
+        function rarLast(rv) {
+            if (rv === undefined || rv === null) { return ''; }
+            return Array.isArray(rv) ? rv[rv.length - 1] : rv;
+        }
+
+        function rarRank(rv) {
+            var m = RARITY[rarLast(rv)];
+            return m ? m.rank : 0;
+        }
+
+        function rarColor(rv) {
+            var m = RARITY[rarLast(rv)];
+            return m ? m.color : 7;
+        }
+
+        function rarLabel(rv) {
+            if (rv === undefined || rv === null) { return ''; }
+            return Array.isArray(rv) ? (rv[0] + '~' + rv[rv.length - 1]) : rv;
+        }
+
+        // 渲染下拉：按最高稀有度分组（传说 → 优秀），组内按名称排序
+        function renderDropdown(kw) {
+            var q = (kw || '').trim().toLowerCase();
+            var matched = [];
+            for (var i = 0; i < names.length; i++) {
+                if (!q || names[i].toLowerCase().indexOf(q) >= 0) { matched.push(names[i]); }
+            }
+
+            if (!matched.length) {
+                ddBody.innerHTML = '<div class="sec-rev__dd-empty">没有匹配的物品</div>';
+                ddItems = [];
+                ddActive = -1;
+                return;
+            }
+
+            // 分组
+            var groups = {};
+            matched.forEach(function (n) {
+                var gq = rarRank(rarOf[n]);
+                if (!groups[gq]) { groups[gq] = []; }
+                groups[gq].push(n);
+            });
+            var gqs = Object.keys(groups).map(Number).sort(function (a, b) { return b - a; });
+
+            var html = '';
+            var items = [];
+            gqs.forEach(function (gq) {
+                var label = RANK_NAME[gq] || '未分类';
+                groups[gq].sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+                html += '<div class="sec-rev__dd-grp">' + esc(label)
+                      + ' · ' + groups[gq].length + '</div>';
+                groups[gq].forEach(function (n) {
+                    items.push(n);
+                    var mc = rarColor(rarOf[n]);
+                    html += '<div class="sec-rev__dd-opt" data-name="'
+                          + escAttr(n) + '">'
+                          + '<span class="sec-rev__dd-name">' + esc(n) + '</span>'
+                          + '<span class="sec-rev__dd-q sec-rev__q--' + mc + '">'
+                          + rarLabel(rarOf[n]) + '</span>'
+                          + '</div>';
+                });
+            });
+
+            ddBody.innerHTML = html;
+            ddItems = items;
+            ddActive = -1;
+        }
+
+        // 下拉挂到 body：彻底脱离卡片（backdrop-filter）的层叠上下文，
+        // 否则溢出的面板会被卡片底边和下方二级标题切掉。位置每次展开时按输入框算。
+        document.body.appendChild(dd);
+
+        function positionDropdown() {
+            var r = input.getBoundingClientRect();
+            var gap = 6;
+            var below = window.innerHeight - r.bottom - gap - 8;
+            // 宽度至少 280，但不要顶出视口右侧（长物品名需要空间）
+            var w = Math.max(r.width, 280);
+            w = Math.min(w, window.innerWidth - r.left - 10);
+            dd.style.left = Math.round(r.left) + 'px';
+            dd.style.top = Math.round(r.bottom + gap) + 'px';
+            dd.style.width = Math.round(w) + 'px';
+            // 视口下方空间不足时收短面板，避免跑出屏幕（仍向下弹出）
+            dd.style.maxHeight = Math.max(140, Math.min(320, below)) + 'px';
+        }
+
+        function openDropdown() {
+            positionDropdown();
+            dd.hidden = false;
+            renderDropdown(input.value);
+        }
+
+        function closeDropdown() {
+            dd.hidden = true;
+            ddActive = -1;
+        }
+
+        function setActive(idx) {
+            var opts = ddBody.querySelectorAll('.sec-rev__dd-opt');
+            if (!opts.length) { return; }
+            if (idx < 0) { idx = opts.length - 1; }
+            if (idx >= opts.length) { idx = 0; }
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.toggle('sec-rev__dd-opt--on', i === idx);
+            }
+            ddActive = idx;
+            // 跟随滚动，保证高亮项可见
+            var el = opts[idx];
+            var top = el.offsetTop, bot = top + el.offsetHeight;
+            if (top < dd.scrollTop) { dd.scrollTop = top; }
+            else if (bot > dd.scrollTop + dd.clientHeight) { dd.scrollTop = bot - dd.clientHeight; }
+        }
+
+        function pick(name) {
+            ddSuppress = true;
+            input.value = name;
+            closeDropdown();
+            query(name);
+            setTimeout(function () { ddSuppress = false; }, 0);
+        }
+
+        // 通过 api.php prop=revisions 读取一个 JSON 内容模型页的纯文本（参考 Widget:BalanceFilter）
+        function fetchJsonText(title) {
+            var url = apiBase + '?action=query&format=json&formatversion=2'
+                + '&prop=revisions&rvslots=main&rvprop=content'
+                + '&titles=' + encodeURIComponent(title) + '&cb=' + Date.now();
+            return $.ajax({ url: url, dataType: 'text', cache: false })
+                .then(function (resp) {
+                    var d;
+                    try {
+                        d = JSON.parse(resp);
+                    } catch (e) {
+                        throw new Error('API 返回非 JSON（' + title + '）');
+                    }
+                    var page = (((d.query || {}).pages) || [])[0] || {};
+                    if (page.missing) { throw new Error('数据页不存在: ' + title); }
+                    var text = (((page.revisions || [])[0] || {}).slots || {}).main.content;
+                    if (typeof text !== 'string') {
+                        throw new Error('数据页内容为空: ' + title);
+                    }
+                    return JSON.parse(text);
+                }, function (jqXHR, textStatus, err) {
+                    console.error('[sec-rev] 请求失败:', title, textStatus, err,
+                        jqXHR && jqXHR.status);
+                    throw new Error('请求失败: ' + title + ' (' + textStatus + ')');
+                });
+        }
+
+        // 加载索引清单（很小），拿到全部物品名、分片号与品级
+        function loadIndex() {
+            return fetchJsonText(INDEX_TITLE).then(function (idx) {
+                var map = idx.index || {};
+                names = Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+                nameToShard = map;
+                rarOf = idx.r || {};
+                setStatus('已加载 ' + names.length + ' 件物品，输入名称查询。');
+            });
+        }
+
+        // 按需加载某个分片（带缓存）
+        function loadShard(k) {
+            if (shards[k]) { return $.Deferred().resolve(shards[k]).promise(); }
+            var title = SHARD_PREFIX + '-' + k + '.json';
+            return fetchJsonText(title).then(function (data) {
+                shards[k] = data;
+                return data;
+            });
+        }
+
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // 属性值专用：esc() 不转义引号，放进 title="…" / data-*="…" 会被提前闭合。
+        // 当前数据（游戏容器名）里没有引号，这里属于防御性处理。
+        function escAttr(s) {
+            return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // 低于该阈值的条目实战意义几乎为零，默认隐藏（数据已保留 3 位小数，
+        // 0.005% 以下才会显示成 0.00x%，这类基本都是权重极低的边角掉落）。
+        var MIN_RATE = 0.005;
+
+        function render(itemName) {
+            var k = nameToShard[itemName];
+            if (k === undefined || k === null) {
+                listEl.innerHTML = '<li class="sec-rev__empty">未找到「'
+                    + esc(itemName) + '」的掉落记录</li>';
+                setStatus('');
+                return;
+            }
+            var data = shards[k];
+            var entries = data ? data[itemName] : null;
+            if (!entries || !entries.length) {
+                listEl.innerHTML = '<li class="sec-rev__empty">未找到「'
+                    + esc(itemName) + '」的掉落记录</li>';
+                setStatus('');
+                return;
+            }
+
+            // 默认只展示 ≥ 0.005% 的掉落源；全部低于阈值时（如部分配件）保留前几条兜底，
+            // 否则用户会看到「查询不到」，而那几件确实能掉，只是概率极低。
+            var visible = entries.filter(function (e) { return e.rate >= MIN_RATE; });
+            var hidden = entries.length - visible.length;
+            var statusTxt;
+            if (!visible.length) {
+                visible = entries.slice(0, 5);
+                statusTxt = '「' + itemName + '」所有掉落源单件抽中率均低于 0.005%（极低），仅列前 '
+                    + visible.length + ' 项。';
+            } else if (hidden > 0) {
+                statusTxt = '「' + itemName + '」共 ' + visible.length + ' 个掉落源'
+                    + '（已隐藏 ' + hidden + ' 个低于 0.005% 的）。';
+            } else {
+                statusTxt = '「' + itemName + '」共 ' + visible.length + ' 个掉落源（按单件抽中率降序）。';
+            }
+
+            var html = '';
+            visible.forEach(function (e, i) {
+                var cls = TYPE_CLS[e.type] || 'container';
+                var poolMust = e.pool === '必掉';
+                var pctCls = (e.rate >= 99.9) ? ' sec-rev__pct--max' : '';
+                var pctTxt = (e.rate >= 99.9) ? '必掉' : ((+e.rate.toFixed(3)) + '%');
+                var barW = Math.min(100, e.rate);
+                var qTxt = e.r ? esc(e.r) : '';
+                var qCls = e.r ? (' sec-rev__q--' + rarColor(e.r)) : '';
+                html += '<li class="sec-rev__item">' +
+                    '<span class="sec-rev__rank">' + (i + 1) + '</span>' +
+                    '<span class="sec-rev__src" title="' + escAttr(e.src) + '">' + esc(e.src) + '</span>' +
+                    '<span class="sec-rev__tag sec-rev__tag--' + cls + '">' + esc(TYPE_LABEL[e.type] || e.type) + '</span>' +
+                    (qTxt ? '<span class="sec-rev__q' + qCls + '">' + qTxt + '</span>' : '') +
+                    '<span class="sec-rev__pool' + (poolMust ? ' sec-rev__pool--must' : '') + '">' + esc(e.pool) + '</span>' +
+                    (e.ex ? '<span class="sec-rev__ex">专属</span>' : '') +
+                    '<span class="sec-rev__rate">' +
+                    '<span class="sec-rev__bar"><i style="width:' + barW + '%"></i></span>' +
+                    '<span class="sec-rev__pct' + pctCls + '">' + pctTxt + '</span>' +
+                    '</span></li>';
+            });
+            listEl.innerHTML = html;
+            setStatus(statusTxt);
+        }
+
+        // 查询：命中物品名 → 若分片未加载则先取分片，再渲染（用请求序号防竞态）
+        function query(v) {
+            if (!v) {
+                listEl.innerHTML = '<li class="sec-rev__empty">输入物品名，或点输入框从列表中选择</li>';
+                setStatus('已加载 ' + names.length + ' 件物品。');
+                return;
+            }
+            var k = nameToShard[v];
+            if (k === undefined || k === null) {
+                listEl.innerHTML = '<li class="sec-rev__empty">未找到「' + esc(v) + '」的掉落记录</li>';
+                setStatus('');
+                return;
+            }
+            var seq = Date.now();
+            pending = seq;
+            if (shards[k]) {
+                render(v);
+                return;
+            }
+            setStatus('数据加载中…');
+            loadShard(k).then(function () {
+                if (pending === seq) { render(v); }
+            }, function (err) {
+                if (pending === seq) {
+                    setStatus('数据加载失败，请刷新重试。');
+                    console.error('[sec-rev]', err);
+                }
+            });
+        }
+
+        // ---- 输入框 + 下拉交互 ----
+        input.addEventListener('focus', function () {
+            if (names.length) { openDropdown(); }
+        });
+
+        input.addEventListener('input', function () {
+            if (!names.length) { return; }
+            if (ddSuppress) { return; }
+            openDropdown();
+            query(input.value.trim());
+        });
+
+        // 点击选项（用事件委托，面板内容会重绘）
+        ddBody.addEventListener('mousedown', function (ev) {
+            var opt = ev.target.closest ? ev.target.closest('.sec-rev__dd-opt') : null;
+            if (!opt) { return; }
+            ev.preventDefault();   // 阻止输入框失焦
+            var nm = opt.getAttribute('data-name');
+            if (nm) { pick(nm); }
+        });
+
+        // 键盘导航
+        input.addEventListener('keydown', function (ev) {
+            if (dd.hidden) {
+                if (ev.key === 'ArrowDown' && names.length) {
+                    openDropdown();
+                    setActive(0);
+                    ev.preventDefault();
+                }
+                return;
+            }
+            if (ev.key === 'ArrowDown') {
+                setActive(ddActive + 1);
+                ev.preventDefault();
+            } else if (ev.key === 'ArrowUp') {
+                setActive(ddActive - 1);
+                ev.preventDefault();
+            } else if (ev.key === 'Enter') {
+                if (ddActive >= 0 && ddItems[ddActive] !== undefined) {
+                    pick(ddItems[ddActive]);
+                    ev.preventDefault();
+                }
+            } else if (ev.key === 'Escape') {
+                closeDropdown();
+                ev.preventDefault();
+            }
+        });
+
+        // 点击别处关闭（下拉已 portal 到 body，两处都要判断）
+        document.addEventListener('mousedown', function (ev) {
+            if (dd.hidden) { return; }
+            if (root.contains(ev.target) || dd.contains(ev.target)) { return; }
+            closeDropdown();
+        });
+
+        // 失焦关闭（延迟，避免与 mousedown 抢先后）
+        input.addEventListener('blur', function () {
+            setTimeout(function () {
+                var a = document.activeElement;
+                if (!root.contains(a) && !dd.contains(a)) { closeDropdown(); }
+            }, 120);
+        });
+
+        // 下拉是 fixed 定位：滚动/缩放时重新贴合输入框，而不是关闭。
+        // （用 capture 监听 window 的 scroll 会连页面初始化时的布局滚动一起捕获，
+        //   若在这里直接 close，下拉会刚打开就被关掉——实测踩过。）
+        var repositionRaf = null;
+        function scheduleReposition() {
+            if (dd.hidden || repositionRaf) { return; }
+            repositionRaf = window.requestAnimationFrame(function () {
+                repositionRaf = null;
+                if (!dd.hidden) { positionDropdown(); }
+            });
+        }
+        window.addEventListener('scroll', scheduleReposition, true);
+        window.addEventListener('resize', scheduleReposition);
+
+        // 启动：先加载索引（很小），失败才报错
+        loadIndex().fail(function (err) {
+            setStatus('数据加载失败，请刷新重试。');
+            console.error('[sec-rev]', err);
+        });
+    }
+
+    // 轮询等待目标元素与 jQuery 都就绪（BalanceFilter 同款启动机制）
+    var tries = 0;
+    var timer = setInterval(function () {
+        tries += 1;
+        var el = document.getElementById('sec-rev-root');
+        if (el && typeof window.jQuery !== 'undefined') {
+            clearInterval(timer);
+            boot();
+        } else if (tries > 100) {   // 约 10s 仍未就绪则放弃
+            clearInterval(timer);
+            console.warn('[sec-rev] 等待 #sec-rev-root 或 jQuery 超时，放弃初始化');
+        }
+    }, 100);
+})();
+</script></includeonly>

@@ -1,4 +1,4 @@
-<includeonly>{{#seo: 
+<includeonly>{{#tag:nowiki|{{#tag:bstyle| {{模板:武器/style.css}} }} }}{{#seo: 
 |title={{SUBPAGENAME}} - 卡拉彼丘WIKI
 |title_mode=replace 
 |locale=zh-CN 
@@ -7,28 +7,47 @@
 |keywords={{{武器名称|{{PAGENAME}}}}}, 近战武器, 卡拉彼丘 
 |description={{{武器介绍|}}} 
 }}{{#invoke:SMW|setAllArgs}}
-{| class="klbqtable weapon-table" itemscope itemtype="http://schema.org/Product"
-|-
-! style="width: 10%"|名称
-| itemprop="name"|{{{武器名称|{{PAGENAME}}}}}
-|-
-! 获得方式
-| {{{获得方式|}}}
-|-
-! 介绍
-| itemprop="description"|{{{武器介绍|}}}
-|-
-! 弦化伤害
-| {{{弦化伤害|135%}}}
-|-
-| colspan="2" itemprop="image"|[[文件:武器-{{{武器名称|{{PAGENAME}}}}}.png|center|{{{武器名称|{{PAGENAME}}}}}]]
-|}[[分类:近战武器]]</includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>
-{{#if:{{#varexists:武器-近战武器-CSS}}||{{#vardefine:武器-近战武器-CSS|1}}<bstyle>/*<pre>*/
-.weapon-table {
-    width: 100%;
-}
-.weapon-table th {
-    font-weight: bold;
-    width: 15%;
-}
-/*</pre>*/</bstyle>}}
+<div class="klbq-melee-overview">
+<!-- 1. 顶部近战武器展台 -->
+<div class="klbq-melee-hero">
+<div class="klbq-melee-hero__image">[[文件:武器-{{{武器名称|{{PAGENAME}}}}}.png|280px|center|link=]]</div>
+<div class="klbq-melee-hero__name">{{{武器名称|{{PAGENAME}}}}}</div>
+{{#if:{{{获得方式|}}}|<div class="klbq-melee-hero__badges"><span class="klbq-melee-badge">获得方式：{{{获得方式|}}}</span></div>}}
+{{#if:{{{武器介绍|}}}|<div class="klbq-melee-hero__intro">{{{武器介绍|}}}</div>}}
+</div>
+
+<!-- 2. 双栏：近战参数 / 伤害数据 -->
+<div class="klbq-melee-grid">
+<!-- 左栏：弦化伤害主指标 + 判定参数 -->
+<div class="klbq-melee-panel">
+<div class="klbq-melee-section-title"><span>MELEE METRICS</span><em>近战参数</em></div>
+{{#if:{{{参数说明|}}}|<div class="klbq-melee-note">{{{参数说明|}}}</div>}}
+<div class="klbq-melee-gauge">
+<div class="klbq-melee-gauge__head"><span class="klbq-melee-gauge__label">弦化伤害</span><span class="klbq-melee-gauge__val"><code class="klbq-melee-mono">{{#iferror:{{#expr:{{{弦化伤害|135}}}*1}}|{{{弦化伤害|135}}}|{{{弦化伤害|135}}}%}}</code></span></div>
+<div class="klbq-melee-gauge__track"><div class="klbq-melee-gauge__fill" style="width: {{#iferror:{{#expr:{{{弦化伤害|135}}} / 1.5}}|90|{{#expr:{{{弦化伤害|135}}} / 1.5}}}}%;"></div></div>
+</div>
+{{#if:{{{攻击距离|}}}{{{攻击判定|}}}{{{冲刺判定|}}}{{{部位倍率|}}}|<div class="klbq-melee-chip-bar">{{#if:{{{攻击距离|}}}|<div class="klbq-melee-chip"><span>攻击距离</span><strong>{{{攻击距离|}}}</strong></div>}}{{#if:{{{攻击判定|}}}|<div class="klbq-melee-chip"><span>攻击判定</span><strong>{{{攻击判定|}}}</strong></div>}}{{#if:{{{冲刺判定|}}}|<div class="klbq-melee-chip"><span>冲刺触发</span><strong>{{{冲刺判定|}}}</strong></div>}}{{#if:{{{部位倍率|}}}|<div class="klbq-melee-chip"><span>部位倍率</span><strong>{{{部位倍率|}}}</strong></div>}}</div>}}
+</div>
+
+<!-- 右栏：伤害构成（攻击方式 × 状态），移动端有差异时追加一组 -->
+<div class="klbq-melee-panel">
+<div class="klbq-melee-section-title"><span>DAMAGE MATRIX</span><em>伤害数据</em></div>
+<div class="klbq-melee-note">{{{伤害说明|以下数据为靶场假人测得}}}</div>
+{{#if:{{{轻击|}}}{{{冲刺攻击|}}}{{{重击|}}}{{{弦化轻击|}}}{{{弦化冲刺攻击|}}}{{{弦化重击|}}}|
+<div class="klbq-melee-dmg">
+<div class="klbq-melee-dmg__head"><span>攻击方式</span><span>3D 状态</span><span>弦化状态</span></div>
+{{#if:{{{轻击|}}}{{{弦化轻击|}}}|<div class="klbq-melee-dmg__row"><span class="klbq-melee-dmg__name">轻击</span><strong>{{#if:{{{轻击|}}}|{{{轻击}}}|—}}</strong><strong class="klbq-melee-dmg__hua">{{#if:{{{弦化轻击|}}}|{{{弦化轻击}}}|—}}</strong></div>}}
+{{#if:{{{冲刺攻击|}}}{{{弦化冲刺攻击|}}}|<div class="klbq-melee-dmg__row"><span class="klbq-melee-dmg__name">冲刺攻击</span><strong>{{#if:{{{冲刺攻击|}}}|{{{冲刺攻击}}}|—}}</strong><strong class="klbq-melee-dmg__hua">{{#if:{{{弦化冲刺攻击|}}}|{{{弦化冲刺攻击}}}|—}}</strong></div>}}
+{{#if:{{{重击|}}}{{{弦化重击|}}}|<div class="klbq-melee-dmg__row"><span class="klbq-melee-dmg__name">重击</span><strong>{{#if:{{{重击|}}}|{{{重击}}}|—}}</strong><strong class="klbq-melee-dmg__hua">{{#if:{{{弦化重击|}}}|{{{弦化重击}}}|—}}</strong></div>}}
+</div>}}
+{{#if:{{{移动端轻击|}}}{{{移动端冲刺攻击|}}}{{{移动端重击|}}}{{{移动端弦化轻击|}}}{{{移动端弦化冲刺攻击|}}}{{{移动端弦化重击|}}}|
+<div class="klbq-melee-dmg klbq-melee-dmg--mobile">
+<div class="klbq-melee-dmg__caption">移动端</div>
+<div class="klbq-melee-dmg__head"><span>攻击方式</span><span>3D 状态</span><span>弦化状态</span></div>
+{{#if:{{{移动端轻击|}}}{{{移动端弦化轻击|}}}|<div class="klbq-melee-dmg__row"><span class="klbq-melee-dmg__name">轻击</span><strong>{{#if:{{{移动端轻击|}}}|{{{移动端轻击}}}|—}}</strong><strong class="klbq-melee-dmg__hua">{{#if:{{{移动端弦化轻击|}}}|{{{移动端弦化轻击}}}|—}}</strong></div>}}
+{{#if:{{{移动端冲刺攻击|}}}{{{移动端弦化冲刺攻击|}}}|<div class="klbq-melee-dmg__row"><span class="klbq-melee-dmg__name">冲刺攻击</span><strong>{{#if:{{{移动端冲刺攻击|}}}|{{{移动端冲刺攻击}}}|—}}</strong><strong class="klbq-melee-dmg__hua">{{#if:{{{移动端弦化冲刺攻击|}}}|{{{移动端弦化冲刺攻击}}}|—}}</strong></div>}}
+{{#if:{{{移动端重击|}}}{{{移动端弦化重击|}}}|<div class="klbq-melee-dmg__row"><span class="klbq-melee-dmg__name">重击</span><strong>{{#if:{{{移动端重击|}}}|{{{移动端重击}}}|—}}</strong><strong class="klbq-melee-dmg__hua">{{#if:{{{移动端弦化重击|}}}|{{{移动端弦化重击}}}|—}}</strong></div>}}
+</div>}}
+</div>
+</div>
+</div>[[分类:近战武器]]</includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>

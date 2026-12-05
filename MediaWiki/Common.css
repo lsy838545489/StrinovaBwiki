@@ -45,13 +45,22 @@
 	--klbq-slate-400: #93a3ad;
 	--klbq-slate-200: #e8edf0;
 
-	/* 稀有度身份色：明暗同值，不参与主题切换 */
-	--klbq-quality-initial: #ececec;
-	--klbq-quality-exquisite: #60a3f7;
-	--klbq-quality-superior: #f285ff;
-	--klbq-quality-perfect: #ffc555;
-	--klbq-quality-legendary: #f85555;
-	--klbq-quality-secret: #f78653;
+	/* 稀有度身份色：明暗同值，不参与主题切换。
+	   RGB 分量是唯一来源，色值由 rgb() 派生；模板组合辉光时直接用同一份分量加透明度，
+	   这样改色相只需动一行，不会出现「色板改了、RGB 没改」的漂移 */
+	--klbq-quality-initial-rgb: 236 236 236;
+	--klbq-quality-exquisite-rgb: 96 163 247;
+	--klbq-quality-superior-rgb: 242 133 255;
+	--klbq-quality-perfect-rgb: 255 197 85;
+	--klbq-quality-legendary-rgb: 248 85 85;
+	--klbq-quality-secret-rgb: 247 134 83;
+
+	--klbq-quality-initial: rgb(var(--klbq-quality-initial-rgb));
+	--klbq-quality-exquisite: rgb(var(--klbq-quality-exquisite-rgb));
+	--klbq-quality-superior: rgb(var(--klbq-quality-superior-rgb));
+	--klbq-quality-perfect: rgb(var(--klbq-quality-perfect-rgb));
+	--klbq-quality-legendary: rgb(var(--klbq-quality-legendary-rgb));
+	--klbq-quality-secret: rgb(var(--klbq-quality-secret-rgb));
 }
 
 /* 2 语义令牌（亮色默认） */
@@ -106,6 +115,27 @@
 	--item-quality-Legendary: var(--klbq-quality-legendary);
 	--item-quality-Secret: var(--klbq-quality-secret);
 
+	/* 品质视觉 · RGB 分量：直接引用上方色板，不再重复写值
+	   模板组合阴影写 rgb(var(--item-quality-X-rgb) / alpha) */
+	--item-quality-Initial-rgb: var(--klbq-quality-initial-rgb);
+	--item-quality-Exquisite-rgb: var(--klbq-quality-exquisite-rgb);
+	--item-quality-Superior-rgb: var(--klbq-quality-superior-rgb);
+	--item-quality-Perfect-rgb: var(--klbq-quality-perfect-rgb);
+	--item-quality-Legendary-rgb: var(--klbq-quality-legendary-rgb);
+	--item-quality-Secret-rgb: var(--klbq-quality-secret-rgb);
+
+	/* 品质视觉 · 描边色：明暗各一套，模板只引用本变量，不再写死色值
+	   暗色下需提亮约 20% 才能在深底上辨得出，具体值在下方暗色覆盖块 */
+	--item-quality-Initial-border: var(--item-quality-Initial);
+	--item-quality-Exquisite-border: var(--item-quality-Exquisite);
+	--item-quality-Superior-border: var(--item-quality-Superior);
+	--item-quality-Perfect-border: var(--item-quality-Perfect);
+	--item-quality-Legendary-border: var(--item-quality-Legendary);
+	--item-quality-Secret-border: var(--item-quality-Secret);
+
+	/* 卡片默认描边（无品质或品质 1 时使用），暗色覆盖块会换色 */
+	--klbq-card-border: rgba(216, 222, 227, 0.8);
+
 	/* 排版：字体栈与主题无关，明暗共用 */
 	--klbq-font-sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "MiSans", sans-serif;
 
@@ -158,6 +188,18 @@
 	--klbq-ok: var(--klbq-green-300);
 	--klbq-warn: var(--klbq-amber-300);
 	--klbq-err: var(--klbq-red-300);
+
+	/* 品质描边提亮：身份色 +20% 白，写成定值而非 color-mix
+	   （自定义属性里放 color-mix 时，不支持的浏览器会让引用它的属性整体失效，
+	     这里落成实际色值，模板侧引用才安全） */
+	--item-quality-Initial-border: rgba(255, 255, 255, 0.16);
+	--item-quality-Exquisite-border: #7fb5f8;
+	--item-quality-Superior-border: #f49dff;
+	--item-quality-Perfect-border: #ffd177;
+	--item-quality-Legendary-border: #f97777;
+	--item-quality-Secret-border: #f89e75;
+
+	--klbq-card-border: rgba(255, 255, 255, 0.1);
 
 	--klbq-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
 	--klbq-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -519,7 +561,6 @@ h2#mw-toc-heading {
 	border-radius: 12px;
 	text-decoration: none;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-	backdrop-filter: blur(4px);
 	transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .mw-editsection a::before {
@@ -540,7 +581,6 @@ h2#mw-toc-heading {
 .catlinks {
 	border: 1px solid rgba(255, 255, 255, 0.5);
 	background: rgba(248, 249, 250, 0.9);
-	backdrop-filter: blur(4px);
 	box-shadow: 0 2px 8px rgba(128, 222, 234, 0.15);
 	border-radius: 8px;
 	padding: 6px 12px;
@@ -700,7 +740,6 @@ h2#mw-toc-heading {
 	margin: 1em 0;
 	padding: 0.5em;
 	background-color: rgba(255, 255, 255, 0.9);
-	backdrop-filter: blur(12px);
 	border-radius: 12px;
 	border: 1px solid rgba(255, 255, 255, 0.6);
 	box-shadow: 0 8px 24px rgba(128, 222, 234, 0.2);
@@ -826,7 +865,6 @@ h2#mw-toc-heading {
 	border-radius: 12px 4px 12px 4px;
 	background: rgba(248, 249, 250, 0.8);
 	border: 1px solid rgba(255, 255, 255, 0.15);
-	backdrop-filter: blur(4px);
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 	transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 	position: relative;
@@ -1071,6 +1109,91 @@ input.textToggleDisplayButtonInput:focus {
 	border: 3px solid var(--item-quality-Secret);
 }
 
+/* ----------------模板:提示---------------- */
+/* 提示框配色集中在这里，而不是模板内的 <bstyle>：
+   提示框常被写进 <dt>/<li>/表格单元格，内联 <style> 落在这些上下文里会被 HTML 修正
+   塞进闭合标签，紧随其后的第一条规则会被整段丢弃（亮色底/描边全部失效）。 */
+.klbq-hint {
+	/* 默认（不填参数 1）= 红色 */
+	--hint-panel: rgba(255, 255, 255, 0.5);
+	--hint-line: #d0d0d0;
+	--hint-shadow: 2px 2px 8px #ddd;
+	--hint-accent: #c02a35;
+	--hint-title: #c02a35;
+
+	margin: 0 auto 5px;
+	max-width: 100%;
+	padding: 10px;
+	border: 1px solid var(--hint-line);
+	border-left: 5px solid var(--hint-accent);
+	border-radius: 6px;
+	background: var(--hint-panel);
+	box-shadow: var(--hint-shadow);
+	text-align: left;
+	transition:
+		background-color 0.3s var(--klbq-ease, ease),
+		border-color 0.3s var(--klbq-ease, ease),
+		box-shadow 0.3s var(--klbq-ease, ease);
+}
+
+/* 亮色语义色：与原行内样式逐一对应（左侧线条色 / 第一句话文字色） */
+.klbq-hint--info {
+	--hint-accent: rgba(77, 120, 216, 0.78);
+	--hint-title: rgba(77, 120, 216, 0.78);
+}
+.klbq-hint--success {
+	--hint-accent: #77d670;
+	--hint-title: #22981a;
+}
+.klbq-hint--warning {
+	--hint-accent: #e7f958;
+	--hint-title: #e6f958;
+}
+.klbq-hint--danger {
+	--hint-accent: #c02a35;
+	--hint-title: #c02a35;
+}
+.klbq-hint--birthday {
+	--hint-accent: #ffd700;
+	--hint-title: #ffd700;
+}
+
+.klbq-hint__title {
+	color: var(--hint-title);
+	font-weight: bold;
+}
+
+/* 暗色：白底半透明在深色页面里会变成一片发灰的板子，文字又是近白色，几乎读不出来；
+   这里换成比页面底色略亮的板面 + 低对比描边，语义色整体提亮到深底可辨 */
+.client-js.wiki-dark-mode .klbq-hint {
+	--hint-panel: rgba(47, 61, 71, 0.55);
+	--hint-line: rgba(255, 255, 255, 0.12);
+	--hint-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+	color: var(--klbq-text);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
+.client-js.wiki-dark-mode .klbq-hint--info {
+	--hint-accent: #7fa8ff;
+	--hint-title: #a9c8ff;
+}
+.client-js.wiki-dark-mode .klbq-hint--success {
+	--hint-accent: #63e07a;
+	--hint-title: #86efac;
+}
+.client-js.wiki-dark-mode .klbq-hint--warning {
+	--hint-accent: #f0e75c;
+	--hint-title: #fde047;
+}
+.client-js.wiki-dark-mode .klbq-hint--danger {
+	--hint-accent: #f87171;
+	--hint-title: #fca5a5;
+}
+.client-js.wiki-dark-mode .klbq-hint--birthday {
+	--hint-accent: #ffd700;
+	--hint-title: #ffe45c;
+}
+
 /* --------------------------------特定页面-------------------------------- */
 /* ----------------剧情页---------------- */
 /*剧情顶部提示框*/
@@ -1276,7 +1399,6 @@ img {
 	border: 1px solid rgba(0, 0, 0, 0.08) !important;
 	border-radius: 12px !important;
 	overflow: hidden !important;
-	backdrop-filter: blur(10px) !important;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
 }
 .wikiEditor-ui-controls {
@@ -1452,7 +1574,6 @@ ul#msupload-list a {
 	border-radius: 12px !important;
 	padding: 16px !important;
 	margin-top: 12px !important;
-	backdrop-filter: blur(10px) !important;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
 }
 .editOptions .oo-ui-textInputWidget .oo-ui-inputWidget-input {
@@ -1495,8 +1616,6 @@ ul#msupload-list a {
 	border-radius: 8px;
 	border: 1px solid rgba(255, 255, 255, 0.5);
 	background: rgba(255, 255, 255, 0.7);
-	-webkit-backdrop-filter: blur(8px);
-	backdrop-filter: blur(8px);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 	padding: 16px 20px;
 	color: var(--klbq-ink-600);
@@ -1570,8 +1689,6 @@ ul#msupload-list a {
 	background-color: rgba(248, 249, 250, 0.8);
 	border: 1px solid rgba(255, 255, 255, 0.6);
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-	-webkit-backdrop-filter: blur(4px);
-	backdrop-filter: blur(4px);
 	vertical-align: middle;
 	text-shadow: none;
 }

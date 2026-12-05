@@ -1,18 +1,18 @@
-<includeonly><div class="gallerygrid-item sec-card" data-quality="{{{5|}}}" data-param1="{{{10|}}}" data-param2="{{{5|}}}" data-param3="{{{9|}}}" data-sort-id="{{{16|}}}" data-sort-default="{{{11|}}}" data-sort-value="{{{12|}}}" data-sort-rate="{{{13|}}}" data-sort-weight="{{{14|}}}" data-sort-time="{{{15|}}}">
+<includeonly><div class="gallerygrid-item sec-card" data-quality="{{{5|}}}" data-param1="{{{10|}}}" data-param2="{{{5|}}}" data-param3="{{{9|}}}" data-sort-id="{{{16|}}}" data-sort-default="{{{11|}}}" data-sort-value="{{{12|}}}" data-sort-rate="{{{13|}}}" data-sort-weight="{{{14|}}}" data-sort-time="{{{15|}}}" data-sort-dmg="{{{27|}}}" data-sort-armor="{{{28|}}}" data-sort-hp="{{{29|}}}">
 <div class="sec-card-img">[[{{{filename|}}}|120px|link=]]</div>
 <div class="sec-card-body">
 <div class="sec-card-name">{{{2|}}}</div>
 <div class="sec-card-meta"><span class="sec-card-value">{{{3|}}}</span></div>
 <div class="sec-card-desc"><span class="sec-card-title">描述</span>{{{4|}}}</div>
 {{#if:{{{7|}}}{{{8|}}}{{{17|}}}{{{18|}}}{{{19|}}}{{{25|}}}|<div class="sec-card-stats">{{#if:{{{7|}}}|<span>{{{7|}}}</span>}}{{#if:{{{8|}}}|<span>{{{8|}}}</span>}}{{#if:{{{18|}}}|<span>{{{18|}}}</span>}}{{#if:{{{17|}}}|<span>{{{17|}}}</span>}}{{#if:{{{19|}}}|<span>{{{19|}}}</span>}}{{#if:{{{25|}}}|<span class="sec-card-stats-fx">{{{25|}}}</span>}}</div>}}
-{{#if:{{{20|}}}|<div class="sec-card-loot">出现率 {{{20|}}}{{#if:{{{21|}}}|&nbsp;·&nbsp;常见于 <b>{{{21|}}}</b>}}</div>}}
-<div class="sec-card-tags">{{#if:{{{6|}}}|<span class="sec-card-tag">{{{6|}}}</span>}}{{#if:{{{9|}}}|<span class="sec-card-tag" data-tag="贵重">{{{9|}}}</span>}}{{#if:{{{22|}}}|<span class="sec-card-tag">{{{22|}}}</span>}}{{#if:{{{23|}}}|<span class="sec-card-tag" data-tag="用途">{{{23|}}}</span>}}{{#if:{{{24|}}}|<span class="sec-card-tag" data-tag="流通">{{{24|}}}</span>}}</div>
+{{#if:{{{20|}}}|<div class="sec-card-loot">出现率 {{{20|}}}{{#if:{{{21|}}}|&nbsp;·&nbsp;常见于 <b>{{{21|}}}</b>}}{{#if:{{{26|}}}|<span class="sec-card-loot-n">（共 {{{26|}}} 个容器可出）</span>}}</div>}}
+<div class="sec-card-tags">{{#if:{{{30|}}}|<span class="sec-card-tag sec-qtag" data-q="{{{5|}}}">{{{30|}}}</span>}}{{#if:{{{6|}}}|<span class="sec-card-tag">{{{6|}}}</span>}}{{#if:{{{9|}}}|<span class="sec-card-tag">{{#replace:{{{9|}}}|,|、}}</span>}}{{#if:{{{22|}}}|<span class="sec-card-tag">{{{22|}}}</span>}}{{#if:{{{23|}}}|<span class="sec-card-tag" data-tag="用途">{{{23|}}}</span>}}{{#if:{{{24|}}}|<span class="sec-card-tag" data-tag="流通">{{{24|}}}</span>}}</div>
 </div>
 </div>
 </includeonly><noinclude>{{Documentation}}[[分类:模板]]</noinclude>
 {{#if:{{#varexists:sec-item-card-css}} || {{#vardefine:sec-item-card-css | 1 }}<bstyle>/*<pre>*/
-/* ===== 弦溯战线 · 物品卡片 ===== */
-/* 列数只作用于本模式图鉴（容器额外带 sec-gallery 类），不影响同页其他 gallerygrid */
+/* 弦溯战线 · 物品卡片 */
+/* 列数只作用于本模式图鉴 */
 @media (min-width: 320px) {
     .gallerygrid.sec-gallery {
         grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -24,14 +24,38 @@
     }
 }
 
+/* 枪械/防具：窄屏也保持两列 */
+@media (min-width: 320px) {
+    .gallerygrid.sec-weapon-gallery,
+    .gallerygrid.sec-armor-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 768px) {
+    .gallerygrid.sec-weapon-gallery,
+    .gallerygrid.sec-armor-gallery {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+/* 窄卡片图标随宽度缩放 */
+.sec-weapon-gallery .sec-card-img,
+.sec-armor-gallery .sec-card-img {
+    min-height: 84px;
+    padding: 10px 6px 2px;
+}
+.sec-weapon-gallery .sec-card-img img,
+.sec-armor-gallery .sec-card-img img {
+    max-width: 100%;
+    height: auto;
+}
+
 .sec-card {
     display: flex;
     flex-direction: column;
     height: 100%;
-    /* 默认顺序 = 模块输出顺序（游戏内展示序）；
-       点排序按钮后由 [[Widget:CardSelectGallery]] 写行内 order 重排 */
+    /* 默认顺序 = 模块输出顺序 */
     background: rgb(var(--klbq-surface-rgb) / .9);
-    border: 1.5px solid rgba(216, 222, 227, .85);
+    border: 1.5px solid var(--klbq-card-border, rgba(216, 222, 227, 0.8));
     border-radius: 14px;
     overflow: hidden;
     transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .28s ease;
@@ -41,30 +65,45 @@
     box-shadow: 0 6px 18px rgba(18, 26, 33, .12);
 }
 
-/* 品质色：编号沿用弦溯战线自身口径（5=臻藏、6=传说），与主游戏不同 */
+/* 品质色：5 臻藏 / 6 传说 */
 .sec-card[data-quality="6"] {
-    border-color: var(--item-quality-Legendary);
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
     box-shadow: 0 2px 10px -4px var(--item-quality-Legendary);
 }
 .sec-card[data-quality="5"] {
-    border-color: var(--item-quality-Secret);
-    box-shadow: 0 2px 10px -4px var(--item-quality-Secret);
+    border-color: var(--item-quality-Secret-border, var(--item-quality-Secret));
+    border-width: 2px;
+    box-shadow: 0 3px 14px -3px var(--item-quality-Secret);
 }
 .sec-card[data-quality="4"] {
-    border-color: var(--item-quality-Perfect);
+    border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect));
     box-shadow: 0 2px 10px -4px var(--item-quality-Perfect);
 }
 .sec-card[data-quality="3"] {
-    border-color: var(--item-quality-Superior);
+    border-color: var(--item-quality-Superior-border, var(--item-quality-Superior));
     box-shadow: 0 2px 10px -4px var(--item-quality-Superior);
 }
 .sec-card[data-quality="2"] {
-    border-color: var(--item-quality-Exquisite);
+    border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
     box-shadow: 0 2px 10px -4px var(--item-quality-Exquisite);
 }
 .sec-card[data-quality="1"], .sec-card[data-quality="0"] {
-    border-color: var(--item-quality-Initial);
+    border-color: var(--item-quality-Initial-border, var(--item-quality-Initial));
     box-shadow: 0 2px 6px -4px rgba(0, 0, 0, .25);
+}
+
+/* 装备品质走主游戏口径：5 传说 / 8 臻藏 */
+.sec-weapon-gallery .sec-card[data-quality="8"],
+.sec-armor-gallery .sec-card[data-quality="8"] {
+    border-color: var(--item-quality-Secret-border, var(--item-quality-Secret));
+    border-width: 2px;
+    box-shadow: 0 3px 14px -3px var(--item-quality-Secret);
+}
+.sec-weapon-gallery .sec-card[data-quality="5"],
+.sec-armor-gallery .sec-card[data-quality="5"] {
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
+    border-width: 2px;
+    box-shadow: 0 3px 14px -3px var(--item-quality-Legendary);
 }
 
 .sec-card-img {
@@ -110,7 +149,7 @@
     font-weight: bold;
     color: var(--klbq-warning);
     white-space: nowrap;
-    /* 品质徽章已移除，这一行只剩价值，靠右排 */
+    /* 该行只剩价值，靠右排 */
     margin-left: auto;
 }
 .sec-card-desc {
@@ -133,7 +172,7 @@
     color: var(--klbq-text-subtle);
 }
 
-/* 关键数值行：搜刮耗时 / 售价 / 堆叠 / 消耗品效果 */
+/* 关键数值行 */
 .sec-card-stats {
     display: flex;
     flex-wrap: wrap;
@@ -155,7 +194,7 @@
     color: var(--klbq-accent-strong);
 }
 
-/* 搜刮产出：出现率 + 常见容器 */
+/* 搜刮产出 */
 .sec-card-loot {
     font-size: .75rem;
     color: var(--klbq-warning);
@@ -167,6 +206,11 @@
 }
 .sec-card-loot b {
     color: #92400e;
+}
+/* 可出容器数 */
+.sec-card-loot-n {
+    font-size: .7rem;
+    opacity: .72;
 }
 
 .sec-card-tags {
@@ -182,10 +226,6 @@
     border-radius: 4px;
     padding: 1px 5px;
 }
-.sec-card-tag[data-tag="贵重"] {
-    color: var(--klbq-warning);
-    background: rgba(253, 230, 138, .85);
-}
 .sec-card-tag[data-tag="用途"] {
     color: var(--klbq-accent-strong);
     background: rgba(207, 250, 254, .85);
@@ -195,10 +235,61 @@
     background: rgba(237, 233, 254, .9);
 }
 
-/* ===== 暗色模式 ===== */
+/* 品质文字标（仅枪械/防具） */
+.sec-card-tag.sec-qtag {
+    font-weight: 800;
+    border: none;
+}
+.sec-card-tag.sec-qtag[data-q="1"] { color: #334155; background: var(--item-quality-Initial); }
+.sec-card-tag.sec-qtag[data-q="2"] { color: #0b2545; background: var(--item-quality-Exquisite); }
+.sec-card-tag.sec-qtag[data-q="3"] { color: #3b0a4d; background: var(--item-quality-Superior); }
+.sec-card-tag.sec-qtag[data-q="4"] { color: #4a3000; background: var(--item-quality-Perfect); }
+.sec-card-tag.sec-qtag[data-q="8"] { color: #fff;    background: var(--item-quality-Secret); }
+.sec-card-tag.sec-qtag[data-q="5"] { color: #fff;    background: var(--item-quality-Legendary); }
+
+/* 暗色模式 */
+/* 描边色交给 --klbq-card-border */
 .client-js.wiki-dark-mode .sec-card {
     background: rgba(18, 26, 33, .85);
-    border-color: rgba(147, 163, 173, .25);
+}
+
+/* 暗色品质辉光 */
+.client-js.wiki-dark-mode .sec-card[data-quality="6"] {
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Legendary-rgb) / .85), inset 0 0 12px rgb(var(--item-quality-Legendary-rgb) / .1);
+}
+.client-js.wiki-dark-mode .sec-card[data-quality="5"] {
+    border-color: var(--item-quality-Secret-border, var(--item-quality-Secret));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Secret-rgb) / .9), inset 0 0 12px rgb(var(--item-quality-Secret-rgb) / .12);
+}
+.client-js.wiki-dark-mode .sec-card[data-quality="4"] {
+    border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Perfect-rgb) / .85), inset 0 0 12px rgb(var(--item-quality-Perfect-rgb) / .1);
+}
+.client-js.wiki-dark-mode .sec-card[data-quality="3"] {
+    border-color: var(--item-quality-Superior-border, var(--item-quality-Superior));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Superior-rgb) / .85), inset 0 0 12px rgb(var(--item-quality-Superior-rgb) / .1);
+}
+.client-js.wiki-dark-mode .sec-card[data-quality="2"] {
+    border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Exquisite-rgb) / .85), inset 0 0 12px rgb(var(--item-quality-Exquisite-rgb) / .1);
+}
+.client-js.wiki-dark-mode .sec-card[data-quality="1"],
+.client-js.wiki-dark-mode .sec-card[data-quality="0"] {
+    border-color: var(--item-quality-Initial-border, var(--item-quality-Initial));
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+
+/* 暗色：装备品质编号覆盖 */
+.client-js.wiki-dark-mode .sec-weapon-gallery .sec-card[data-quality="8"],
+.client-js.wiki-dark-mode .sec-armor-gallery .sec-card[data-quality="8"] {
+    border-color: var(--item-quality-Secret-border, var(--item-quality-Secret));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Secret-rgb) / .9), inset 0 0 12px rgb(var(--item-quality-Secret-rgb) / .12);
+}
+.client-js.wiki-dark-mode .sec-weapon-gallery .sec-card[data-quality="5"],
+.client-js.wiki-dark-mode .sec-armor-gallery .sec-card[data-quality="5"] {
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px -6px rgb(var(--item-quality-Legendary-rgb) / .85), inset 0 0 12px rgb(var(--item-quality-Legendary-rgb) / .1);
 }
 .client-js.wiki-dark-mode .sec-card-name { color: var(--klbq-text); }
 .client-js.wiki-dark-mode .sec-card-desc {
@@ -208,11 +299,12 @@
 .client-js.wiki-dark-mode .sec-card-title { color: var(--klbq-text-muted); }
 .client-js.wiki-dark-mode .sec-card-stats { color: var(--klbq-text-muted); }
 .client-js.wiki-dark-mode .sec-card-stats-fx { color: var(--klbq-accent); }
+/* 暗色：出现率配色压暗 */
 .client-js.wiki-dark-mode .sec-card-loot {
-    color: #fcd34d;
-    background: rgba(180, 83, 9, .25);
+    color: #d8a94f;
+    background: rgba(120, 53, 15, .40);
 }
-.client-js.wiki-dark-mode .sec-card-loot b { color: #fde68a; }
+.client-js.wiki-dark-mode .sec-card-loot b { color: #e9cd97; }
 .client-js.wiki-dark-mode .sec-card-tag {
     background: rgba(51, 65, 85, .9);
     color: var(--klbq-text);

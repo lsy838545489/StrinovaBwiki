@@ -5,6 +5,115 @@ RLQ.push(['jquery', () => {
 	$(function(){
 		const swipers = [];
 		Object.assign(mw.bwiki = mw.bwiki || {}, {swipers: swipers});
+
+		function parseOptions(input, el) {
+			let index = 0;
+			const references = [
+				// 白名单按「长字符串优先」排列：startsWith 为前缀匹配，
+				// 短串排前会先命中并留下尾巴（如 ...[0] 命中后剩 .swiper），导致「存在多余内容」。
+				// godsoul：带空值保护的包装写法，整体以 '(' 开头，必须整条匹配
+				['($(el).parent().find(".bwiki-swiper-thumbs")[0] || {}).swiper', () => $(el).parent().find('.bwiki-swiper-thumbs')[0]?.swiper],
+				['$(el).parent().find(".bwiki-swiper-thumbs")[0].swiper', () => $(el).parent().find('.bwiki-swiper-thumbs')[0]?.swiper],
+				// ssjj2：缩略图侧用 .bwiki-swiper 反向引用主图；语义与原 eval 完全一致
+				['$(el).parent().find(".bwiki-swiper")[0].swiper', () => $(el).parent().find('.bwiki-swiper')[0]?.swiper],
+				['$(el).find(".swiper-button-next")[0]', () => $(el).find('.swiper-button-next')[0]],
+				['$(el).find(".swiper-button-prev")[0]', () => $(el).find('.swiper-button-prev')[0]],
+				['$(el).find(".swiper-pagination")[0]', () => $(el).find('.swiper-pagination')[0]]
+			];
+			function fail(message) { throw new Error(`Swiper 参数: ${message}（位置 ${index}）`); }
+			function space() { while (/\s/.test(input[index] || '')) index++; }
+			function expect(char) { space(); if (input[index] !== char) fail(`需要 ${char}`); index++; }
+			function identifier() {
+				space();
+				const match = /^[A-Za-z_$][\w$-]*/.exec(input.slice(index));
+				if (!match) fail('需要标识符');
+				index += match[0].length;
+				return match[0];
+			}
+			function string() {
+				space();
+				const quote = input[index++];
+				let result = '';
+				while (index < input.length) {
+					let char = input[index++];
+					if (char === quote) return result;
+					if (char === '\n' || char === '\r') fail('字符串未闭合');
+					if (char !== '\\') { result += char; continue; }
+					char = input[index++];
+					if (char === 'u' || char === 'x') {
+						const length = char === 'u' ? 4 : 2;
+						const hex = input.slice(index, index + length);
+						if (!new RegExp(`^[0-9A-Fa-f]{${length}}$`).test(hex)) fail('无效字符转义');
+						result += String.fromCharCode(parseInt(hex, 16));
+						index += length;
+					} else {
+						const escapes = {n:'\n', r:'\r', t:'\t', b:'\b', f:'\f', v:'\v'};
+						result += Object.hasOwn(escapes, char) ? escapes[char] : char;
+					}
+				}
+				fail('字符串未闭合');
+			}
+			function object() {
+				const result = {};
+				expect('{');
+				space();
+				if (input[index] === '}') { index++; return result; }
+				while (index < input.length) {
+					space();
+					const key = input[index] === '"' || input[index] === "'" ? string() : identifier();
+					if (['__proto__', 'prototype', 'constructor'].includes(key)) fail('不允许的属性名');
+					expect(':');
+					result[key] = value();
+					space();
+					if (input[index] === '}') { index++; return result; }
+					expect(',');
+					space();
+					if (input[index] === '}') { index++; return result; }
+				}
+				fail('对象未闭合');
+			}
+			function array() {
+				const result = [];
+				expect('[');
+				space();
+				if (input[index] === ']') { index++; return result; }
+				while (index < input.length) {
+					result.push(value());
+					space();
+					if (input[index] === ']') { index++; return result; }
+					expect(',');
+					space();
+					if (input[index] === ']') { index++; return result; }
+				}
+				fail('数组未闭合');
+			}
+			function value() {
+				space();
+				for (const [source, resolve] of references) {
+					if (input.startsWith(source, index)) {
+						index += source.length;
+						return resolve();
+					}
+				}
+				const char = input[index];
+				if (char === '{') return object();
+				if (char === '[') return array();
+				if (char === '"' || char === "'") return string();
+				const number = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(input.slice(index));
+				if (number) { index += number[0].length; return Number(number[0]); }
+				const word = identifier();
+				if (word === 'true') return true;
+				if (word === 'false') return false;
+				if (word === 'null') return null;
+				fail(`不允许的值 ${word}`);
+			}
+			const result = value();
+			space();
+			if (index !== input.length) fail('存在多余内容');
+			if (!result || Array.isArray(result) || typeof result !== 'object') fail('顶层必须是对象');
+			return result;
+		}
+
 		$.each($(".bwiki-swiper-thumbs").get().concat($(".bwiki-swiper:not('.bwiki-swiper-thumbs')").get()), function (i, el) {
 			const attrs = this.attributes;
 			const options = {};
@@ -13,8 +122,9 @@ RLQ.push(['jquery', () => {
 				options[attr.nodeName.replace("data-swiper-", "")] = attr.nodeValue;
 			});
 			try {
-				const optionsTemp = (new Function('el', 'return ' + decodeURIComponent(($(this).attr("data-swiper-options")) || "{}").replace(/\n|\t/g, "").replace(/\+/g, " ")))(el);
-				$.extend(options, optionsTemp);
+				const encoded = $(this).attr("data-swiper-options") || "%7B%7D";
+				const legacy = decodeURIComponent(encoded).replace(/\n|\t/g, "").replace(/\+/g, " ");
+				$.extend(options, parseOptions(legacy, el));
 			} catch (e) {
 				console.error(e);
 			}

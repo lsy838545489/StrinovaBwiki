@@ -34,9 +34,7 @@
 .klbq-skin-card {
     background: rgb(var(--klbq-surface-rgb) / 0.9);
     border-radius: 16px;
-    border: 1.5px solid rgba(216, 222, 227, 0.8);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid var(--klbq-card-border, rgba(216, 222, 227, 0.8));
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     position: relative;
     z-index: 1;
@@ -45,12 +43,12 @@
     height: 100%;
 }
 
-/* 动态品质边框与辉光 */
-.klbq-skin-card[data-param2="8"] { border-color: var(--item-quality-Secret); box-shadow: 0 4px 12px rgba(248, 85, 85, 0.12); }
-.klbq-skin-card[data-param2="5"], .klbq-skin-card[data-param2="6"] { border-color: var(--item-quality-Legendary); box-shadow: 0 4px 12px rgba(248, 85, 85, 0.12); }
-.klbq-skin-card[data-param2="4"] { border-color: var(--item-quality-Perfect); box-shadow: 0 4px 12px rgba(255, 197, 85, 0.12); }
-.klbq-skin-card[data-param2="3"] { border-color: var(--item-quality-Superior); box-shadow: 0 4px 12px rgba(242, 133, 255, 0.12); }
-.klbq-skin-card[data-param2="2"] { border-color: var(--item-quality-Exquisite); box-shadow: 0 4px 12px rgba(96, 165, 250, 0.12); }
+/* 动态品质边框与辉光：颜色取自 Common.css 的品质变量，暗色值由主题覆盖块切换 */
+.klbq-skin-card[data-param2="8"] { border-color: var(--item-quality-Secret-border, var(--item-quality-Secret)); box-shadow: 0 4px 12px rgb(var(--item-quality-Secret-rgb) / 0.12); }
+.klbq-skin-card[data-param2="5"], .klbq-skin-card[data-param2="6"] { border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary)); box-shadow: 0 4px 12px rgb(var(--item-quality-Legendary-rgb) / 0.12); }
+.klbq-skin-card[data-param2="4"] { border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect)); box-shadow: 0 4px 12px rgb(var(--item-quality-Perfect-rgb) / 0.12); }
+.klbq-skin-card[data-param2="3"] { border-color: var(--item-quality-Superior-border, var(--item-quality-Superior)); box-shadow: 0 4px 12px rgb(var(--item-quality-Superior-rgb) / 0.12); }
+.klbq-skin-card[data-param2="2"] { border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite)); box-shadow: 0 4px 12px rgb(var(--item-quality-Exquisite-rgb) / 0.12); }
 
 /* --- 头部皮肤展示区 --- */
 .klbq-skin-card__imagebox {
@@ -120,9 +118,37 @@
 .klbq-skin-card__desc .klbq-skin-card__value, .klbq-skin-card__remark .klbq-skin-card__value { color: var(--klbq-text); font-weight: normal; }
 
 /* --- 暗色模式适配 (Dark Mode) --- */
+/* 基础描边交给 --klbq-card-border，这里不能再写 border-color，
+   否则会以更高特异性盖掉上面各品质的描边色 */
 .client-js.wiki-dark-mode .klbq-skin-card {
     background: rgba(18, 26, 33, 0.85);
-    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 暗色品质辉光：只改阴影层次，描边色已由 --item-quality-*-border 随主题切换 */
+.client-js.wiki-dark-mode .klbq-skin-card[data-param2="8"] {
+    border-color: var(--item-quality-Secret-border, var(--item-quality-Secret));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Secret-rgb) / 0.9), inset 0 0 12px rgb(var(--item-quality-Secret-rgb) / 0.12);
+}
+
+.client-js.wiki-dark-mode .klbq-skin-card[data-param2="5"],
+.client-js.wiki-dark-mode .klbq-skin-card[data-param2="6"] {
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Legendary-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Legendary-rgb) / 0.1);
+}
+
+.client-js.wiki-dark-mode .klbq-skin-card[data-param2="4"] {
+    border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Perfect-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Perfect-rgb) / 0.1);
+}
+
+.client-js.wiki-dark-mode .klbq-skin-card[data-param2="3"] {
+    border-color: var(--item-quality-Superior-border, var(--item-quality-Superior));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Superior-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Superior-rgb) / 0.1);
+}
+
+.client-js.wiki-dark-mode .klbq-skin-card[data-param2="2"] {
+    border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Exquisite-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Exquisite-rgb) / 0.1);
 }
 
 .client-js.wiki-dark-mode .klbq-skin-card__imagebox {

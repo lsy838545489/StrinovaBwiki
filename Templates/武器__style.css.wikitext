@@ -898,3 +898,362 @@
 .client-js.wiki-dark-mode .klbq-tac-effect__body li::marker {
     color: var(--klbq-accent);
 }
+
+
+/* =========================================================
+   四、近战武器（模板:武器-近战武器）
+   ========================================================= */
+
+.klbq-melee-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+/* 1. 顶部近战武器展台 */
+.klbq-melee-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: radial-gradient(circle at center, rgba(0, 172, 193, 0.08) 0%, rgba(248, 249, 250, 0.85) 80%);
+    border: 1px solid rgba(0, 172, 193, 0.25);
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overflow: hidden;
+}
+
+.klbq-melee-hero__image img {
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.12));
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.klbq-melee-hero:hover .klbq-melee-hero__image img {
+    transform: scale(1.04);
+}
+
+.klbq-melee-hero__name {
+    margin-top: 10px;
+    font-size: 1.125rem;
+    font-weight: 850;
+    color: #1e293b;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.klbq-melee-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.klbq-melee-badge {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 750;
+    background: rgba(255, 113, 50, 0.1);
+    color: var(--klbq-signal);
+    border: 1px solid rgba(255, 113, 50, 0.25);
+}
+
+.klbq-melee-hero__intro {
+    width: 100%;
+    margin-top: 12px;
+    font-size: 0.875rem;
+    color: var(--klbq-text-muted);
+    line-height: 1.7;
+}
+
+/* 2. 参数 / 伤害 双栏 */
+.klbq-melee-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+@media screen and (max-width: 850px) {
+    .klbq-melee-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.klbq-melee-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 10px;
+}
+
+.klbq-melee-section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding-left: 8px;
+    border-left: 3px solid var(--klbq-signal);
+    line-height: 1;
+}
+
+.klbq-melee-section-title span {
+    color: var(--klbq-signal);
+    font-size: 0.75rem;
+    font-weight: 850;
+    letter-spacing: 0.075rem;
+}
+
+.klbq-melee-section-title em {
+    color: var(--klbq-text-muted);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.klbq-melee-note {
+    font-size: 0.75rem;
+    color: var(--klbq-text-subtle);
+    line-height: 1.6;
+}
+
+/* 2a. 弦化伤害主指标条 */
+.klbq-melee-gauge {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 8px;
+}
+
+.klbq-melee-gauge__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.klbq-melee-gauge__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--klbq-text-muted);
+    white-space: nowrap;
+}
+
+.klbq-melee-gauge__val {
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--klbq-accent);
+    white-space: nowrap;
+}
+
+.klbq-melee-gauge__track {
+    width: 100%;
+    height: 6px;
+    background: rgba(226, 232, 240, 0.8);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.klbq-melee-gauge__fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00acc1 0%, #38bdf8 100%);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+}
+
+/* 2b. 判定参数芯片 */
+.klbq-melee-chip-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
+.klbq-melee-chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 10px;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 8px;
+}
+
+.klbq-melee-chip span {
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--klbq-text-muted);
+}
+
+.klbq-melee-chip strong {
+    font-size: 0.875rem;
+    font-weight: 850;
+    color: var(--klbq-accent);
+}
+
+/* 2c. 伤害矩阵 */
+.klbq-melee-dmg {
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.klbq-melee-dmg__caption {
+    padding: 4px 10px;
+    background: rgba(255, 113, 50, 0.08);
+    border-bottom: 1px dashed rgba(255, 113, 50, 0.25);
+    color: var(--klbq-signal);
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.klbq-melee-dmg__head,
+.klbq-melee-dmg__row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    align-items: center;
+}
+
+.klbq-melee-dmg__head {
+    background: rgba(0, 172, 193, 0.06);
+    border-bottom: 1px solid rgba(0, 172, 193, 0.18);
+}
+
+.klbq-melee-dmg__head span {
+    padding: 5px 10px;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    color: var(--klbq-text-subtle);
+    letter-spacing: 0.02em;
+    text-align: right;
+}
+
+.klbq-melee-dmg__head span:first-child {
+    text-align: left;
+}
+
+.klbq-melee-dmg__row + .klbq-melee-dmg__row {
+    border-top: 1px dashed rgba(226, 232, 240, 0.9);
+}
+
+.klbq-melee-dmg__name {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--klbq-text-muted);
+}
+
+.klbq-melee-dmg__row strong {
+    padding: 6px 10px;
+    font-family: "Roboto Mono", "Consolas", monospace;
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--klbq-text);
+    text-align: right;
+}
+
+.klbq-melee-dmg__row strong.klbq-melee-dmg__hua {
+    color: var(--klbq-accent);
+}
+
+.klbq-melee-mono {
+    font-family: "Roboto Mono", "Consolas", monospace;
+    font-weight: 700;
+}
+
+/* =========================================================
+   暗色模式适配 (Dark Mode)
+   ========================================================= */
+
+.client-js.wiki-dark-mode .klbq-melee-hero {
+    background: radial-gradient(circle at center, rgba(14, 165, 233, 0.15) 0%, rgba(15, 23, 42, 0.8) 80%);
+    border-color: rgba(14, 165, 233, 0.3);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-badge {
+    color: var(--klbq-signal);
+    background: rgba(255, 113, 50, 0.15);
+    border-color: rgba(255, 113, 50, 0.35);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-hero__name {
+    color: var(--klbq-text);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-hero__intro,
+.client-js.wiki-dark-mode .klbq-melee-gauge__label,
+.client-js.wiki-dark-mode .klbq-melee-chip span,
+.client-js.wiki-dark-mode .klbq-melee-dmg__name {
+    color: var(--klbq-text-muted);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-panel {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-gauge,
+.client-js.wiki-dark-mode .klbq-melee-chip,
+.client-js.wiki-dark-mode .klbq-melee-dmg {
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-gauge__val,
+.client-js.wiki-dark-mode .klbq-melee-chip strong,
+.client-js.wiki-dark-mode .klbq-melee-section-title em {
+    color: var(--klbq-accent);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-gauge__track {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-note {
+    color: var(--klbq-text-muted);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-dmg__head {
+    background: rgba(14, 165, 233, 0.12);
+    border-bottom-color: rgba(14, 165, 233, 0.25);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-dmg__row + .klbq-melee-dmg__row {
+    border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-dmg__caption {
+    background: rgba(255, 113, 50, 0.12);
+    border-bottom-color: rgba(255, 113, 50, 0.3);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-dmg__row strong {
+    color: var(--klbq-text);
+}
+
+.client-js.wiki-dark-mode .klbq-melee-dmg__row strong.klbq-melee-dmg__hua {
+    color: var(--klbq-accent);
+}

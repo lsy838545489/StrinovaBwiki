@@ -1,7 +1,9 @@
 本模块负责《卡拉彼丘》「弦溯战线」搜打撤模式的图鉴展示：
 
-* [[战斗模式/弦溯战线/物品图鉴|物品图鉴]] —— 159 件可搜刮物
-* [[战斗模式/弦溯战线/配件图鉴|配件图鉴]] —— 127 件枪械配件
+* [[战斗模式/弦溯战线/物资图鉴|物资图鉴]] —— 188 件（材料 / 消耗品 / 弹药 / 背包 / 钥匙卡 / 收藏品 / 礼盒）
+* [[战斗模式/弦溯战线/枪械图鉴|枪械图鉴]] —— 180 件（30 把枪 × 6 品质档）
+* [[战斗模式/弦溯战线/防具图鉴|防具图鉴]] —— 16 件（3 套超弦装甲 × 5 品质档 + 适应性 Q1）
+* [[战斗模式/弦溯战线/配件图鉴|配件图鉴]] —— 142 件（枪械配件 130 + 防具增幅器 12）
 
 模块只负责「取数 + 拼卡片参数」，'''不产出任何 HTML / CSS / 脚本'''：卡片结构与样式在模板里，筛选与排序的交互由 [[Widget:CardSelectGallery]] 承担。字段口径、参数约定与维护须知见本页。
 
@@ -9,7 +11,11 @@
 {| class="wikitable"
 ! 写法 !! 说明
 |-
-| <nowiki>{{#invoke:弦溯战线|图鉴}}</nowiki> || 物品图鉴
+| <nowiki>{{#invoke:弦溯战线|图鉴}}</nowiki> || 物资图鉴
+|-
+| <nowiki>{{#invoke:弦溯战线|枪械图鉴}}</nowiki> || 枪械图鉴
+|-
+| <nowiki>{{#invoke:弦溯战线|防具图鉴}}</nowiki> || 防具图鉴
 |-
 | <nowiki>{{#invoke:弦溯战线|配件图鉴}}</nowiki> || 配件图鉴
 |-
@@ -22,9 +28,13 @@
 {| class="wikitable"
 ! 页面 !! 内容 !! 条数 !! 生成脚本
 |-
-| 模块:弦溯战线/物品Data || 可搜刮物 || 159 || <code>ExportScripts/<wbr>modules/<wbr>generate_sec_items.py</code>
+| 模块:弦溯战线/物品Data || 物资（除枪械/防具/配件） || 188 || <code>ExportScripts/<wbr>modules/<wbr>generate_sec_items.py</code>
 |-
-| 模块:弦溯战线/配件Data || 枪械配件 || 127 || <code>ExportScripts/<wbr>modules/<wbr>generate_sec_attachments.py</code>
+| 模块:弦溯战线/枪械Data || 枪械 || 180 || <code>ExportScripts/<wbr>modules/<wbr>generate_sec_weapons.py</code>
+|-
+| 模块:弦溯战线/防具Data || 防具 || 16 || <code>ExportScripts/<wbr>modules/<wbr>generate_sec_armor.py</code>
+|-
+| 模块:弦溯战线/配件Data || 配件（含防具增幅器） || 142 || <code>ExportScripts/<wbr>modules/<wbr>generate_sec_attachments.py</code>
 |}
 
 数据子页面由仓库里的导出脚本生成后推送，'''不要手工编辑'''；要改字段口径请改脚本再重跑导出并推送。
@@ -32,7 +42,10 @@
 == 依赖 ==
 * [[模板:Gallerygrid]] —— 通用画廊容器
 * [[模板:Gallerygrid/弦溯战线物品]] / [[模板:Gallerygrid/弦溯战线配件]] —— 卡片结构与样式
-* [[模板:弦溯战线物品筛选栏]] / [[模板:弦溯战线配件筛选栏]] —— 筛选面板
+  （物资 / 枪械 / 防具三类共用物品卡：枪械把 6 个数值位换成伤害·射速·弹匣·散射·后坐力·操控，
+  防具换成护甲·生命·减伤·占格·重量；另加 data-sort-dmg / -armor / -hp 三个排序键。
+  枪械与防具的网格类 sec-weapon-gallery / sec-armor-gallery 在窄屏强制两列）
+* [[模板:弦溯战线物资筛选栏]] / [[模板:弦溯战线枪械筛选栏]] / [[模板:弦溯战线防具筛选栏]] / [[模板:弦溯战线配件筛选栏]] —— 筛选面板
 * [[模板:弦溯战线筛选栏样式]] —— 两个筛选栏共用的面板 CSS
 * [[Widget:CardSelectGallery]] —— 筛选与排序的交互实现（共用组件，改动会影响全站使用它的页面）
 
@@ -52,7 +65,7 @@
 
 '''注意：参数位是按位置对应的，任何一段都不能删除或改变顺序。''' 例如第 2 段（品质徽章）虽然当前不显示，也必须保留空占位，否则后面 24 个参数会整体错位（名称变成品质、价值变成名称……）。
 
-=== 物品卡（26 段）===
+=== 物品卡（27 段）===
 <span id="items-params"></span>
 {| class="wikitable"
 ! 段 !! 模板参数 !! 内容 !! 展示位置
@@ -75,7 +88,7 @@
 |-
 | 9 || <code><nowiki>{{{8}}}</nowiki></code> || 重量文本 || 数值行
 |-
-| 10 || <code><nowiki>{{{9}}}</nowiki></code> || 贵重标记 || 标签行 + <code>data-param3</code>（筛选）
+| 10 || <code><nowiki>{{{9}}}</nowiki></code> || 材料标签（逗号分隔，如 <code>弦质,贵重</code>；展示时转顿号）|| 标签行 + <code>data-param3</code>（筛选）
 |-
 | 11 || <code><nowiki>{{{10}}}</nowiki></code> || 一级分类 || <code>data-param1</code>（筛选）
 |-
@@ -101,13 +114,15 @@
 |-
 | 22 || <code><nowiki>{{{21}}}</nowiki></code> || 常见容器名 || 出现率行
 |-
-| 23 || <code><nowiki>{{{22}}}</nowiki></code> || 其它材料标签（顿号连接）|| 标签行
+| 23 || <code><nowiki>{{{22}}}</nowiki></code> || 空（物品卡已并入段 10；枪械卡放弹种、防具卡放「防具」）|| —
 |-
 | 24 || <code><nowiki>{{{23}}}</nowiki></code> || 用途（顿号连接）|| 标签行
 |-
 | 25 || <code><nowiki>{{{24}}}</nowiki></code> || 流通标记（仅少见情况才填）|| 标签行
 |-
 | 26 || <code><nowiki>{{{25}}}</nowiki></code> || 消耗品效果文本 || 数值行
+|-
+| 27 || <code><nowiki>{{{26}}}</nowiki></code> || 可出容器数 || 出现率行（「共 N 个容器可出」）
 |}
 
 === 配件卡（21 段）===

@@ -33,6 +33,10 @@ local ARG_SEP = "::"
 -- 物品图标命名约定（图标由 wiki 侧按 id 取用，导出数据不含图标字段）
 local ICON_PATTERN = "弦溯战线图标_%d.png"
 
+-- 官方商店名（游戏字符串表 ST_SECShop.SupplyDepot = 物资中心；
+-- 玩家交易行是 ST_SECShop.TradeHouse = 自由商会，别混用）
+local SHOP_NAME = "物资中心"
+
 -- 品质编号 → 名称（弦溯战线口径）
 local QUALITY_NAME = {
 	[1] = "优秀",
@@ -82,11 +86,37 @@ local function load_data(candidates)
 	return {}
 end
 
--- 千分位数字，如 5330812 → 5,330,812
-local function thousands(n)
-	local s = tostring(math.floor(tonumber(n) or 0))
-	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	return (out:gsub("^,", ""))
+-- 数值格式化：整数不带小数点，小数最多一位（4200 → 4200、21.6 → 21.6）
+local function num_text(v)
+	local n = tonumber(v) or 0
+	if n == math.floor(n) then
+		return format("%d", n)
+	end
+	return (format("%.1f", n):gsub("%.0$", ""))
+end
+
+-- 价值 / 售价友好化：不加千位分隔，过万换算成「万 / 亿」
+--   5330812 → 533万、30000 → 3万、33600 → 3.4万、1200 → 1200
+--   只有价值 / 售价用它；重量（单位克）走 num_text，避免同页「4800」与「1.4万」混排
+local function money_text(n)
+	local v = math.floor(tonumber(n) or 0)
+	if v >= 100000000 then
+		local yi = v / 100000000
+		if yi == math.floor(yi) then
+			return format("%d亿", math.floor(yi))
+		end
+		return (format("%.1f", yi):gsub("%.0$", "")) .. "亿"
+	end
+	if v >= 10000 then
+		if v % 10000 == 0 then
+			return format("%d万", math.floor(v / 10000))
+		end
+		if v >= 1000000 then
+			return format("%d万", math.floor(v / 10000 + 0.5))
+		end
+		return (format("%.1f", v / 10000):gsub("%.0$", "")) .. "万"
+	end
+	return format("%d", v)
 end
 
 -- 品质标签：按本模式编号先翻成名称，再交给站点的「稀有度标签」模板，
@@ -117,20 +147,15 @@ end
 -- 下面是 26 段参数，逐段对照表见 [[模块:弦溯战线/doc#items-params]]。
 -- 卡片分两行：数值行放数值、标签行放标签（与配件卡保持一致）
 --   数值行 sec-card-stats：占格 · 重量 · 售价 · 搜刮耗时 · 堆叠 · 消耗品效果
---   标签行 sec-card-tags：分类 · 贵重 · 其它标签 · 用途 · 流通
+--   标签行 sec-card-tags：分类 · 标签 · 用途 · 流通
 -- 排序所需的原始值（sortId / value / rate / weight / searchTime / id）一并写进卡片的
 -- data-sort-* 属性，名次由脚本现算，模块不需要预处理
 local function card_args(frame, item)
-	local valuable = ""
-	local other_tags = {}
-	if item.tags then
-		for _, tag in ipairs(item.tags) do
-			if tag == "贵重" then
-				valuable = "贵重"
-			else
-				table.insert(other_tags, tag)
-			end
-		end
+	-- 材料标签：全部统一进一个标签元素（段 10），不再区分「贵重」与「其它」。
+	-- 段内用逗号分隔，因为筛选脚本按 "," 拆分 data-param3；展示时模板再换回顿号。
+	local tag_text = ""
+	if item.tags and #item.tags > 0 then
+		tag_text = table.concat(item.tags, ",")
 	end
 
 	-- 搜刮耗时：原始值单位是毫秒（170 / 270 / 300 / 400），展示换算成秒
@@ -142,7 +167,7 @@ local function card_args(frame, item)
 	-- 系统售价（与交易行参考价 value 区分）
 	local price_text = ""
 	if item.price and item.price > 0 then
-		price_text = "售价 " .. thousands(item.price)
+		price_text = "售价 " .. money_text(item.price)
 	end
 
 	-- 堆叠：上限为 1 时没有信息量，不显示
@@ -174,7 +199,7 @@ local function card_args(frame, item)
 	-- 流通：只标注少见情况，避免 150+ 张卡都挂一个「可交易」
 	local flow_text = ""
 	if item.npcBuy then
-		flow_text = "NPC 在售"
+		flow_text = SHOP_NAME .. "在售"
 	elseif item.tradable == false then
 		flow_text = "不可交易"
 	end
@@ -192,19 +217,26 @@ local function card_args(frame, item)
 		consume_text = table.concat(parts, " ")
 	end
 
+	-- 可出容器数：与「常见于」配套，说明后者是这么多个容器里的最高值
+	local loot_count = ""
+	if item.loot and item.loot.containers then
+		loot_count = tostring(item.loot.containers)
+	end
+
 	local cells = {
-		"File:" .. format(ICON_PATTERN, item.id),
+		-- icon 是贴图编号（多数等于 id，少数共用贴图），取不到就退回 id
+		"File:" .. format(ICON_PATTERN, item.icon or item.id),
 		"", -- 品质徽章：卡片上不显示（边框色已区分品质），此处留空占位以保持参数位不变
 		item.name or "",
-		"价值 " .. thousands(item.value),
+		"价值 " .. money_text(item.value),
 		desc_text(item.desc),
 		tostring(tonumber(item.quality) or 0),
 		item.typeName3 or "",
 		(item.sizeW and item.sizeH and item.sizeW > 0)
 			and format("%d×%d", item.sizeW, item.sizeH) or "",
 		(item.weight and item.weight > 0)
-			and ("重量 " .. thousands(item.weight)) or "",
-		valuable,
+			and ("重量 " .. num_text(item.weight)) or "",
+		tag_text,
 		item.typeName or "",
 		tostring(item.sortId or 0),
 		tostring(item.value or 0),
@@ -217,10 +249,11 @@ local function card_args(frame, item)
 		stack_text,
 		rate_text,
 		best_text,
-		table.concat(other_tags, "、"),
+		"",                                  -- 23 其它标签位：物品卡已并入段 10（枪械卡放弹种、防具卡放「防具」）
 		usage_text,
 		flow_text,
 		consume_text,
+		loot_count,                          -- 26 可出容器数（模板里跟在「常见于」后面）
 	}
 
 	return table.concat(cells, ARG_SEP)
@@ -272,11 +305,11 @@ local function att_card_args(frame, att)
 	end
 	local weight_text = ""
 	if att.weight and att.weight > 0 then
-		weight_text = "重量 " .. thousands(att.weight)
+		weight_text = "重量 " .. num_text(att.weight)
 	end
 	local price_text = ""
 	if att.price and att.price > 0 then
-		price_text = "售价 " .. thousands(att.price)
+		price_text = "售价 " .. money_text(att.price)
 	end
 	local search_text = ""
 	if att.searchTime and att.searchTime > 0 then
@@ -293,10 +326,10 @@ local function att_card_args(frame, att)
 	end
 
 	local cells = {
-		"File:" .. format(ICON_PATTERN, att.id),
+		"File:" .. format(ICON_PATTERN, att.icon or att.id),
 		"", -- 品质徽章：卡片上不显示（边框色已区分品质），此处留空占位以保持参数位不变
 		att.name or "",
-		"价值 " .. thousands(att.value),
+		"价值 " .. money_text(att.value),
 		desc_text(att.desc),
 		tostring(tonumber(att.quality) or 0),
 		att.typeName3 or "",
@@ -319,10 +352,194 @@ local function att_card_args(frame, att)
 	return table.concat(cells, ARG_SEP)
 end
 
--- ================= 对外接口 =================
+-- ================= 枪械图鉴 / 防具图鉴 =================
+-- 两者复用同一张卡片模板（模板:Gallerygrid/弦溯战线物品），只是把
+-- 「占格 / 重量 / 售价 / 搜刮 / 堆叠 / 效果」那 6 个数值位换成各自的专有数值。
+-- 新增的排序键（卡片模板里的 data-sort-dmg / -armor / -hp）追加在第 27~29 段。
+
+-- 装备品质名（主游戏口径，5 = 传说、8 = 臻藏；与物资的 SECItemQualityRes 编号不同）
+local EQ_QUALITY_NAME = {
+	[1] = "优秀", [2] = "精致", [3] = "卓越", [4] = "完美",
+	[5] = "传说", [6] = "传说", [8] = "臻藏",
+}
+
+local EQ_GRID_WEAPON = "sec-weapon-gallery"
+local EQ_GRID_ARMOR = "sec-armor-gallery"
+
+-- 枪械卡片：180 件（30 把枪 × 6 品质档）
+local function weapon_card_args(frame, w)
+	local wp = w.weapon or {}
+	local props = wp.props or {}
+	local function chip(label, key, suffix)
+		if props[key] == nil then
+			return ""
+		end
+		return label .. " " .. num_text(props[key]) .. (suffix or "")
+	end
+
+	local rate_text, best_text = "", ""
+	if w.loot and w.loot.rate and w.loot.rate > 0 then
+		local v = w.loot.rate * 100
+		rate_text = (v >= 1) and format("%.2f%%", v) or format("%.3f%%", v)
+		best_text = w.loot.best or ""
+	end
+
+	local flow_text = ""
+	if w.npcBuy then
+		flow_text = SHOP_NAME .. "在售"
+	elseif w.tradable == false then
+		flow_text = "不可交易"
+	end
+
+	local cost = {}
+	if w.price and w.price > 0 then table.insert(cost, "售价 " .. money_text(w.price)) end
+	if w.searchTime and w.searchTime > 0 then
+		table.insert(cost, format("搜刮 %.2fs", w.searchTime / 1000))
+	end
+
+	-- 可出容器数（同物品卡：说明「常见于」是这么多容器里的最高值）
+	local loot_count = ""
+	if w.loot and w.loot.containers then
+		loot_count = tostring(w.loot.containers)
+	end
+
+	local cells = {
+		"File:" .. format(ICON_PATTERN, w.icon or w.id),
+		"",
+		w.name or "",
+		"价值 " .. money_text(w.value),
+		desc_text(w.desc),
+		tostring(tonumber(w.quality) or 0),
+		wp.weaponType or "",
+		chip("伤害", "Damage"),
+		chip("射速", "AttackSpeed"),
+		"",                                  -- 贵重标签位
+		wp.weaponType or "",                 -- data-param1：枪种
+		tostring(w.sortId or 0),
+		tostring(w.value or 0),
+		tostring((w.loot and w.loot.rate) or 0),
+		tostring(w.weight or 0),
+		tostring(w.searchTime or 0),
+		tostring(w.id or 0),
+		chip("散射控制", "Scattering"),
+		(wp.ammoNum and wp.ammoNum > 0) and ("弹匣 " .. tostring(wp.ammoNum) .. " 发") or "",
+		chip("后坐力控制", "GunRecoil"),
+		rate_text,
+		best_text,
+		wp.ammoType or "",
+		table.concat(cost, " · "),
+		flow_text,
+		chip("操控速度", "HandlingSpeed"),
+		loot_count,                          -- 26 可出容器数
+		tostring(props.Damage or 0),          -- 27 data-sort-dmg
+		"",
+		"",
+		EQ_QUALITY_NAME[tonumber(w.quality) or 0] or "",  -- 30 品质文字标
+	}
+
+	return table.concat(cells, ARG_SEP)
+end
+
+-- 防具卡片：16 件（3 套超弦装甲 × 5 品质档 + 适应性 Q1）
+local function armor_card_args(frame, a)
+	local ar = a.armor or {}
+
+	local function pair(label, v, suffix)
+		if not v or tonumber(v) == 0 then
+			return ""
+		end
+		return label .. " " .. num_text(v) .. (suffix or "")
+	end
+
+	local rate_text, best_text = "", ""
+	if a.loot and a.loot.rate and a.loot.rate > 0 then
+		local v = a.loot.rate * 100
+		rate_text = (v >= 1) and format("%.2f%%", v) or format("%.3f%%", v)
+		best_text = a.loot.best or ""
+	end
+
+	local flow_text = ""
+	if a.npcBuy then
+		flow_text = SHOP_NAME .. "在售"
+	elseif a.tradable == false then
+		flow_text = "不可交易"
+	end
+
+	local size_text = ""
+	if a.sizeW and a.sizeH and a.sizeW > 0 then
+		size_text = format("占格 %d×%d", a.sizeW, a.sizeH)
+	end
+
+	-- 可出容器数（同上）
+	local loot_count = ""
+	if a.loot and a.loot.containers then
+		loot_count = tostring(a.loot.containers)
+	end
+
+	local cells = {
+		"File:" .. format(ICON_PATTERN, a.icon or a.id),
+		"",
+		a.name or "",
+		"价值 " .. money_text(a.value),
+		desc_text(a.desc),
+		tostring(tonumber(a.quality) or 0),
+		a.typeName3 or "",
+		pair("护甲", ar.armor),
+		pair("生命", ar.health),
+		"",                                  -- 贵重标签位
+		a.name or "",                        -- data-param1：套装
+		tostring(a.sortId or 0),
+		tostring(a.value or 0),
+		tostring((a.loot and a.loot.rate) or 0),
+		tostring(a.weight or 0),
+		tostring(a.searchTime or 0),
+		tostring(a.id or 0),
+		size_text,
+		pair("对怪物减伤", ar.pveDefense),
+		(a.weight and a.weight > 0) and ("重量 " .. num_text(a.weight)) or "",
+		rate_text,
+		best_text,
+		"防具",
+		"",
+		flow_text,
+		"",
+		loot_count,                          -- 26 可出容器数
+		"",
+		tostring(ar.armor or 0),              -- 28 data-sort-armor
+		tostring(ar.health or 0),             -- 29 data-sort-hp
+		EQ_QUALITY_NAME[tonumber(a.quality) or 0] or "",  -- 30 品质文字标
+	}
+
+	return table.concat(cells, ARG_SEP)
+end
+
+-- 通用渲染：排序 → 拼参数 → 交给 gallerygrid
+local function render_cards(frame, data, tpl, grid, builder, unit)
+	if #data == 0 then
+		return '<div class="error">弦溯战线数据缺失，请检查对应的数据子页。</div>'
+	end
+	table.sort(data, function(a, b)
+		if (a.sortId or 0) == (b.sortId or 0) then
+			return (a.id or 0) < (b.id or 0)
+		end
+		return (a.sortId or 0) < (b.sortId or 0)
+	end)
+	local tpl_args = { template = tpl, class = grid, gap = "1.25rem 1rem" }
+	for i, row in ipairs(data) do
+		tpl_args[i] = builder(frame, row)
+	end
+	local body = frame:expandTemplate { title = "gallerygrid", args = tpl_args }
+	if frame.args["隐藏计数"] == "1" then
+		return body
+	end
+	return format("共 '''%d''' %s（可按下方条件筛选与排序）\n%s", #data, unit, body)
+end
+
 
 -- 全物品输出
 -- 参数：隐藏计数=1 时不输出顶部计数行
+-- ================= 对外接口 =================
+
 p["图鉴"] = function(frame)
 	local args = frame.args
 	local data = load_data()
@@ -360,7 +577,7 @@ p["图鉴"] = function(frame)
 	return format("共 '''%d''' 件物品（可按下方条件筛选与排序）\n%s", #data, body)
 end
 
--- 配件图鉴（枪械配件，127 条；废弃条目已在导出侧剔除）
+-- 配件图鉴（枪械配件，137 条；废弃与占位条目已在导出侧剔除）
 -- 参数：隐藏计数=1 时不输出顶部计数行
 p["配件图鉴"] = function(frame)
 	local args = frame.args
@@ -373,7 +590,8 @@ p["配件图鉴"] = function(frame)
 		return '<div class="error">' .. tip .. "</div>"
 	end
 
-	-- 顺序 = 游戏内图鉴顺序（sortId 1~135，与物品图鉴同一套默认序逻辑）
+	-- 顺序 = 游戏内图鉴顺序（sortId 1~145，中间有空号、109 由 4 件共用；
+	-- 与物品图鉴同一套默认序逻辑：先 sortId，再 id 兜底）
 	table.sort(data, function(a, b)
 		if (a.sortId or 0) == (b.sortId or 0) then
 			return (a.id or 0) < (b.id or 0)
@@ -396,6 +614,18 @@ p["配件图鉴"] = function(frame)
 		return body
 	end
 	return format("共 '''%d''' 件配件（可按下方条件筛选与排序）\n%s", #data, body)
+end
+
+-- 枪械图鉴（180 件：30 把枪 × 6 品质档）
+p["枪械图鉴"] = function(frame)
+	local data = load_data({ "模块:弦溯战线/枪械Data" })
+	return render_cards(frame, data, CARD_TEMPLATE, EQ_GRID_WEAPON, weapon_card_args, "把枪械")
+end
+
+-- 防具图鉴（16 件：3 套超弦装甲 × 5 品质档 + 适应性 Q1）
+p["防具图鉴"] = function(frame)
+	local data = load_data({ "模块:弦溯战线/防具Data" })
+	return render_cards(frame, data, CARD_TEMPLATE, EQ_GRID_ARMOR, armor_card_args, "件防具")
 end
 
 return p

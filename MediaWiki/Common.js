@@ -79,31 +79,86 @@ try { mw.loader.load("/klbq/MediaWiki:DiffTool.js?action=raw&ctype=text/javascri
         "strinova.org", "sh-1.strinova.fsltech.cn", "wiki.nekolaska.vip"
     ];
 
-    document.body.addEventListener("click", function (e) {
-        var a = e.target.closest("a");
-        if (!a || !a.search) return;
+    var linkFilterSelector = 'a[href*="/linkfilter"]';
 
-        if (!/^\/linkfilter\/?$/i.test(a.pathname)) return;
+    // 解析出白名单内的真实地址；不在白名单或解析失败返回 null
+    function resolveTarget(a) {
+        var raw = a.getAttribute("href");
+        if (!raw || raw.indexOf("/linkfilter") === -1) return null;
 
+        var probe;
         try {
-            var searchParams = new URLSearchParams(a.search);
-            var targetUrlStr = searchParams.get("url");
-            if (!targetUrlStr) return;
-
-            var targetUrl = new URL(targetUrlStr);
-
-            if (linkAllowDomains.indexOf(targetUrl.hostname) !== -1) {
-                searchParams.delete("url");
-                searchParams.forEach(function (value, key) {
-                    targetUrl.searchParams.append(key, value);
-                });
-
-                a.href = targetUrl.href;
-                if (a.rel === "nofollow") a.rel = "noopener noreferrer";
-            }
-        } catch (err) {
+            // 以当前页为基准补全协议，兼容 //game.bilibili.com/... 这类协议相对写法
+            probe = new URL(raw, location.href);
+        } catch (e) {
+            return null;
         }
-    }, true);
+
+        if (!/\/linkfilter\/?$/i.test(probe.pathname)) return null;
+
+        var targetUrlStr = probe.searchParams.get("url");
+        if (!targetUrlStr) return null;
+
+        var targetUrl;
+        try {
+            targetUrl = new URL(targetUrlStr);
+        } catch (e) {
+            return null;
+        }
+
+        if (linkAllowDomains.indexOf(targetUrl.hostname) === -1) return null;
+
+        // linkfilter 上的额外参数原样带到目标地址
+        probe.searchParams.delete("url");
+        probe.searchParams.forEach(function (value, key) {
+            targetUrl.searchParams.append(key, value);
+        });
+
+        return targetUrl.href;
+    }
+
+    function rewriteOne(a) {
+        var href = resolveTarget(a);
+        if (!href) return;
+
+        a.href = href;
+        if (a.rel === "nofollow") a.rel = "noopener noreferrer";
+    }
+
+    function rewriteAll(root) {
+        if (!root || !root.querySelectorAll) return;
+
+        var list = root.querySelectorAll(linkFilterSelector);
+        for (var i = 0; i < list.length; i++) {
+            rewriteOne(list[i]);
+        }
+    }
+
+    runOnDOMReady(function () {
+        // 载入即改写：悬停状态栏、中键/右键、复制链接地址都能拿到真实地址
+        rewriteAll(document);
+
+        // 兜底一：评论区、Tab、SmartClick 等动态插入的内容
+        if (window.MutationObserver && document.body) {
+            new MutationObserver(function (records) {
+                for (var i = 0; i < records.length; i++) {
+                    var added = records[i].addedNodes;
+                    for (var j = 0; j < added.length; j++) {
+                        var node = added[j];
+                        if (node.nodeType !== 1) continue;
+                        if (node.matches && node.matches(linkFilterSelector)) rewriteOne(node);
+                        rewriteAll(node);
+                    }
+                }
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+
+        // 兜底二：点击时再确认一次
+        document.addEventListener("click", function (e) {
+            var a = e.target && e.target.closest ? e.target.closest("a") : null;
+            if (a) rewriteOne(a);
+        }, true);
+    });
 })();
 
 /* == 为页面加载JS脚本或CSS样式表 == */

@@ -1,1 +1,86 @@
-<includeonly><center><div style="background: rgba(255,255,255,0.5);box-shadow: 2px 2px 8px #ddd;border-radius: 6px;padding: 10px;border: 1px solid #d0d0d0;border-left: 5px solid {{#switch:{{{1|}}}|蓝色|消息|提示=rgba(77,120,216,78%)|绿色|成功=#77D670|黄色|注意|警告|黄色=#E7F958|红色|危险|错误=#C02A35|生日=#FFD700|#C02A35}};margin-bottom:5px;width:{{#ifeq:{{{宽度|}}}||800px|{{{宽度|}}}}};max-width:100%;text-align:left">{{#ifeq:{{{3|}}}|||<span style="color:{{#switch:{{{1|}}}|蓝色|消息|提示=rgba(77,120,216,78%)|绿色|成功=#22981A|黄色|注意|警告|黄色=#E6F958|红色|危险|错误=#C02A35|生日=#FFD700|#C02A35}}">'''{{{3|}}}'''</span><br>}}{{{2|}}}</div></center></includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>
+<includeonly><div class="klbq-hint klbq-hint--{{#switch:{{{1|}}}|蓝色|消息|提示=info|绿色|成功=success|黄色|注意|警告=warning|红色|危险|错误=danger|生日=birthday|#default=danger}}" style="width:{{#ifeq:{{{宽度|}}}||800px|{{{宽度|}}}}}">{{#if:{{{3|}}}|<div class="klbq-hint__title">{{{3|}}}</div>}}{{#if:{{{2|}}}|<div class="klbq-hint__body">{{{2|}}}</div>}}</div></includeonly>{{#if:{{#varexists:klbq-hint-css}} || {{#vardefine:klbq-hint-css | 1 }}<bstyle>/*<pre>*/
+.klbq-hint--inline-guard {
+    --hint-guard: 1;
+}
+
+.klbq-hint {
+    /* 默认（不填参数 1）= 红色 */
+    --hint-panel: rgba(255, 255, 255, 0.5);
+    --hint-line: #d0d0d0;
+    --hint-shadow: 2px 2px 8px #ddd;
+    --hint-accent: #c02a35;
+    --hint-title: #c02a35;
+
+    margin: 0 auto 5px;
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid var(--hint-line);
+    border-left: 5px solid var(--hint-accent);
+    border-radius: 6px;
+    background: var(--hint-panel);
+    box-shadow: var(--hint-shadow);
+    text-align: left;
+    transition:
+        background-color 0.3s var(--klbq-ease, ease),
+        border-color 0.3s var(--klbq-ease, ease),
+        box-shadow 0.3s var(--klbq-ease, ease);
+}
+
+/* 亮色语义色：与原行内样式逐一对应（左侧线条色 / 第一句话文字色） */
+.klbq-hint--info {
+    --hint-accent: rgba(77, 120, 216, 0.78);
+    --hint-title: rgba(77, 120, 216, 0.78);
+}
+.klbq-hint--success {
+    --hint-accent: #77d670;
+    --hint-title: #22981a;
+}
+.klbq-hint--warning {
+    --hint-accent: #e7f958;
+    --hint-title: #e6f958;
+}
+.klbq-hint--danger {
+    --hint-accent: #c02a35;
+    --hint-title: #c02a35;
+}
+.klbq-hint--birthday {
+    --hint-accent: #ffd700;
+    --hint-title: #ffd700;
+}
+
+.klbq-hint__title {
+    color: var(--hint-title);
+    font-weight: bold;
+}
+
+/* 暗色：白底半透明在深色页面里会变成一片发灰的板子，文字又是近白色，几乎读不出来；
+   这里换成比页面底色略亮的板面 + 低对比描边，语义色整体提亮到深底可辨 */
+.client-js.wiki-dark-mode .klbq-hint {
+    --hint-panel: rgba(47, 61, 71, 0.55);
+    --hint-line: rgba(255, 255, 255, 0.12);
+    --hint-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    color: var(--klbq-text);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+.client-js.wiki-dark-mode .klbq-hint--info {
+    --hint-accent: #7fa8ff;
+    --hint-title: #a9c8ff;
+}
+.client-js.wiki-dark-mode .klbq-hint--success {
+    --hint-accent: #63e07a;
+    --hint-title: #86efac;
+}
+.client-js.wiki-dark-mode .klbq-hint--warning {
+    --hint-accent: #f0e75c;
+    --hint-title: #fde047;
+}
+.client-js.wiki-dark-mode .klbq-hint--danger {
+    --hint-accent: #f87171;
+    --hint-title: #fca5a5;
+}
+.client-js.wiki-dark-mode .klbq-hint--birthday {
+    --hint-accent: #ffd700;
+    --hint-title: #ffe45c;
+}
+/*</pre>*/</bstyle>}}<noinclude>[[分类:模板]]{{Documentation}}</noinclude>

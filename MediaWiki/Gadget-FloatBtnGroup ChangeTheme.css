@@ -188,7 +188,6 @@
 	background-color: var(--klbq-surface-glass);
 	border: 1px solid var(--klbq-border);
 	border-radius: 12px;
-	backdrop-filter: blur(4px);
 	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 .client-js.wiki-dark-mode h2#mw-toc-heading,
@@ -972,13 +971,10 @@
 }
 
 /* --- 游戏装饰展示画廊 --- */
-.client-js.wiki-dark-mode .gallerygrid-item {
-	background: rgba(30, 41, 59, 0.6);
-	border-color: var(--klbq-border);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-	color: var(--klbq-text);
-	transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+/* 原先这里有一条通用 .client-js.wiki-dark-mode .gallerygrid-item 规则（0,3,0），
+   会以更高特异性盖掉各卡模板的品质描边（BorderColor）与投影。
+   现已移除：卡片各自的暗色样式由模板自身负责；
+   Gallerygrid/default 的暗色底板已收回到该模板内。 */
 .client-js.wiki-dark-mode .gallerygrid-imagebox {
 	background: rgba(15, 23, 42, 0.5);
 }

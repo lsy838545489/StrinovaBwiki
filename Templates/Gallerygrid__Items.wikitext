@@ -25,9 +25,7 @@
     border-radius: 14px;
     border-style: solid;
     border-width: 1.5px;
-    border-color: rgba(216, 222, 227, 0.85); /* 默认基础边框 */
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    border-color: var(--klbq-card-border, rgba(216, 222, 227, 0.8)); /* 默认基础边框，暗色由主题覆盖块切换 */
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     position: relative;
     z-index: 1;
@@ -37,35 +35,36 @@
     height: 100%;
 }
 
-/* --- 根据 data-param2 (稀有度/品质) 动态改变边框与发光阴影 --- */
+/* --- 根据 data-param2 (稀有度/品质) 动态改变边框与发光阴影
+       颜色取自 Common.css 的品质变量，暗色值由主题覆盖块切换 --- */
 
 /* 5 - 传说 (Legendary) */
 .klbq-item-card[data-param2="5"], .klbq-item-card[data-param2="传说"] {
-    border-color: var(--item-quality-Legendary);
-    box-shadow: 0 4px 12px rgba(248, 85, 85, 0.12), 0 0 10px -2px var(--item-quality-Legendary);
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
+    box-shadow: 0 4px 12px rgb(var(--item-quality-Legendary-rgb) / 0.12), 0 0 10px -2px var(--item-quality-Legendary);
 }
 
 /* 4 - 完美 (Perfect) */
 .klbq-item-card[data-param2="4"], .klbq-item-card[data-param2="完美"] {
-    border-color: var(--item-quality-Perfect);
-    box-shadow: 0 4px 12px rgba(255, 197, 85, 0.12), 0 0 10px -2px var(--item-quality-Perfect);
+    border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect));
+    box-shadow: 0 4px 12px rgb(var(--item-quality-Perfect-rgb) / 0.12), 0 0 10px -2px var(--item-quality-Perfect);
 }
 
 /* 3 - 卓越 (Superior) */
 .klbq-item-card[data-param2="3"], .klbq-item-card[data-param2="卓越"] {
-    border-color: var(--item-quality-Superior);
-    box-shadow: 0 4px 12px rgba(242, 133, 255, 0.12), 0 0 10px -2px var(--item-quality-Superior);
+    border-color: var(--item-quality-Superior-border, var(--item-quality-Superior));
+    box-shadow: 0 4px 12px rgb(var(--item-quality-Superior-rgb) / 0.12), 0 0 10px -2px var(--item-quality-Superior);
 }
 
 /* 2 - 精良 (Exquisite) */
 .klbq-item-card[data-param2="2"], .klbq-item-card[data-param2="精良"] {
-    border-color: var(--item-quality-Exquisite);
-    box-shadow: 0 4px 12px rgba(96, 165, 250, 0.12), 0 0 10px -2px var(--item-quality-Exquisite);
+    border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
+    box-shadow: 0 4px 12px rgb(var(--item-quality-Exquisite-rgb) / 0.12), 0 0 10px -2px var(--item-quality-Exquisite);
 }
 
 /* 1 & 0 - 普通/初始 (Initial) */
 .klbq-item-card[data-param2="1"], .klbq-item-card[data-param2="0"], .klbq-item-card[data-param2="普通"] {
-    border-color: var(--item-quality-Initial);
+    border-color: var(--item-quality-Initial-border, var(--item-quality-Initial));
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
@@ -148,24 +147,37 @@
     background: rgba(18, 26, 33, 0.85);
 }
 
+/* 暗色品质辉光：描边色已由 --item-quality-*-border 随主题切换，这里只改阴影层次 */
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="5"],
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="传说"] {
-    box-shadow: inset 0 0 10px rgba(248, 85, 85, 0.2), 0 0 12px -2px var(--item-quality-Legendary);
+    border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Legendary-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Legendary-rgb) / 0.1);
 }
 
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="4"],
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="完美"] {
-    box-shadow: inset 0 0 10px rgba(255, 197, 85, 0.2), 0 0 12px -2px var(--item-quality-Perfect);
+    border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Perfect-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Perfect-rgb) / 0.1);
 }
 
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="3"],
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="卓越"] {
-    box-shadow: inset 0 0 10px rgba(242, 133, 255, 0.2), 0 0 12px -2px var(--item-quality-Superior);
+    border-color: var(--item-quality-Superior-border, var(--item-quality-Superior));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Superior-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Superior-rgb) / 0.1);
 }
 
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="2"],
 .client-js.wiki-dark-mode .klbq-item-card[data-param2="精良"] {
-    box-shadow: inset 0 0 10px rgba(96, 165, 250, 0.2), 0 0 12px -2px var(--item-quality-Exquisite);
+    border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Exquisite-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Exquisite-rgb) / 0.1);
+}
+
+/* 普通/初始：暗色下只加深投影，描边已由 --item-quality-Initial-border 压到 16% 白 */
+.client-js.wiki-dark-mode .klbq-item-card[data-param2="1"],
+.client-js.wiki-dark-mode .klbq-item-card[data-param2="0"],
+.client-js.wiki-dark-mode .klbq-item-card[data-param2="普通"] {
+    border-color: var(--item-quality-Initial-border, var(--item-quality-Initial));
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .client-js.wiki-dark-mode .klbq-item-card__imagebox {

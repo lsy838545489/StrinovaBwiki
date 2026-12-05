@@ -255,7 +255,6 @@ mw.loader.using(['mediawiki.api', 'mediawiki.user']).then(async function() {
                         borderRadius: '12px', 
                         padding: '16px 20px',
                         boxShadow: '0 8px 24px rgba(59, 130, 246, 0.15)', 
-                        backdropFilter: 'blur(8px)',
                         zIndex: '9999', 
                         pointerEvents: 'none',
                         transform: 'translate(-50%, 15px)', 

@@ -1,4 +1,4 @@
-<includeonly><div class="gallerygrid-item">
+<includeonly><div class="gallerygrid-item gallerygrid-default-card">
 <div class="gallerygrid-imagebox" style="height:{{{height|120px}}}">[[{{{filename|}}}|{{{width|240px}}}|link={{{link|{{{filename|}}}}}}]]</div>
 <div class="gallerygrid-captionbox">
 {{{text|}}}
@@ -33,5 +33,15 @@
     .gallerygrid {
         --gg-cols: repeat(auto-fit, 200px);
     }
+}
+
+/* 暗色底板：原先由主题 Gadget 的通用 .gallerygrid-item 规则提供（0,3,0），
+   会连带盖掉其他卡模板的品质描边，已从 Gadget 移除并收回到本模板。
+   只作用于本模板，不影响其它卡片。 */
+.client-js.wiki-dark-mode .gallerygrid-default-card {
+    background: rgba(30, 41, 59, 0.6);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    color: var(--klbq-text);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 /*</pre>*/</bstyle>}}

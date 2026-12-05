@@ -1,14 +1,6 @@
-<includeonly><div class="sec-ws-card"><div class="sec-ws-card__head"><div class="sec-ws-card__title">{{{名称|}}}</div>{{#if:{{{徽章|}}}|<span class="sec-ws-card__badge">{{{徽章|}}}</span>}}{{#if:{{{类型标签|}}}|<span class="sec-ws-card__tags">{{{类型标签|}}}</span>}}</div>{{#if:{{{成品图标|}}}|<div class="sec-ws-card__icon">{{{成品图标|}}}</div>}}{{#if:{{{信息行|}}}|<div class="sec-ws-card__sub">{{{信息行|}}}</div>}}{{#ifeq:{{{类型|}}}|配方|<div class="sec-ws-card__recipe">{{#if:{{{档1成本|}}}|<div class="sec-ws-card__tier sec-ws-card__tier--on"><span class="sec-ws-card__tiername">{{{档1名|档1}}}</span><span class="sec-ws-card__cost">{{{档1成本|}}}</span><span class="sec-ws-card__time">{{{档1耗时|}}}</span></div>}}{{#if:{{{档2成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tiername">{{{档2名|档2}}}</span><span class="sec-ws-card__cost">{{{档2成本|}}}</span><span class="sec-ws-card__time">{{{档2耗时|}}}</span></div>}}{{#if:{{{档3成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tiername">{{{档3名|档3}}}</span><span class="sec-ws-card__cost">{{{档3成本|}}}</span><span class="sec-ws-card__time">{{{档3耗时|}}}</span></div>}}{{#if:{{{档4成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tiername">{{{档4名|档4}}}</span><span class="sec-ws-card__cost">{{{档4成本|}}}</span><span class="sec-ws-card__time">{{{档4耗时|}}}</span></div>}}</div>|{{#if:{{{详情|}}}|<div class="sec-ws-card__desc">{{{详情|}}}</div>}}}}</div></includeonly><noinclude>{{Documentation}}[[分类:模板]]</noinclude>
+<includeonly><div class="sec-ws-card"><div class="sec-ws-card__head"><div class="sec-ws-card__title">{{{名称|}}}</div>{{#if:{{{徽章|}}}|<span class="sec-ws-card__badge">{{{徽章|}}}</span>}}{{#if:{{{类型标签|}}}|<span class="sec-ws-card__tags">{{{类型标签|}}}</span>}}</div>{{#if:{{{成品图标|}}}|<div class="sec-ws-card__icon">{{{成品图标|}}}</div>}}{{#if:{{{信息行|}}}|<div class="sec-ws-card__sub">{{{信息行|}}}</div>}}{{#ifeq:{{{类型|}}}|配方|<div class="sec-ws-card__recipe">{{#if:{{{档1成本|}}}|<div class="sec-ws-card__tier sec-ws-card__tier--on"><span class="sec-ws-card__tierhead"><span class="sec-ws-card__tiername">{{{档1名|档1}}}</span>{{#if:{{{档1级|}}}|<span class="sec-ws-card__lv">{{{档1级|}}}</span>}}</span><span class="sec-ws-card__cost">{{{档1成本|}}}</span><span class="sec-ws-card__time">{{{档1耗时|}}}</span></div>}}{{#if:{{{档2成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tierhead"><span class="sec-ws-card__tiername">{{{档2名|档2}}}</span>{{#if:{{{档2级|}}}|<span class="sec-ws-card__lv">{{{档2级|}}}</span>}}</span><span class="sec-ws-card__cost">{{{档2成本|}}}</span><span class="sec-ws-card__time">{{{档2耗时|}}}</span></div>}}{{#if:{{{档3成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tierhead"><span class="sec-ws-card__tiername">{{{档3名|档3}}}</span>{{#if:{{{档3级|}}}|<span class="sec-ws-card__lv">{{{档3级|}}}</span>}}</span><span class="sec-ws-card__cost">{{{档3成本|}}}</span><span class="sec-ws-card__time">{{{档3耗时|}}}</span></div>}}{{#if:{{{档4成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tierhead"><span class="sec-ws-card__tiername">{{{档4名|档4}}}</span>{{#if:{{{档4级|}}}|<span class="sec-ws-card__lv">{{{档4级|}}}</span>}}</span><span class="sec-ws-card__cost">{{{档4成本|}}}</span><span class="sec-ws-card__time">{{{档4耗时|}}}</span></div>}}{{#if:{{{档5成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tierhead"><span class="sec-ws-card__tiername">{{{档5名|档5}}}</span>{{#if:{{{档5级|}}}|<span class="sec-ws-card__lv">{{{档5级|}}}</span>}}</span><span class="sec-ws-card__cost">{{{档5成本|}}}</span><span class="sec-ws-card__time">{{{档5耗时|}}}</span></div>}}{{#if:{{{档6成本|}}}|<div class="sec-ws-card__tier"><span class="sec-ws-card__tierhead"><span class="sec-ws-card__tiername">{{{档6名|档6}}}</span>{{#if:{{{档6级|}}}|<span class="sec-ws-card__lv">{{{档6级|}}}</span>}}</span><span class="sec-ws-card__cost">{{{档6成本|}}}</span><span class="sec-ws-card__time">{{{档6耗时|}}}</span></div>}}</div>|{{#if:{{{详情|}}}|<div class="sec-ws-card__desc">{{{详情|}}}</div>}}}}</div></includeonly><noinclude>{{Documentation}}[[分类:模板]]</noinclude>
 {{#if:{{#varexists:sec-ws-card-css}} || {{#vardefine:sec-ws-card-css | 1 }}<bstyle>/*<pre>*/
-/* ===== 弦溯战线 · 工坊卡片 =====
-   三类内容共用一张卡：舱室卡 / 配方卡（品质档）/ 角色·家具·套装·收藏卡。
-   数据由 ExportScripts/modules/generate_sec_workshop.py 生成后静态粘贴，
-   不依赖 Lua 模块。配方卡内按品质档纵向排布，不折叠（数据量已按成品名归并）。
-
-   关键坑（沿用掉落卡经验）：
-   ① 本站 bstyle 会把选择器里的 ">" 转义成 &gt;，带子选择器的规则会失效，一律用后代选择器。
-   ② MediaWiki 会把模板展开后残留的连续换行段落化成带 margin 的空 <p>，卡片里 p 一律清 margin。
-   ③ 折叠用 mw-collapsible（不用 details/summary，Sanitizer 白名单没有）。 */
+/* 弦溯战线 · 工坊卡片 */
 
 .sec-ws-grid {
     display: grid;
@@ -41,7 +33,7 @@
     }
 }
 
-/* 清空模板展开残留的空 <p> margin */
+/* 清空残留空 p */
 .sec-ws-card p { margin: 0; }
 
 .sec-ws-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -78,8 +70,9 @@
     line-height: 1.7;
 }
 
-/* 配方卡：品质档纵向排布，第一档高亮 */
+/* 配方卡：品质档纵向排布 */
 .sec-ws-card__recipe { display: flex; flex-direction: column; gap: 8px; }
+.sec-ws-card__tierhead { display: flex; align-items: center; gap: 6px; }
 .sec-ws-card__tier {
     display: flex;
     flex-direction: column;
@@ -98,6 +91,17 @@
     font-weight: 800;
     color: #0f766e;
     letter-spacing: 0.03rem;
+}
+/* 该档所需舱室等级 */
+.sec-ws-card__lv {
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 0 6px;
+    border-radius: 20px;
+    background: rgba(100, 116, 139, 0.12);
+    color: #475569;
+    white-space: nowrap;
 }
 .sec-ws-card__cost {
     font-size: 0.875rem;
@@ -135,5 +139,9 @@
     border-color: rgba(45, 212, 191, 0.35);
 }
 .client-js.wiki-dark-mode .sec-ws-card__tiername { color: #5eead4; }
+.client-js.wiki-dark-mode .sec-ws-card__lv {
+    background: rgba(148, 163, 184, 0.18);
+    color: var(--klbq-text-subtle);
+}
 .client-js.wiki-dark-mode .sec-ws-card__cost { color: var(--klbq-text-muted); }
 /*</pre>*/</bstyle>}}

@@ -1,14 +1,5 @@
 <includeonly><style>
-/* ===== 弦溯战线 · 掉落反向查询 =====
-   输入物品名 → 反查哪个掉落源（容器/晶源体/Boss阶段）最容易出，按单件抽中率降序。
-   数据来自 MediaWiki:弦溯战线掉落反向-<n>.json 分片（api.php 的 prop=revisions 读取）。
-
-   视觉语言对齐「模板:弦溯战线掉落卡」：
-     · 卡片底 rgba(248,249,250,.88) + 1px rgba(226,232,240,.95) 边 + 16px 圆角
-     · 阴影 0 4px 16px rgba(15,23,42,.04)，backdrop-filter blur(10px)
-     · 主色青 #00ACC1（卡片 hover 同色），强调青绿 #0e7490 / #0f766e
-     · 品质色取自游戏 SECItemQualityRes.Color（Q1 灰 → Q6 红，Q7/8 中性深色）
-     · 类型徽章沿用掉落卡三档色：容器蓝 / 晶源体粉 / Boss 紫 */
+/* 掉落反向查询：按单件抽中率反查掉落源 */
 
 .sec-rev {
     max-width: 720px;
@@ -18,11 +9,9 @@
     border: 1px solid rgba(226, 232, 240, 0.95);
     border-radius: 16px;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 }
 
-/* 说明条：左侧青色竖条 + 小字，比裸文本更像卡片内的一块内容 */
+/* 说明条 */
 .sec-rev__hint {
     display: block;
     margin: 0 0 10px;
@@ -60,11 +49,7 @@
     box-shadow: 0 0 0 3px rgba(0, 172, 193, 0.12);
 }
 
-/* 自定义下拉：原生 <datalist> 无法控制弹出方向/尺寸，也不能分组，所以自己画一个。
-   这个面板在初始化时会被移动到 document.body（portal）：
-   卡片本身带 backdrop-filter，会强制创建层叠上下文，且实测其背景层会盖住溢出的子元素
-   —— 下拉留在卡片里就会被下方的二级标题、卡片底边切断。挂到 body + fixed 定位才干净。
-   left / top / width / max-height 由 JS 按输入框位置逐次写入。 */
+/* 自定义下拉：portal 到 body，避免被卡片裁切 */
 .sec-rev__dd {
     position: fixed; z-index: 9999;
     overflow-y: auto; overscroll-behavior: contain;
@@ -82,7 +67,6 @@
     font-size: 0.6875rem; font-weight: 800; color: var(--klbq-text-muted);
     background: rgba(241, 245, 249, 0.97);
     border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-    backdrop-filter: blur(6px);
 }
 .sec-rev__dd-opt {
     display: flex; align-items: center; gap: 8px;
@@ -93,7 +77,7 @@
 .sec-rev__dd-opt--on,
 .sec-rev__dd-opt:hover { background: rgba(0, 172, 193, 0.09); }
 .sec-rev__dd-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 下拉里的品级 chip：底色复用 .sec-rev__q--N（游戏品质色） */
+/* 下拉品级 chip */
 .sec-rev__dd-q {
     flex: 0 0 auto;
     font-size: 0.6875rem; font-weight: 800;
@@ -111,7 +95,7 @@
 }
 .sec-rev__status:empty { display: none; }
 
-/* 结果列表：每条做成可在卡片内浮起的小行，hover 才描边 */
+/* 结果列表 */
 .sec-rev__list { margin: 0; padding: 0; list-style: none; }
 .sec-rev__item {
     display: flex; align-items: center; gap: 10px;
@@ -129,7 +113,7 @@
     }
 }
 
-/* 排名徽章：前三名金/银/铜，其余灰 */
+/* 排名徽章 */
 .sec-rev__rank {
     flex: 0 0 24px; height: 24px;
     border-radius: 50%;
@@ -143,7 +127,7 @@
 .sec-rev__item:nth-child(2) .sec-rev__rank { background: rgba(148, 163, 184, 0.3); color: var(--klbq-text-muted); }
 .sec-rev__item:nth-child(3) .sec-rev__rank { background: rgba(247, 134, 83, 0.24); color: #9a3412; }
 
-/* 掉落源名：等宽字体对齐掉落卡标题 */
+/* 掉落源名 */
 .sec-rev__src {
     flex: 1 1 180px; min-width: 0;
     font-family: "Roboto Mono", monospace;
@@ -152,7 +136,7 @@
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-/* 类型徽章（掉落卡 tier 三档色） */
+/* 类型徽章 */
 .sec-rev__tag {
     flex: 0 0 auto;
     font-size: 0.6875rem; font-weight: 700;
@@ -163,26 +147,26 @@
 .sec-rev__tag--monster { background: rgba(213, 83, 126, 0.12); color: #993556; }
 .sec-rev__tag--boss { background: rgba(83, 74, 183, 0.12); color: #3c3489; }
 
-/* 品级 chip：游戏内品质色（同 模板:弦溯战线掉落卡 的 .sec-q*） */
+/* 品质色：色阶 1 优秀 … 6 传说 */
 .sec-rev__q {
     flex: 0 0 auto;
     font-size: 0.6875rem; font-weight: 800;
     padding: 1px 6px; border-radius: 5px;
     white-space: nowrap;
 }
-.sec-rev__q--1 { background: var(--item-quality-Initial); color: var(--klbq-text-muted); }
+.sec-rev__q--1 { background: var(--item-quality-Initial); color: #334155; }
 .sec-rev__q--2 { background: var(--item-quality-Exquisite); color: #0b2545; }
 .sec-rev__q--3 { background: var(--item-quality-Superior); color: #3b0a4d; }
 .sec-rev__q--4 { background: var(--item-quality-Perfect); color: #4a3000; }
 .sec-rev__q--5 { background: var(--item-quality-Secret); color: #fff; }
 .sec-rev__q--6 { background: var(--item-quality-Legendary); color: #fff; }
-.sec-rev__q--7, .sec-rev__q--8 { background: var(--klbq-text-muted); color: #fff; }
+.sec-rev__q--7, .sec-rev__q--8 { background: var(--item-quality-Secret); color: #fff; }
 
-/* 池类型：默认弱化（每行都重复，避免抢注意力），必掉才强调 */
+/* 池类型 */
 .sec-rev__pool { flex: 0 0 auto; font-size: 0.6875rem; color: var(--klbq-text-subtle); }
 .sec-rev__pool--must { color: var(--klbq-warn); font-weight: 800; }
 
-/* 抽中率：进度条走青色渐变 */
+/* 抽中率 */
 .sec-rev__rate { flex: 0 0 112px; text-align: right; white-space: nowrap; }
 .sec-rev__bar {
     display: inline-block; vertical-align: middle;
@@ -203,7 +187,7 @@
 }
 .sec-rev__pct--max { color: var(--klbq-warn); }
 
-/* 空状态 / 提示：虚线框，同 .sec-drop-note */
+/* 空状态 */
 .sec-rev__empty {
     padding: 18px 14px;
     border: 1px dashed rgba(148, 163, 184, 0.45);
@@ -265,7 +249,33 @@
     border-color: rgba(148, 163, 184, 0.3);
     color: var(--klbq-text-muted);
 }
+.sec-rev__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    font-size: 0.8125rem;
+}
+.sec-rev__nav-label { color: var(--klbq-text-subtle); margin-right: 2px; }
+.sec-rev__nav a,
+.sec-rev__nav b {
+    padding: 1px 10px;
+    border-radius: 12px;
+    line-height: 1.8;
+    text-decoration: none;
+}
+.sec-rev__nav a {
+    color: #0e7490;
+    border: 1px solid rgba(14, 116, 144, 0.28);
+}
+.sec-rev__nav a:hover { background: rgba(14, 116, 144, 0.08); }
+.sec-rev__nav b { color: #fff; background: #0e7490; font-weight: 700; }
+.client-js.wiki-dark-mode .sec-rev__nav a { color: #5eead4; border-color: rgba(45, 212, 191, 0.32); }
+.client-js.wiki-dark-mode .sec-rev__nav a:hover { background: rgba(45, 212, 191, 0.12); }
+
 </style>
+<div class="sec-rev__nav"><span class="sec-rev__nav-label">难度</span><b>基点</b><a href="/klbq/%E6%88%98%E6%96%97%E6%A8%A1%E5%BC%8F/%E5%BC%A6%E6%BA%AF%E6%88%98%E7%BA%BF/%E6%8E%89%E8%90%BD%E5%9B%BE%E9%89%B4(%E5%8D%87%E5%8F%98)">升变</a><a href="/klbq/%E6%88%98%E6%96%97%E6%A8%A1%E5%BC%8F/%E5%BC%A6%E6%BA%AF%E6%88%98%E7%BA%BF/%E6%8E%89%E8%90%BD%E5%9B%BE%E9%89%B4(%E5%8D%B1%E5%B3%B0)">危峰</a></div>
 <div class="sec-rev" id="sec-rev-root" data-json-prefix="MediaWiki:弦溯战线掉落反向" data-json-index="MediaWiki:弦溯战线掉落反向索引.json" data-shard-count="8" data-api="/klbq/api.php" data-api-path="/api.php"></div>
 <script>
 (function () {
@@ -301,12 +311,20 @@
         var SHARD_COUNT = parseInt(root.getAttribute('data-shard-count') || '8', 10);
 
         // 类型标签中文
-        var TYPE_LABEL = { '容器': '容器', '晶源体': '晶源体', 'Boss阶段': 'Boss阶段' };
-        var TYPE_CLS = { '容器': 'container', '晶源体': 'monster', 'Boss阶段': 'boss' };
+        var TYPE_LABEL = {
+            '地图场景容器': '场景', '野怪掉落容器': '晶骸', '首领掉落容器': '首领',
+            '据点战利品箱': '据点', '空投箱': '空投',
+            '容器': '容器', '晶源体': '晶源体', 'Boss阶段': 'Boss阶段'
+        };
+        var TYPE_CLS = {
+            '地图场景容器': 'container', '野怪掉落容器': 'monster', '首领掉落容器': 'boss',
+            '据点战利品箱': 'container', '空投箱': 'container',
+            '容器': 'container', '晶源体': 'monster', 'Boss阶段': 'boss'
+        };
 
         // 构建 DOM
         root.innerHTML =
-            '<p class="sec-rev__hint">查某件物品在各掉落源的「单件抽中率」（该件恰好是它的概率），降序排列；「必掉」= 100%。低于 0.05% 的默认隐藏。</p>' +
+            '<p class="sec-rev__hint">查某件物品在各掉落源的「单件抽中率」（该件恰好是它的概率），降序排列；「必掉」= 100%。低于 0.005% 的默认隐藏。</p>' +
             '<div class="sec-rev__box">' +
             '<input class="sec-rev__input" type="text" autocomplete="off" spellcheck="false" placeholder="输入物品名，如「切割器」「焚焰者」…">' +
             '<div class="sec-rev__dd" hidden><div class="sec-rev__dd-body"></div></div>' +
@@ -324,7 +342,7 @@
 
         var names = [];        // 全部物品名（来自索引，供下拉框）
         var nameToShard = {};  // itemName -> 分片号（来自索引）
-        var qualOf = {};       // itemName -> 品级（数字，或多品级的 [最低, 最高]）
+        var rarOf = {};        // itemName -> 稀有度名称（或 [低, 高] 多档）
         var shards = {};       // 分片号 -> { itemName: [entries] }（已加载的分片缓存）
         var pending = null;    // 当前进行中的查询（避免快速输入时的竞态）
 
@@ -333,23 +351,43 @@
         var ddActive = -1;     // 键盘高亮的下标
         var ddSuppress = false; // 刚由下拉选中时抑制重新弹出
 
-        // 品级中文（SECItemQualityRes 到 6；7/8 是同属"装备"的另一序列）
-        var QUAL_NAME = { 1: '优秀', 2: '精致', 3: '卓越', 4: '完美', 5: '臻藏', 6: '传说',
-                          7: '装备', 8: '装备' };
+        // 稀有度：分片与索引里存的是游戏内名称（r），排序与配色在此映射。
+        // 不要改回品质编号——装备 Q5 = 传说、物资 Q5 = 臻藏，两套编号在 5 上含义相反，
+        // 前端只拿到数字时无法判断该显示哪个名字。
+        var RARITY = {
+            '优秀': { rank: 1, color: 1 },
+            '精致': { rank: 2, color: 2 },
+            '卓越': { rank: 3, color: 3 },
+            '完美': { rank: 4, color: 4 },
+            '臻藏': { rank: 6, color: 5 },
+            '传说': { rank: 7, color: 6 },
+            '特殊': { rank: 0, color: 7 }
+        };
+        var RANK_NAME = { 0: '未分类', 1: '优秀', 2: '精致', 3: '卓越', 4: '完美', 6: '臻藏', 7: '传说' };
 
         function setStatus(t) { statusEl.textContent = t; }
 
-        function qualMax(qv) {
-            if (qv === undefined || qv === null) { return 0; }
-            return (typeof qv === 'number') ? qv : qv[1];
+        function rarLast(rv) {
+            if (rv === undefined || rv === null) { return ''; }
+            return Array.isArray(rv) ? rv[rv.length - 1] : rv;
         }
 
-        function qualLabel(qv) {
-            if (qv === undefined || qv === null) { return ''; }
-            return (typeof qv === 'number') ? ('Q' + qv) : ('Q' + qv[0] + '~Q' + qv[1]);
+        function rarRank(rv) {
+            var m = RARITY[rarLast(rv)];
+            return m ? m.rank : 0;
         }
 
-        // 渲染下拉：按最高品级分组（Q8 → Q1），组内按名称排序
+        function rarColor(rv) {
+            var m = RARITY[rarLast(rv)];
+            return m ? m.color : 7;
+        }
+
+        function rarLabel(rv) {
+            if (rv === undefined || rv === null) { return ''; }
+            return Array.isArray(rv) ? (rv[0] + '~' + rv[rv.length - 1]) : rv;
+        }
+
+        // 渲染下拉：按最高稀有度分组（传说 → 优秀），组内按名称排序
         function renderDropdown(kw) {
             var q = (kw || '').trim().toLowerCase();
             var matched = [];
@@ -367,7 +405,7 @@
             // 分组
             var groups = {};
             matched.forEach(function (n) {
-                var gq = qualMax(qualOf[n]);
+                var gq = rarRank(rarOf[n]);
                 if (!groups[gq]) { groups[gq] = []; }
                 groups[gq].push(n);
             });
@@ -376,19 +414,18 @@
             var html = '';
             var items = [];
             gqs.forEach(function (gq) {
-                var label = gq ? ('Q' + gq + (QUAL_NAME[gq] ? ' ' + QUAL_NAME[gq] : ''))
-                               : '未分类';
+                var label = RANK_NAME[gq] || '未分类';
                 groups[gq].sort(function (a, b) { return a.localeCompare(b, 'zh'); });
                 html += '<div class="sec-rev__dd-grp">' + esc(label)
                       + ' · ' + groups[gq].length + '</div>';
                 groups[gq].forEach(function (n) {
                     items.push(n);
-                    var mq = qualMax(qualOf[n]);
+                    var mc = rarColor(rarOf[n]);
                     html += '<div class="sec-rev__dd-opt" data-name="'
-                          + esc(n).replace(/"/g, '&quot;') + '">'
+                          + escAttr(n) + '">'
                           + '<span class="sec-rev__dd-name">' + esc(n) + '</span>'
-                          + '<span class="sec-rev__dd-q sec-rev__q--' + mq + '">'
-                          + qualLabel(qualOf[n]) + '</span>'
+                          + '<span class="sec-rev__dd-q sec-rev__q--' + mc + '">'
+                          + rarLabel(rarOf[n]) + '</span>'
                           + '</div>';
                 });
             });
@@ -484,7 +521,7 @@
                 var map = idx.index || {};
                 names = Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'zh'); });
                 nameToShard = map;
-                qualOf = idx.q || {};
+                rarOf = idx.r || {};
                 setStatus('已加载 ' + names.length + ' 件物品，输入名称查询。');
             });
         }
@@ -503,9 +540,15 @@
             return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
-        // 低于该阈值的条目四舍五入后显示为 0.0%，实战意义为零，默认隐藏。
-        // （容器池总权重 1e7，极低权重 2k 左右 → 0.02~0.05%，都落在这里）
-        var MIN_RATE = 0.05;
+        // 属性值专用：esc() 不转义引号，放进 title="…" / data-*="…" 会被提前闭合。
+        // 当前数据（游戏容器名）里没有引号，这里属于防御性处理。
+        function escAttr(s) {
+            return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // 低于该阈值的条目实战意义几乎为零，默认隐藏（数据已保留 3 位小数，
+        // 0.005% 以下才会显示成 0.00x%，这类基本都是权重极低的边角掉落）。
+        var MIN_RATE = 0.005;
 
         function render(itemName) {
             var k = nameToShard[itemName];
@@ -524,18 +567,18 @@
                 return;
             }
 
-            // 默认只展示 ≥ 0.05% 的掉落源；全部低于阈值时（如部分配件）保留前几条兜底，
+            // 默认只展示 ≥ 0.005% 的掉落源；全部低于阈值时（如部分配件）保留前几条兜底，
             // 否则用户会看到「查询不到」，而那几件确实能掉，只是概率极低。
             var visible = entries.filter(function (e) { return e.rate >= MIN_RATE; });
             var hidden = entries.length - visible.length;
             var statusTxt;
             if (!visible.length) {
                 visible = entries.slice(0, 5);
-                statusTxt = '「' + itemName + '」所有掉落源单件抽中率均低于 0.05%（极低），仅列前 '
+                statusTxt = '「' + itemName + '」所有掉落源单件抽中率均低于 0.005%（极低），仅列前 '
                     + visible.length + ' 项。';
             } else if (hidden > 0) {
                 statusTxt = '「' + itemName + '」共 ' + visible.length + ' 个掉落源'
-                    + '（已隐藏 ' + hidden + ' 个低于 0.05% 的）。';
+                    + '（已隐藏 ' + hidden + ' 个低于 0.005% 的）。';
             } else {
                 statusTxt = '「' + itemName + '」共 ' + visible.length + ' 个掉落源（按单件抽中率降序）。';
             }
@@ -545,14 +588,14 @@
                 var cls = TYPE_CLS[e.type] || 'container';
                 var poolMust = e.pool === '必掉';
                 var pctCls = (e.rate >= 99.9) ? ' sec-rev__pct--max' : '';
-                var pctTxt = (e.rate >= 99.9) ? '必掉' : (e.rate + '%');
+                var pctTxt = (e.rate >= 99.9) ? '必掉' : ((+e.rate.toFixed(3)) + '%');
                 var barW = Math.min(100, e.rate);
-                var qTxt = e.q ? 'Q' + e.q : '';
-                var qCls = e.q ? (' sec-rev__q--' + e.q) : '';
+                var qTxt = e.r ? esc(e.r) : '';
+                var qCls = e.r ? (' sec-rev__q--' + rarColor(e.r)) : '';
                 html += '<li class="sec-rev__item">' +
                     '<span class="sec-rev__rank">' + (i + 1) + '</span>' +
-                    '<span class="sec-rev__src" title="' + esc(e.src) + '">' + esc(e.src) + '</span>' +
-                    '<span class="sec-rev__tag sec-rev__tag--' + cls + '">' + (TYPE_LABEL[e.type] || e.type) + '</span>' +
+                    '<span class="sec-rev__src" title="' + escAttr(e.src) + '">' + esc(e.src) + '</span>' +
+                    '<span class="sec-rev__tag sec-rev__tag--' + cls + '">' + esc(TYPE_LABEL[e.type] || e.type) + '</span>' +
                     (qTxt ? '<span class="sec-rev__q' + qCls + '">' + qTxt + '</span>' : '') +
                     '<span class="sec-rev__pool' + (poolMust ? ' sec-rev__pool--must' : '') + '">' + esc(e.pool) + '</span>' +
                     '<span class="sec-rev__rate">' +

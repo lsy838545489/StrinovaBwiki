@@ -34,15 +34,15 @@
     overflow: hidden;
 }
 .zombie-card[data-param1="4"] { /* 完美品质 */
-    border: 1.5px solid var(--item-quality-Perfect);
+    border: 1.5px solid var(--item-quality-Perfect-border, var(--item-quality-Perfect));
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03), 0 0 16px -4px var(--item-quality-Perfect);
 }
 .zombie-card[data-param1="3"] { /* 卓越品质 */
-    border: 1.5px solid var(--item-quality-Superior);
+    border: 1.5px solid var(--item-quality-Superior-border, var(--item-quality-Superior));
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03), 0 0 16px -4px var(--item-quality-Superior);
 }
 .zombie-card[data-param1="2"] { /* 精良品质 */
-    border: 1.5px solid var(--item-quality-Exquisite);
+    border: 1.5px solid var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03), 0 0 16px -4px var(--item-quality-Exquisite);
 }
 
@@ -190,9 +190,21 @@
 
 /* --- 暗色模式 --- */
 .client-js.wiki-dark-mode .zombie-card { background: rgba(18, 26, 33, 0.8); }
-.client-js.wiki-dark-mode .zombie-card[data-param1="4"] { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px -2px var(--item-quality-Perfect); }
-.client-js.wiki-dark-mode .zombie-card[data-param1="3"] { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px -2px var(--item-quality-Superior); }
-.client-js.wiki-dark-mode .zombie-card[data-param1="2"] { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px -2px var(--item-quality-Exquisite); }
+
+/* 品质描边与辉光：描边色已由 --item-quality-*-border 随主题切换，此处只改阴影层次
+   本卡基础样式没有 border，描边由上方品质规则提供 */
+.client-js.wiki-dark-mode .zombie-card[data-param1="4"] {
+    border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Perfect-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Perfect-rgb) / 0.1);
+}
+.client-js.wiki-dark-mode .zombie-card[data-param1="3"] {
+    border-color: var(--item-quality-Superior-border, var(--item-quality-Superior));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Superior-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Superior-rgb) / 0.1);
+}
+.client-js.wiki-dark-mode .zombie-card[data-param1="2"] {
+    border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px -6px rgb(var(--item-quality-Exquisite-rgb) / 0.85), inset 0 0 12px rgb(var(--item-quality-Exquisite-rgb) / 0.1);
+}
 
 .client-js.wiki-dark-mode .zombie-card__badge--faction { background: rgba(77, 208, 225, 0.15); color: var(--klbq-accent); border-color: rgba(77, 208, 225, 0.4); }
 .client-js.wiki-dark-mode .zombie-card[data-param3="晶源体"] .zombie-card__badge--faction { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
