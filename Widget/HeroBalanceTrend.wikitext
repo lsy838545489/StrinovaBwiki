@@ -1,0 +1,626 @@
+<div id="klbq-hero-trend-root" class="klbq-htrend" data-hero="<!--{$hero}-->">
+  <div class="klbq-htrend__loading">正在加载角色平衡数据…</div>
+</div>
+<includeonly><style>
+#klbq-hero-trend-root {
+    --ht-text: var(--klbq-text, #1e293b);
+    --ht-muted: var(--klbq-text-muted, #64748b);
+    --ht-subtle: var(--klbq-text-subtle, #94a3b8);
+    --ht-card: rgba(247, 248, 246, .9);
+    --ht-card-border: rgba(216, 222, 227, .85);
+    --ht-signal: var(--klbq-signal, #ff6b2f);
+    box-sizing: border-box;
+    margin: 0 0 18px;
+    color: var(--ht-text);
+    font-size: 14px;
+}
+#klbq-hero-trend-root * { box-sizing: border-box; }
+.klbq-htrend__loading,
+.klbq-htrend__error,
+.klbq-htrend__empty {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--ht-subtle);
+    font-size: 14px;
+}
+.klbq-htrend__error { color: #b91c1c; }
+.klbq-htrend__cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+.klbq-htrend-card {
+    border: 1.5px solid var(--ht-card-border);
+    border-radius: 14px;
+    background: var(--ht-card);
+    overflow: hidden;
+    transition: border-color .3s, box-shadow .3s;
+}
+.klbq-htrend-card:hover {
+    border-color: var(--ht-signal);
+    box-shadow: 0 8px 20px rgba(255, 107, 47, .12);
+}
+.klbq-htrend-card__head {
+    padding: 6px 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    background: linear-gradient(90deg, transparent, rgba(0, 172, 193, .2), transparent);
+    border-bottom: 1px dashed rgba(0, 172, 193, .5);
+}
+.klbq-htrend-card__scroll { width: 100%; }
+.klbq-htrend-card__chart { width: 100%; height: 250px; }
+.klbq-htrend__status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ht-subtle);
+    text-align: right;
+}
+.klbq-htrend__note {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ht-subtle);
+    text-align: right;
+}
+.client-js.wiki-dark-mode #klbq-hero-trend-root {
+    --ht-text: #e2e8f0;
+    --ht-muted: #b6c2cf;
+    --ht-subtle: #8b9bad;
+    --ht-card: rgba(18, 26, 33, .85);
+    --ht-card-border: rgba(147, 163, 173, .35);
+}
+@media screen and (max-width: 640px) {
+    .klbq-htrend-card__scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+    .klbq-htrend-card__chart {
+        width: 720px;
+        min-width: 720px;
+        height: 200px;
+        touch-action: pan-x;
+    }
+    .klbq-htrend__status,
+    .klbq-htrend__note { text-align: left; }
+}
+</style>
+<script>
+(function () {
+    if (window.__klbqHeroTrendLoaded) { return; }
+    window.__klbqHeroTrendLoaded = true;
+
+    var root = document.getElementById('klbq-hero-trend-root');
+    if (!root) { return; }
+
+    var FALLBACK_SEASON = '18';
+    var MAP_ALL = '-255';
+    var RANK_ALL = '-255';
+    var METRICS = [
+        { key: 'winRate', name: '胜率', pct: true },
+        { key: 'selectRate', name: '选取率', pct: true },
+        { key: 'kd', name: 'K/D', pct: false },
+        { key: 'damageAve', name: '回合均伤', pct: false },
+        { key: 'score', name: '表现分', pct: false }
+    ];
+    var SIDES = [
+        { key: 's1', name: '进攻方', color: '#0ea5e9' },
+        { key: 's2', name: '防守方', color: '#f59e0b' }
+    ];
+    var CACHE_PREFIX = 'klbq-htrend:';
+
+    var statusEl = null;
+    var cardsEl = null;
+    var charts = {};
+    var renderTimer = null;
+    var resizeTimer = null;
+    var state = {
+        meta: null,
+        seasons: [],
+        heroId: '',
+        rows: {},
+        loaded: 0,
+        failed: 0
+    };
+
+    // ---------- 基础工具 ----------
+    function scriptPath() {
+        var sp = '';
+        if (window.mw && mw.config) { sp = mw.config.get('wgScriptPath') || ''; }
+        if (!sp) {
+            var seg = location.pathname.split('/')[1] || '';
+            sp = seg ? '/' + seg : '';
+        }
+        return sp;
+    }
+
+    function apiUrl(title) {
+        return scriptPath() + '/api.php?action=query&format=json&formatversion=2'
+            + '&prop=revisions&rvslots=main&rvprop=content'
+            + '&titles=' + encodeURIComponent(title);
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function seasonLabel(code) {
+        var n = Number(code);
+        return n >= 14 ? '26SP' + (n - 13) : 'S' + n;
+    }
+
+    function shardTitle(code) {
+        return 'MediaWiki:平衡数据-排位-' + code + '.json';
+    }
+
+    function fetchJson(title) {
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 30000);
+        return fetch(apiUrl(title), {
+            credentials: 'same-origin',
+            signal: ctrl ? ctrl.signal : undefined
+        }).then(function (res) {
+            if (!res.ok) { throw new Error('HTTP ' + res.status); }
+            return res.json();
+        }).then(function (resp) {
+            clearTimeout(timer);
+            var page = (((resp.query || {}).pages) || [])[0] || {};
+            if (page.missing) { throw new Error('页面不存在: ' + title); }
+            var text = (((page.revisions || [])[0] || {}).slots || {}).main.content;
+            if (typeof text !== 'string') { throw new Error('页面内容为空: ' + title); }
+            return JSON.parse(text);
+        }).catch(function (err) {
+            clearTimeout(timer);
+            throw err;
+        });
+    }
+
+    // 直接 <script src> 可能被站点安全策略拦截，改为 fetch 后 Blob 执行
+    function ensureEcharts() {
+        if (window.echarts) { return Promise.resolve(); }
+        if (window.__klbqHeroTrendEcharts) { return window.__klbqHeroTrendEcharts; }
+        var url = scriptPath()
+            + '/index.php?title=MediaWiki:Echarts.min.js&action=raw&ctype=text/javascript';
+        window.__klbqHeroTrendEcharts = fetch(url, { credentials: 'same-origin' })
+            .then(function (res) {
+                if (!res.ok) { throw new Error('HTTP ' + res.status); }
+                return res.text();
+            })
+            .then(function (code) {
+                if (!code || code.indexOf('echarts') < 0) { throw new Error('返回内容不是 ECharts 脚本'); }
+                return new Promise(function (resolve, reject) {
+                    var blobUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+                    var el = document.createElement('script');
+                    el.src = blobUrl;
+                    el.onload = function () {
+                        URL.revokeObjectURL(blobUrl);
+                        if (window.echarts) { resolve(); } else { reject(new Error('ECharts 未能正确执行')); }
+                    };
+                    el.onerror = function () {
+                        URL.revokeObjectURL(blobUrl);
+                        reject(new Error('ECharts 执行失败'));
+                    };
+                    document.head.appendChild(el);
+                });
+            });
+        return window.__klbqHeroTrendEcharts;
+    }
+
+    // ---------- 角色识别 ----------
+    function normalizeName(v) {
+        return String(v == null ? '' : v)
+            .replace(/[（(].*?[）)]/g, '')
+            .replace(/[\s\u3000]/g, '')
+            .replace(/[·・._—–-]/g, '')
+            .toLowerCase();
+    }
+
+    function findHero(name) {
+        var roles = (state.meta && state.meta.roles) || {};
+        var ids = ((state.meta && state.meta.heroes) || []).map(String);
+        var target = String(name == null ? '' : name).trim();
+        if (!target) { return ''; }
+        var i;
+        for (i = 0; i < ids.length; i++) {
+            if (String(roles[ids[i]]) === target) { return ids[i]; }
+        }
+        var nt = normalizeName(target);
+        if (!nt) { return ''; }
+        for (i = 0; i < ids.length; i++) {
+            if (normalizeName(roles[ids[i]]) === nt) { return ids[i]; }
+        }
+        // 允许「奥黛丽」匹配「奥黛丽·格罗夫」这类简称
+        for (i = 0; i < ids.length; i++) {
+            var n = normalizeName(roles[ids[i]]);
+            if (n && (n.indexOf(nt) === 0 || nt.indexOf(n) === 0)) { return ids[i]; }
+        }
+        return '';
+    }
+
+    function pageCandidates() {
+        var title = '';
+        if (window.mw && mw.config) { title = mw.config.get('wgTitle') || ''; }
+        var out = title ? [title] : [];
+        var parts = title.split('/');
+        if (parts.length > 1) { out.push(parts[parts.length - 1]); }
+        return out;
+    }
+
+    function heroTried() {
+        var explicit = String(root.getAttribute('data-hero') || '').trim();
+        if (explicit && explicit.indexOf('{') < 0) { return explicit; }
+        var cands = pageCandidates();
+        return cands[0] || '';
+    }
+
+    function resolveHero() {
+        var explicit = String(root.getAttribute('data-hero') || '').trim();
+        // 未替换的模板占位符（如 {$hero}）直接忽略，改用页面标题
+        if (explicit && explicit.indexOf('{') < 0) {
+            var hid = findHero(explicit);
+            if (hid) { return hid; }
+        }
+        var cands = pageCandidates();
+        for (var i = 0; i < cands.length; i++) {
+            hid = findHero(cands[i]);
+            if (hid) { return hid; }
+        }
+        return '';
+    }
+
+    // ---------- 数据 ----------
+    function cleanArr(arr) {
+        if (!Array.isArray(arr)) { return null; }
+        var out = [];
+        for (var i = 0; i < METRICS.length; i++) {
+            var v = arr[i];
+            out.push((typeof v === 'number' && isFinite(v) && v !== 0) ? v : null);
+        }
+        return out;
+    }
+
+    function extract(shard) {
+        var entry = shard.heroes && shard.heroes[state.heroId];
+        var byMap = entry && entry[MAP_ALL];
+        var cell = byMap && byMap[RANK_ALL];
+        if (!cell) { return null; }
+        return { s1: cleanArr(cell.s1), s2: cleanArr(cell.s2) };
+    }
+
+    function cacheKey(code) {
+        var ver = (state.meta && state.meta.updateTime) || 'v1';
+        return CACHE_PREFIX + ver + ':' + state.heroId + ':' + code;
+    }
+
+    function readCache(code) {
+        try {
+            var raw = window.sessionStorage.getItem(cacheKey(code));
+            if (!raw) { return null; }
+            var obj = JSON.parse(raw);
+            if (!obj || !Object.prototype.hasOwnProperty.call(obj, 'd')) { return null; }
+            return obj;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeCache(code, data) {
+        try {
+            window.sessionStorage.setItem(cacheKey(code), JSON.stringify({ d: data }));
+        } catch (e) { /* 容量满时忽略 */ }
+    }
+
+    function loadSeason(code) {
+        var cached = readCache(code);
+        if (cached) {
+            state.rows[code] = cached.d;
+            state.loaded += 1;
+            return Promise.resolve();
+        }
+        return fetchJson(shardTitle(code)).then(function (shard) {
+            var data = extract(shard);
+            state.rows[code] = data;
+            writeCache(code, data);
+            state.loaded += 1;
+        }).catch(function (err) {
+            state.failed += 1;
+            console.warn('[HeroBalanceTrend] 赛季加载失败', code, err);
+        });
+    }
+
+    function loadAllSeasons() {
+        var queue = state.seasons.map(function (s) { return s.code; });
+        function run() {
+            if (!queue.length) { return Promise.resolve(); }
+            var code = queue.shift();
+            return loadSeason(code).then(function () {
+                scheduleRender();
+                return run();
+            });
+        }
+        var workers = [];
+        for (var i = 0; i < 4; i++) { workers.push(run()); }
+        return Promise.all(workers).then(function () { render(); });
+    }
+
+    // ---------- 图表 ----------
+    function rowsFor(metricIndex, sideKey) {
+        return state.seasons.map(function (s) {
+            var row = state.rows[s.code];
+            var arr = row && row[sideKey];
+            var v = arr ? arr[metricIndex] : null;
+            return (v === null || v === undefined || v === 0) ? null : v;
+        });
+    }
+
+    function sidesWithData(metricIndex) {
+        return SIDES.filter(function (side) {
+            return rowsFor(metricIndex, side.key).some(function (v) { return v !== null; });
+        });
+    }
+
+    function fmtValue(metric, v) {
+        if (v === null || v === undefined) { return '--'; }
+        return metric.pct ? v + '%' : String(v);
+    }
+
+    function chartOption(metric, metricIndex) {
+        var axisColor = '#94a3b8';
+        var sides = sidesWithData(metricIndex);
+        var multi = sides.length > 1;
+        var series = sides.map(function (side) {
+            var item = {
+                name: side.name,
+                type: 'line',
+                data: rowsFor(metricIndex, side.key),
+                connectNulls: false,
+                smooth: false,
+                symbol: 'circle',
+                symbolSize: multi ? 6 : 7,
+                showSymbol: true,
+                lineStyle: { width: 2, color: side.color },
+                itemStyle: { color: side.color, borderColor: '#fff', borderWidth: 1 }
+            };
+            if (multi) {
+                // 双阵营时关闭点位数值，避免两条线的标签互相遮挡
+                item.label = { show: false };
+                item.emphasis = { focus: 'series' };
+            } else {
+                item.label = {
+                    show: true,
+                    position: 'top',
+                    distance: 4,
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    fontFamily: 'Arial, Helvetica, "Microsoft YaHei", sans-serif',
+                    color: '#475569',
+                    backgroundColor: 'rgba(255, 255, 255, .86)',
+                    borderRadius: 3,
+                    padding: [2, 4],
+                    formatter: function (p) {
+                        return (p.value === null || p.value === undefined) ? '' : fmtValue(metric, p.value);
+                    }
+                };
+                item.labelLayout = { hideOverlap: false };
+                item.areaStyle = {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: hexToRgba(side.color, .28) },
+                        { offset: 1, color: hexToRgba(side.color, .02) }
+                    ])
+                };
+            }
+            return item;
+        });
+
+        return {
+            animationDuration: 320,
+            grid: { left: 6, right: 26, top: 40, bottom: 2, containLabel: true },
+            legend: {
+                show: true,
+                top: 0,
+                left: 'center',
+                icon: 'circle',
+                itemWidth: 10,
+                itemHeight: 10,
+                itemGap: 12,
+                textStyle: { color: '#64748b', fontSize: 11 },
+                data: sides.map(function (s) { return s.name; })
+            },
+            tooltip: {
+                trigger: 'axis',
+                confine: true,
+                backgroundColor: 'rgba(255, 255, 255, .96)',
+                borderColor: 'rgba(148, 163, 184, .35)',
+                borderWidth: 1,
+                padding: [8, 12],
+                textStyle: { color: '#334155', fontSize: 12 },
+                extraCssText: 'box-shadow:0 4px 12px rgba(0,0,0,.1);border-radius:8px;',
+                axisPointer: { type: 'line', lineStyle: { color: 'rgba(148,163,184,.5)', type: 'dashed' } },
+                formatter: function (params) {
+                    if (!params || !params.length) { return ''; }
+                    var s = state.seasons[params[0].dataIndex] || {};
+                    var head = seasonLabel(s.code) + (s.name ? ' · ' + s.name : '');
+                    var lines = params.map(function (p) {
+                        var v = p.value;
+                        return '<div style="display:flex;align-items:center;gap:6px;line-height:1.7">'
+                            + '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:' + esc(p.color) + '"></i>'
+                            + '<span>' + esc(p.seriesName) + '</span>'
+                            + '<b style="margin-left:12px">' + (v === null || v === undefined ? '无数据' : esc(fmtValue(metric, v))) + '</b>'
+                            + '</div>';
+                    });
+                    return '<div style="font-weight:700;margin-bottom:2px">' + esc(head) + '</div>' + lines.join('');
+                }
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: state.seasons.map(function (s) { return seasonLabel(s.code); }),
+                axisLine: { lineStyle: { color: 'rgba(148,163,184,.4)' } },
+                axisTick: { show: false },
+                axisLabel: { color: axisColor, fontSize: 11, interval: 0, hideOverlap: false }
+            },
+            yAxis: {
+                type: 'value',
+                scale: true,
+                splitNumber: 4,
+                axisLabel: {
+                    color: axisColor,
+                    fontSize: 11,
+                    formatter: function (v) { return metric.pct ? v + '%' : v; }
+                },
+                splitLine: { lineStyle: { color: 'rgba(148,163,184,.18)', type: 'dashed' } }
+            },
+            series: series
+        };
+    }
+
+    function hexToRgba(hex, alpha) {
+        var h = hex.replace('#', '');
+        if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+        var r = parseInt(h.substring(0, 2), 16);
+        var g = parseInt(h.substring(2, 4), 16);
+        var b = parseInt(h.substring(4, 6), 16);
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    }
+
+    function buildCards() {
+        cardsEl.innerHTML = '';
+        charts = {};
+        METRICS.forEach(function (metric, idx) {
+            var card = document.createElement('div');
+            card.className = 'klbq-htrend-card';
+            card.setAttribute('data-metric', metric.key);
+            var head = document.createElement('div');
+            head.className = 'klbq-htrend-card__head';
+            head.textContent = metric.name;
+            var scroll = document.createElement('div');
+            scroll.className = 'klbq-htrend-card__scroll';
+            var box = document.createElement('div');
+            box.className = 'klbq-htrend-card__chart';
+            scroll.appendChild(box);
+            card.appendChild(head);
+            card.appendChild(scroll);
+            cardsEl.appendChild(card);
+            var chart = echarts.init(box);
+            charts[metric.key] = chart;
+            chart.setOption(chartOption(metric, idx), true);
+        });
+    }
+
+    function render() {
+        if (!cardsEl) { return; }
+        METRICS.forEach(function (metric, idx) {
+            var chart = charts[metric.key];
+            if (chart) { chart.setOption(chartOption(metric, idx), true); }
+        });
+        updateStatus();
+    }
+
+    function scheduleRender() {
+        if (renderTimer) { return; }
+        renderTimer = setTimeout(function () {
+            renderTimer = null;
+            render();
+        }, 120);
+    }
+
+    function hasAnyData() {
+        for (var i = 0; i < state.seasons.length; i++) {
+            var row = state.rows[state.seasons[i].code];
+            if (!row) { continue; }
+            for (var s = 0; s < SIDES.length; s++) {
+                var arr = row[SIDES[s].key];
+                if (arr && arr.some(function (v) { return v !== null; })) { return true; }
+            }
+        }
+        return false;
+    }
+
+    function updateStatus() {
+        if (!statusEl) { return; }
+        var total = state.seasons.length;
+        var done = state.loaded + state.failed;
+        if (done < total) {
+            statusEl.textContent = '已加载 ' + state.loaded + '/' + total + ' 个赛季';
+            return;
+        }
+        if (!hasAnyData()) {
+            var msg = state.failed
+                ? '部分赛季数据加载失败，请刷新重试。'
+                : '该角色暂无排位爆破数据。';
+            cardsEl.innerHTML = '<div class="klbq-htrend__empty">' + msg + '</div>';
+            charts = {};
+            statusEl.textContent = '';
+            return;
+        }
+        statusEl.textContent = '已加载全部赛季' + (state.failed ? '（' + state.failed + ' 个赛季加载失败）' : '');
+    }
+
+    function onResize() {
+        if (resizeTimer) { clearTimeout(resizeTimer); }
+        resizeTimer = setTimeout(function () {
+            Object.keys(charts).forEach(function (k) {
+                try { charts[k].resize(); } catch (e) { /* 忽略已销毁实例 */ }
+            });
+        }, 150);
+    }
+
+    // ---------- 启动 ----------
+    function discoverLatestSeason() {
+        var url = scriptPath() + '/api.php?action=query&format=json&formatversion=2'
+            + '&list=allpages&apnamespace=8&aplimit=100'
+            + '&apprefix=' + encodeURIComponent('平衡数据-排位-');
+        return fetch(url, { credentials: 'same-origin' })
+            .then(function (res) { return res.json(); })
+            .then(function (resp) {
+                var pages = (resp.query && resp.query.allpages) || [];
+                var max = null;
+                pages.forEach(function (page) {
+                    var title = String(page.title || '').replace(/^MediaWiki:/, '');
+                    var m = title.match(/^平衡数据-排位-(\d+)\.json$/);
+                    if (!m) { return; }
+                    var n = Number(m[1]);
+                    if (max === null || n > max) { max = n; }
+                });
+                return max;
+            })
+            .catch(function () { return null; });
+    }
+
+    function boot() {
+        root.innerHTML = '<div class="klbq-htrend__loading">正在加载角色平衡数据…</div>';
+        Promise.all([ensureEcharts(), discoverLatestSeason()]).then(function (res) {
+            var latest = res[1] ? String(res[1]) : FALLBACK_SEASON;
+            return fetchJson(shardTitle(latest)).then(function (shard) {
+                state.meta = shard.meta || {};
+                state.seasons = (state.meta.seasons || []).slice().sort(function (a, b) {
+                    return Number(a.code) - Number(b.code);
+                });
+                if (!state.seasons.length) { throw new Error('未找到赛季列表'); }
+                state.heroId = resolveHero();
+                if (!state.heroId) {
+                    root.innerHTML = '<div class="klbq-htrend__error">未找到角色「' + esc(heroTried()) + '」的排位数据。</div>';
+                    return;
+                }
+                root.innerHTML = '<div class="klbq-htrend__cards"></div>'
+                    + '<div class="klbq-htrend__status"></div>'
+                    + '<div class="klbq-htrend__note">排位爆破 · 全选地图 · 全选段位 · 数据取自官网公开接口</div>';
+                cardsEl = root.querySelector('.klbq-htrend__cards');
+                statusEl = root.querySelector('.klbq-htrend__status');
+                statusEl.textContent = '正在加载赛季数据…';
+                buildCards();
+                updateStatus();
+                window.addEventListener('resize', onResize);
+                return loadAllSeasons();
+            });
+        }).catch(function (err) {
+            console.error('[HeroBalanceTrend] 初始化失败', err);
+            root.innerHTML = '<div class="klbq-htrend__error">角色平衡数据加载失败，请刷新重试。</div>';
+        });
+    }
+
+    boot();
+})();
+</script></includeonly>

@@ -674,9 +674,10 @@ const Holidaywishes = [
     container.classList.add("DefaultSitenotice");
     container.innerHTML = `
       <div class="default-notice-content">
-        <p>本Wiki对全体读者开放编辑。</p>
-        <p>暗夜模式切换功能已上线测试，如有UI适配问题或者编辑相关问题欢迎添加首页交流群或前往<a href="${feedbackUrl}" title="WIKI反馈版">WIKI反馈版</a>留言询问，欢迎更多引航者加入我们。</p>
-        <p>按右上角<em>"WIKI功能→编辑"</em>即可修改页面内容。</p>
+        <p><small>本Wiki对全体读者开放编辑。</small></p>
+        <p>弦溯战线模式图鉴已上线，大地图功能已添加地图页，武器页面同步上线武器数据和改造预览功能。</p>
+        <p><small>如有UI适配问题或者编辑相关问题欢迎添加首页交流群或前往<a href="${feedbackUrl}" title="WIKI反馈版">WIKI反馈版</a>留言询问，欢迎更多引航者加入我们。</small></p>
+        <p><small>按右上角<em>"WIKI功能→编辑"</em>即可修改页面内容。</small></p>
       </div>
     `;
   }

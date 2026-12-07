@@ -1,0 +1,1108 @@
+<includeonly><style>
+/* 弦溯战线 · 武器改装属性预览 */
+.sec-wm {
+    --wm-line: rgba(226, 232, 240, .95);
+    --wm-soft: rgba(248, 249, 250, .88);
+    --wm-good: #0f766e;
+    --wm-bad: #b91c1c;
+    max-width: 1180px;
+    margin: .6em 0 1.4em;
+    padding: 12px 14px 10px;
+    background: var(--wm-soft);
+    border: 1px solid var(--wm-line);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+    color: var(--klbq-text, #1e293b);
+    font-size: .875rem;
+    line-height: 1.6;
+}
+.sec-wm * { box-sizing: border-box; }
+
+.sec-wm__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.sec-wm__desc { font-size: .75rem; color: var(--klbq-text-muted, #64748b); }
+
+.sec-wm__toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: 8px 10px; margin-bottom: 8px;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid var(--wm-line);
+    border-radius: 12px;
+}
+.sec-wm__field { display: flex; align-items: center; gap: 7px; }
+.sec-wm__field > label { flex: 0 0 auto; white-space: nowrap; font-size: .75rem; font-weight: 700; color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__combo--weapon { min-width: 190px; }
+
+.sec-wm__quals { display: flex; flex-wrap: wrap; gap: 5px; }
+.sec-wm__qual {
+    padding: 3px 10px; font-size: .75rem; font-weight: 700;
+    color: var(--klbq-text-muted, #64748b);
+    background: rgba(148, 163, 184, .12);
+    border: 1px solid transparent; border-radius: 20px;
+    cursor: pointer; user-select: none;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.sec-wm__qual:hover { background: rgba(0, 172, 193, .1); }
+.sec-wm__qual.is-on {
+    color: #0e7490; background: rgba(0, 172, 193, .14);
+    border-color: rgba(0, 172, 193, .35);
+}
+.sec-wm__qual em {
+    display: inline-block; margin-left: 5px;
+    font-style: normal; font-size: .6875rem; font-weight: 600;
+    color: var(--klbq-text-subtle, #94a3b8);
+}
+.sec-wm__reset {
+    margin-left: auto; padding: 6px 12px;
+    font: inherit; font-size: .75rem; font-weight: 700;
+    color: #0e7490; background: rgba(0, 172, 193, .08);
+    border: 1px solid rgba(0, 172, 193, .25); border-radius: 9px;
+    cursor: pointer;
+}
+.sec-wm__reset:hover { background: rgba(0, 172, 193, .16); }
+
+.sec-wm__panel {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+    gap: 6px; margin-bottom: 10px;
+}
+.sec-wm__stat {
+    position: relative; padding: 6px 9px 7px;
+    background: rgba(255, 255, 255, .78);
+    border: 1px solid var(--wm-line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.sec-wm__stat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.sec-wm__stat-top .n { font-size: .6875rem; font-weight: 700; color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__stat-top .u { font-size: .625rem; font-style: normal; color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__stat-v { display: flex; align-items: baseline; gap: 6px; margin-top: 1px; }
+.sec-wm__stat-v strong {
+    font-family: "Roboto Mono", Consolas, monospace;
+    font-size: 1.125rem; line-height: 1.15; font-weight: 800;
+}
+.sec-wm__stat-v strong.is-text {
+    font-family: inherit; font-size: .9375rem; line-height: 1.5;
+}
+.sec-wm__stat-v .d { font-size: .6875rem; font-weight: 800; }
+.sec-wm__stat-bar {
+    height: 3px; margin-top: 5px; border-radius: 2px;
+    background: rgba(148, 163, 184, .2); overflow: hidden;
+}
+.sec-wm__stat-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #22d3ee, #0e7490); }
+.is-good { color: var(--wm-good); }
+.is-bad { color: var(--wm-bad); }
+.is-flat { color: var(--klbq-text-subtle, #94a3b8); }
+
+.sec-wm__main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 10px; align-items: start; }
+.sec-wm__slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+
+.sec-wm__slot {
+    position: relative;
+    display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    padding: 6px 8px 7px;
+    background: rgba(255, 255, 255, .7);
+    border: 1px solid var(--wm-line);
+    border-radius: 10px;
+}
+.sec-wm__slot.is-open { z-index: 20; }
+.sec-wm__slot-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.sec-wm__slot-head .n { font-size: .75rem; font-weight: 800; }
+.sec-wm__slot-note { margin-left: 4px; font-size: .625rem; font-weight: 600; font-style: normal; color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__combo { position: relative; }
+.sec-wm__combo-input {
+    width: 100%; padding: 6px 26px 6px 8px;
+    font: inherit; font-size: .75rem; color: #1e293b;
+    background: #fff; border: 1px solid rgba(148, 163, 184, .4);
+    border-radius: 8px; outline: none;
+}
+.sec-wm__combo-input::placeholder { color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__combo-input:focus { border-color: rgba(0, 172, 193, .6); box-shadow: 0 0 0 3px rgba(0, 172, 193, .12); }
+.sec-wm__combo-clear {
+    position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; padding: 0; line-height: 16px;
+    font-size: 13px; font-weight: 700; color: #94a3b8;
+    background: transparent; border: 0; border-radius: 50%; cursor: pointer;
+}
+.sec-wm__combo-clear:hover { color: #0e7490; background: rgba(0, 172, 193, .1); }
+.sec-wm__combo-list {
+    display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40;
+    max-height: 236px; overflow-y: auto; overscroll-behavior: contain;
+    padding: 4px; background: #fff;
+    border: 1px solid rgba(148, 163, 184, .35); border-radius: 9px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .14);
+}
+.sec-wm__combo.is-open .sec-wm__combo-list { display: block; }
+.sec-wm__combo-opt {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 7px; border-radius: 6px; cursor: pointer;
+    font-size: .75rem; line-height: 1.4;
+}
+.sec-wm__combo-opt:hover, .sec-wm__combo-opt.is-active { background: rgba(0, 172, 193, .09); }
+.sec-wm__combo-opt.is-selected { background: rgba(0, 172, 193, .12); }
+.sec-wm__combo-opt .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-wm__combo-opt.is-clear { color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__combo-empty { padding: 8px; font-size: .75rem; text-align: center; color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__combo-trigger {
+    display: block; width: 100%; padding-right: 26px;
+    text-align: left; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1.5 2 6 6.5 10.5 2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center; background-size: 10px 6px;
+}
+.sec-wm__combo-group {
+    padding: 4px 7px 2px; font-size: .625rem; font-weight: 800; letter-spacing: .06em;
+    color: var(--klbq-text-subtle, #94a3b8);
+}
+.sec-wm__combo-group:not(:first-child) {
+    margin-top: 3px; padding-top: 7px;
+    border-top: 1px solid rgba(148, 163, 184, .18);
+}
+.sec-wm__slot-fx {
+    min-height: 1.35em; font-size: .625rem; line-height: 1.35;
+    color: var(--klbq-text-subtle, #94a3b8);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sec-wm__slot-fx.is-on { color: #0e7490; }
+.sec-wm__q {
+    flex: 0 0 auto;
+    font-size: .625rem; font-weight: 800; line-height: 1.5;
+    padding: 0 5px; border-radius: 4px; white-space: nowrap;
+}
+
+.sec-wm__side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sec-wm__card {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid var(--wm-line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.sec-wm__card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px;
+    background: rgba(241, 245, 249, .9);
+    border-bottom: 1px solid rgba(226, 232, 240, .9);
+    font-size: .8125rem; font-weight: 800;
+}
+.sec-wm__card-head .t { font-size: .625rem; letter-spacing: .1em; color: var(--klbq-text-subtle, #94a3b8); }
+.sec-wm__card-body { padding: 7px 10px 9px; }
+
+.sec-wm__sel-item { padding: 5px 0; }
+.sec-wm__sel-item + .sec-wm__sel-item { border-top: 1px dashed rgba(148, 163, 184, .28); }
+.sec-wm__sel-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .8125rem; font-weight: 800; }
+.sec-wm__sel-slot { font-size: .625rem; font-weight: 700; color: #0e7490; background: rgba(0, 172, 193, .1); border-radius: 4px; padding: 0 5px; }
+.sec-wm__sel-desc { margin-top: 3px; font-size: .6875rem; line-height: 1.55; color: var(--klbq-text-muted, #64748b); }
+.sec-wm__chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.sec-wm__chip {
+    font-size: .625rem; line-height: 1.6;
+    padding: 0 6px; border-radius: 5px;
+    color: #0e7490; background: rgba(207, 250, 254, .75);
+    border: 1px solid rgba(77, 208, 225, .16);
+}
+.sec-wm__chip.is-bad { color: var(--wm-bad); background: rgba(254, 226, 226, .8); border-color: rgba(248, 113, 113, .18); }
+.sec-wm__chip.is-muted { color: var(--klbq-text-subtle, #94a3b8); background: rgba(148, 163, 184, .1); border-color: rgba(148, 163, 184, .16); }
+.sec-wm__empty { padding: 12px 4px; font-size: .75rem; color: var(--klbq-text-subtle, #94a3b8); line-height: 1.7; }
+
+.sec-wm__sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.sec-wm__sub-label { font-size: .8125rem; font-weight: 800; }
+.sec-wm__sub-toggle { display: flex; align-items: center; gap: 5px; font-size: .6875rem; color: var(--klbq-text-muted, #64748b); cursor: pointer; }
+.sec-wm__sub-toggle input { accent-color: #0e7490; }
+.sec-wm__subs { grid-column: 1 / -1; }
+.sec-wm__sub-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 14px; align-items: start; }
+.sec-wm__sub-group:last-child { grid-column: span 2; }
+.sec-wm__sub-group:last-child .sec-wm__sub-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+.sec-wm__sub-title {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1px 0 3px; font-size: .6875rem; font-weight: 800; color: var(--klbq-text-subtle, #94a3b8);
+    border-bottom: 1px solid rgba(226, 232, 240, .8);
+}
+.sec-wm__sub-title b { color: #0e7490; font-weight: 800; }
+.sec-wm__sub-row {
+    display: grid; grid-template-columns: minmax(96px, 1fr) auto 10px auto minmax(44px, auto);
+    align-items: baseline; gap: 3px;
+    padding: 2px 2px; font-size: .75rem;
+}
+.sec-wm__sub-row.is-changed { background: rgba(0, 172, 193, .055); border-radius: 5px; }
+.sec-wm__sub-row .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--klbq-text-muted, #64748b); }
+.sec-wm__sub-row .v { font-family: "Roboto Mono", Consolas, monospace; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.sec-wm__sub-row .v2 { font-family: "Roboto Mono", Consolas, monospace; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; font-weight: 800; }
+.sec-wm__sub-row .ar { color: var(--klbq-text-subtle, #94a3b8); text-align: center; }
+.sec-wm__sub-row .dd { font-size: .6875rem; font-weight: 800; text-align: right; white-space: nowrap; }
+.sec-wm__sub-row .u { font-size: .5625rem; font-style: normal; color: var(--klbq-text-subtle, #94a3b8); margin-left: 1px; }
+
+.sec-wm__loading, .sec-wm__error {
+    padding: 24px 12px; text-align: center;
+    font-size: .8125rem; color: var(--klbq-text-subtle, #94a3b8);
+}
+.sec-wm__error { color: var(--wm-bad); }
+
+/* 品质色（1 优秀 … 6 传说；8 臻藏沿用 5 号色） */
+.sec-wm__q--1 { background: var(--item-quality-Initial, #d7dde4); color: #334155; }
+.sec-wm__q--2 { background: var(--item-quality-Exquisite, #b8e0f2); color: #0b2545; }
+.sec-wm__q--3 { background: var(--item-quality-Superior, #d8c2ef); color: #3b0a4d; }
+.sec-wm__q--4 { background: var(--item-quality-Perfect, #f2d79b); color: #4a3000; }
+.sec-wm__q--5 { background: var(--item-quality-Secret, #f3a6c8); color: #fff; }
+.sec-wm__q--6 { background: var(--item-quality-Legendary, #f2b33d); color: #fff; }
+.sec-wm__q--7 { background: rgba(148, 163, 184, .3); color: #475569; }
+
+/* 暗色模式 */
+.client-js.wiki-dark-mode .sec-wm {
+    --wm-line: rgba(255, 255, 255, .08);
+    --wm-soft: rgba(30, 41, 59, .88);
+    --wm-good: #5eead4;
+    --wm-bad: #fca5a5;
+    color: var(--klbq-text, #e2e8f0);
+    box-shadow: none;
+}
+.client-js.wiki-dark-mode .sec-wm__toolbar,
+.client-js.wiki-dark-mode .sec-wm__stat,
+.client-js.wiki-dark-mode .sec-wm__slot,
+.client-js.wiki-dark-mode .sec-wm__card { background: rgba(15, 23, 42, .48); }
+.client-js.wiki-dark-mode .sec-wm__card-head { background: rgba(51, 65, 85, .72); border-bottom-color: rgba(148, 163, 184, .16); }
+.client-js.wiki-dark-mode .sec-wm__combo-input {
+    background-color: rgba(15, 23, 42, .7); color: var(--klbq-text, #e2e8f0);
+    border-color: rgba(148, 163, 184, .3);
+}
+.client-js.wiki-dark-mode .sec-wm__combo-trigger {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1.5 2 6 6.5 10.5 2'/%3E%3C/svg%3E");
+}
+.client-js.wiki-dark-mode .sec-wm__combo-group:not(:first-child) { border-top-color: rgba(148, 163, 184, .2); }
+.client-js.wiki-dark-mode .sec-wm__combo-list {
+    background: rgba(15, 23, 42, .98);
+    border-color: rgba(148, 163, 184, .3);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .42);
+}
+.client-js.wiki-dark-mode .sec-wm__combo-opt:hover,
+.client-js.wiki-dark-mode .sec-wm__combo-opt.is-active { background: rgba(94, 234, 212, .08); }
+.client-js.wiki-dark-mode .sec-wm__combo-opt.is-selected { background: rgba(94, 234, 212, .12); }
+.client-js.wiki-dark-mode .sec-wm__combo-clear { color: var(--klbq-text-subtle, #94a3b8); }
+.client-js.wiki-dark-mode .sec-wm__qual { color: var(--klbq-text-muted, #94a3b8); background: rgba(148, 163, 184, .16); }
+.client-js.wiki-dark-mode .sec-wm__qual.is-on { color: #5eead4; background: rgba(94, 234, 212, .14); border-color: rgba(94, 234, 212, .3); }
+.client-js.wiki-dark-mode .sec-wm__stat-top .n,
+.client-js.wiki-dark-mode .sec-wm__stat-top .u,
+.client-js.wiki-dark-mode .sec-wm__slot-fx,
+.client-js.wiki-dark-mode .sec-wm__sel-desc,
+.client-js.wiki-dark-mode .sec-wm__sub-row .n,
+.client-js.wiki-dark-mode .sec-wm__empty { color: var(--klbq-text-muted, #94a3b8); }
+.client-js.wiki-dark-mode .sec-wm__chip { color: #5eead4; background: rgba(14, 116, 144, .22); border-color: rgba(34, 211, 238, .16); }
+.client-js.wiki-dark-mode .sec-wm__chip.is-bad { color: #fca5a5; background: rgba(127, 29, 29, .3); border-color: rgba(248, 113, 113, .16); }
+.client-js.wiki-dark-mode .sec-wm__slot-fx.is-on { color: #5eead4; }
+.client-js.wiki-dark-mode .sec-wm__sub-row.is-changed { background: rgba(94, 234, 212, .075); }
+.client-js.wiki-dark-mode .sec-wm__sub-title b,
+.client-js.wiki-dark-mode .sec-wm__sel-slot { color: #5eead4; }
+.client-js.wiki-dark-mode .sec-wm__sel-slot { background: rgba(94, 234, 212, .12); }
+
+@media (max-width: 900px) {
+    .sec-wm__main { grid-template-columns: 1fr; }
+    .sec-wm__sub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    .sec-wm { padding: 12px 10px 10px; }
+    .sec-wm__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sec-wm__combo--weapon { min-width: 150px; }
+    .sec-wm__reset { margin-left: 0; }
+    .sec-wm__sub-grid { grid-template-columns: 1fr; }
+    .sec-wm__sub-group:last-child { grid-column: auto; }
+    .sec-wm__sub-group:last-child .sec-wm__sub-rows { grid-template-columns: 1fr; }
+}
+</style>
+<div class="sec-wm" id="sec-wm-root" data-api="/klbq/api.php" data-api-path="/api.php" data-data-title="MediaWiki:弦溯战线武器改装.json" data-page-name="<!--{$page|escape:'html'}-->">
+    <div class="sec-wm__head">
+        <div class="sec-wm__desc">选择武器与品质，在槽位中选择配件，实时查看面板与细分手感的变化。</div>
+    </div>
+    <div class="sec-wm__loading">数据加载中…</div>
+</div>
+<script>
+(function () {
+    if (window.__secWmLoaded) { return; }
+    window.__secWmLoaded = true;
+
+    var QUALITY_COLOR = { 1: 1, 2: 2, 3: 3, 4: 4, 8: 5, 5: 6 };
+    var AMP_SLOT = '枪械增幅器';
+    var DEFAULT_WEAPON = '警探';
+
+    function boot() {
+        var root = document.getElementById('sec-wm-root');
+        if (!root) { return; }
+
+        var $root = root;
+        var state = { wid: 0, q: 1, sel: {}, onlyChanged: false };
+        var DATA = null;
+        var PG_LABEL = {};
+        var SUB_META = {};
+        var SUB_GROUP = {};
+        var WEAPON_BY_ID = {};
+        var ATT = {};
+
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function fmt(v, d) {
+            if (v === null || v === undefined || isNaN(v)) { return '—'; }
+            var s = d > 0 ? Number(v).toFixed(d) : String(Math.round(v));
+            if (d > 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
+            return s;
+        }
+
+        function fmtPct(v) {
+            var n = Math.round(v * 1000) / 10;
+            return fmt(n, 1) + '%';
+        }
+
+        function signed(v, d) {
+            if (v > 0) { return '+' + fmt(v, d); }
+            if (v < 0) { return fmt(v, d); }
+            return '0';
+        }
+
+        function signedPct(v) {
+            var n = Math.round(v * 1000) / 10;
+            return (n > 0 ? '+' : '') + fmt(n, 1) + '%';
+        }
+
+        function qLabel(q) {
+            for (var i = 0; i < DATA.qualityOrder.length; i++) {
+                if (DATA.qualityOrder[i][0] === q) { return DATA.qualityOrder[i][1]; }
+            }
+            return '';
+        }
+
+        function itemQLabel(q) {
+            var list = DATA.itemQualityOrder || DATA.qualityOrder;
+            for (var i = 0; i < list.length; i++) {
+                if (list[i][0] === q) { return list[i][1]; }
+            }
+            return qLabel(q);
+        }
+
+        function qChip(q, forItem) {
+            var c = QUALITY_COLOR[q] || 7;
+            return '<span class="sec-wm__q sec-wm__q--' + c + '">' + esc(forItem ? itemQLabel(q) : qLabel(q)) + '</span>';
+        }
+
+        function diffClass(diff, up) {
+            if (Math.abs(diff) < 1e-9) { return 'is-flat'; }
+            var good = up ? diff > 0 : diff < 0;
+            return good ? 'is-good' : 'is-bad';
+        }
+
+        function eachSel(fn) {
+            for (var slot in state.sel) {
+                if (!Object.prototype.hasOwnProperty.call(state.sel, slot)) { continue; }
+                var id = state.sel[slot];
+                if (ATT[id]) { fn(slot, ATT[id], id); }
+            }
+        }
+
+        function weapon() { return WEAPON_BY_ID[state.wid]; }
+
+        function normalizePageName(name) {
+            var s = String(name == null ? '' : name).trim();
+            s = s.replace(/^.*[:：]\s*/, '');
+            s = s.replace(/\s*[（(](?:武器|弦溯战线)[）)]\s*$/, '');
+            return s.trim();
+        }
+
+        function matchWeaponByPage(pageName) {
+            var target = normalizePageName(pageName);
+            if (!target) { return null; }
+            var exact = null;
+            var fuzzy = null;
+            DATA.weapons.forEach(function (w) {
+                var n = String(w.name || '').trim();
+                if (!n) { return; }
+                if (n === target) { exact = w; return; }
+                if (n.length < 2) { return; }
+                if (target.indexOf(n) >= 0 || n.indexOf(target) >= 0) {
+                    if (!fuzzy || n.length > String(fuzzy.name).length) { fuzzy = w; }
+                }
+            });
+            return exact || fuzzy;
+        }
+
+        // ---------- 面板 ----------
+        function calcPanel(w, q) {
+            var add = {}, rate = {}, ammo = 0;
+            eachSel(function (slot, a) {
+                (a.pg || []).forEach(function (e) {
+                    if (e[1] === 0) { add[e[0]] = (add[e[0]] || 0) + e[2]; }
+                    else { rate[e[0]] = (rate[e[0]] || 0) + e[2]; }
+                });
+                if (a.ammo && a.ammo[String(w.wt)]) { ammo += a.ammo[String(w.wt)]; }
+            });
+
+            var base = {};
+            for (var k in w.panel) {
+                if (Object.prototype.hasOwnProperty.call(w.panel, k)) { base[k] = w.panel[k]; }
+            }
+            base.Damage = w.damage[String(q)];
+            base.MonsterDamage = w.monster[String(q)];
+            base.AmmoNum = w.ammoNum;
+            base.CostDurability = w.dur;
+
+            var out = {};
+            DATA.panel.forEach(function (p) {
+                var b = base[p.k];
+                if (b === undefined) { return; }
+                var v = p.k === 'AmmoNum'
+                    ? b + ammo
+                    : (b + (add[p.k] || 0)) * (1 + (rate[p.k] || 0));
+                if (p.k === 'Scattering' || p.k === 'GunRecoil' || p.k === 'HandlingSpeed') {
+                    v = Math.max(0, Math.min(100, v));
+                } else if (v < 0) {
+                    v = 0;
+                }
+                out[p.k] = v;
+            });
+            return { base: base, final: out };
+        }
+
+        function renderPanel(w, q) {
+            var calc = calcPanel(w, q);
+            var html = '';
+            DATA.panel.forEach(function (p) {
+                var b = calc.base[p.k];
+                if (b === undefined) { return; }
+                var v = calc.final[p.k];
+                var diff = v - b;
+                var cls = diffClass(diff, p.up);
+                var dpct = b ? (diff / b * 100) : 0;
+                var delta = Math.abs(diff) < 1e-9
+                    ? '<span class="d is-flat">—</span>'
+                    : '<span class="d ' + cls + '">' + signed(diff, p.d)
+                      + (p.u === '/100' ? '' : '（' + signedPct(dpct / 100) + '）') + '</span>';
+                var bar = (p.k === 'Scattering' || p.k === 'GunRecoil' || p.k === 'HandlingSpeed')
+                    ? '<div class="sec-wm__stat-bar"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></div>'
+                    : '';
+                html += '<div class="sec-wm__stat">'
+                    + '<div class="sec-wm__stat-top"><span class="n">' + esc(p.n) + '</span>'
+                    + (p.u ? '<em class="u">' + esc(p.u) + '</em>' : '') + '</div>'
+                    + '<div class="sec-wm__stat-v"><strong>' + fmt(v, p.d) + '</strong>' + delta + '</div>'
+                    + bar + '</div>';
+            });
+            var n = 0;
+            w.slots.forEach(function (s) { if (showSlot(s.s)) { n++; } });
+            html += '<div class="sec-wm__stat">'
+                + '<div class="sec-wm__stat-top"><span class="n">弹种</span></div>'
+                + '<div class="sec-wm__stat-v"><strong class="is-text">' + esc(w.ammoType) + '</strong></div>'
+                + '</div>'
+                + '<div class="sec-wm__stat">'
+                + '<div class="sec-wm__stat-top"><span class="n">可用槽位</span></div>'
+                + '<div class="sec-wm__stat-v"><strong>' + n + '</strong></div>'
+                + '</div>';
+            return html;
+        }
+
+        // ---------- 细分参数 ----------
+        function calcSub(w) {
+            var pct = {}, add = {};
+            eachSel(function (slot, a) {
+                (a.g || []).forEach(function (e) {
+                    var meta = SUB_META[e[0]];
+                    if (!meta) { return; }
+                    var sign = meta.inv ? -1 : 1;
+                    if (e[1] === 1) { pct[e[0]] = (pct[e[0]] || 0) + sign * e[2]; }
+                    else { add[e[0]] = (add[e[0]] || 0) + sign * e[2]; }
+                });
+            });
+            var out = {};
+            for (var k in w.sub) {
+                if (!Object.prototype.hasOwnProperty.call(w.sub, k)) { continue; }
+                var b = w.sub[k];
+                out[k] = b * (1 + (pct[k] || 0)) + (add[k] || 0);
+            }
+            return out;
+        }
+
+        function renderSub(w) {
+            var final = calcSub(w);
+            var html = '';
+            var totalChanged = 0;
+            var hasSel = false;
+            for (var sk in state.sel) {
+                if (Object.prototype.hasOwnProperty.call(state.sel, sk)) { hasSel = true; break; }
+            }
+
+            DATA.groups.forEach(function (g) {
+                var rows = '';
+                var changed = 0;
+                g.params.forEach(function (p) {
+                    if (w.sub[p.k] === undefined) { return; }
+                    var b = w.sub[p.k];
+                    var v = final[p.k];
+                    var diff = v - b;
+                    var isChanged = Math.abs(diff) > 1e-9;
+                    if (isChanged) { changed++; }
+                    if (state.onlyChanged && hasSel && !isChanged) { return; }
+                    var cls = diffClass(diff, !p.inv);
+                    var dpct = b ? (diff / b * 100) : 0;
+                    rows += '<div class="sec-wm__sub-row' + (isChanged ? ' is-changed' : '') + '">'
+                        + '<span class="n" title="' + esc(p.n) + '">' + esc(p.n) + '</span>'
+                        + '<span class="v">' + fmt(b, p.d) + (p.u ? '<i class="u">' + esc(p.u) + '</i>' : '') + '</span>'
+                        + '<span class="ar">→</span>'
+                        + '<span class="v2">' + fmt(v, p.d) + (p.u ? '<i class="u">' + esc(p.u) + '</i>' : '') + '</span>'
+                        + '<span class="dd ' + cls + '">' + (isChanged ? signedPct(dpct / 100) : '—') + '</span>'
+                        + '</div>';
+                });
+                if (!rows) { return; }
+                totalChanged += changed;
+                html += '<div class="sec-wm__sub-group">'
+                    + '<div class="sec-wm__sub-title"><span>' + esc(g.n) + '</span>'
+                    + (changed ? '<b>' + changed + ' 项变化</b>' : '') + '</div>'
+                    + '<div class="sec-wm__sub-rows">' + rows + '</div></div>';
+            });
+
+            if (!html) {
+                html = '<div class="sec-wm__empty">当前没有受影响的细分参数。</div>';
+            }
+            return '<div class="sec-wm__sub-head">'
+                + '<span class="sec-wm__sub-label">细分参数变化</span>'
+                + '<label class="sec-wm__sub-toggle"><input type="checkbox" data-role="only-changed"'
+                + (state.onlyChanged ? ' checked' : '') + '>仅看变化</label></div>'
+                + '<div class="sec-wm__sub-grid">' + html + '</div>';
+        }
+
+        // ---------- 已选配件 ----------
+        function effectChips(a, w) {
+            var chips = [];
+            (a.pg || []).forEach(function (e) {
+                var label = PG_LABEL[e[0]] || e[0];
+                var text = e[1] === 1 ? label + ' ' + signedPct(e[2]) : label + ' ' + signed(e[2], 1);
+                var bad = e[1] === 1 ? e[2] < 0 : e[2] < 0;
+                chips.push('<span class="sec-wm__chip' + (bad ? ' is-bad' : '') + '">' + esc(text) + '</span>');
+            });
+            if (a.g && a.g.length) {
+                chips.push('<span class="sec-wm__chip is-muted">细分 ' + a.g.length + ' 项</span>');
+            }
+            if (a.ammo && a.ammo[String(w.wt)]) {
+                chips.push('<span class="sec-wm__chip">弹匣 +' + a.ammo[String(w.wt)] + '</span>');
+            }
+            return chips.length ? '<div class="sec-wm__chips">' + chips.join('') + '</div>' : '';
+        }
+
+        function renderSelected(w) {
+            var items = [];
+            eachSel(function (slot, a, id) { items.push({ slot: slot, a: a, id: id }); });
+            if (!items.length) {
+                return '<div class="sec-wm__empty">尚未装配件，上方为裸枪数值。在左侧槽位选择配件即可实时预览增益。</div>';
+            }
+            var html = '';
+            var slotIndex = {};
+            DATA.slotOrder.forEach(function (s, i) { slotIndex[s] = i; });
+            items.sort(function (x, y) {
+                return (slotIndex[x.slot] == null ? 99 : slotIndex[x.slot])
+                    - (slotIndex[y.slot] == null ? 99 : slotIndex[y.slot]);
+            });
+            items.forEach(function (it) {
+                html += '<div class="sec-wm__sel-item">'
+                    + '<div class="sec-wm__sel-name"><span class="sec-wm__sel-slot">' + esc(it.slot) + '</span>'
+                    + esc(it.a.n) + qChip(it.a.q, 1) + '</div>'
+                    + '<div class="sec-wm__sel-desc">' + it.a.d.map(esc).join('<br>') + '</div>'
+                    + effectChips(it.a, w) + '</div>';
+            });
+            return html;
+        }
+
+        // ---------- 槽位 ----------
+        function showSlot(slot) {
+            if (slot === AMP_SLOT && state.q === 1) { return false; }
+            return true;
+        }
+
+        function shortFx(a, w) {
+            var parts = [];
+            (a.pg || []).forEach(function (e) {
+                var label = PG_LABEL[e[0]] || e[0];
+                parts.push(label + (e[1] === 1 ? ' ' + signedPct(e[2]) : ' ' + signed(e[2], 1)));
+            });
+            if (a.ammo && a.ammo[String(w.wt)]) { parts.push('弹匣 +' + a.ammo[String(w.wt)]); }
+            if (!parts.length && a.g && a.g.length) { parts.push('细分手感变化'); }
+            return parts.slice(0, 3).join('、');
+        }
+
+        function comboOptions(slot, query, selected) {
+            var q = String(query || '').trim().toLowerCase();
+            var html = '';
+            var count = 0;
+            if (!q) {
+                html += '<div class="sec-wm__combo-opt is-clear" data-id="" role="option">不装配件</div>';
+            }
+            slot.a.forEach(function (id) {
+                var a = ATT[id];
+                if (!a) { return; }
+                var hay = (a.n + ' ' + itemQLabel(a.q)).toLowerCase();
+                if (q && hay.indexOf(q) < 0) { return; }
+                count++;
+                html += '<div class="sec-wm__combo-opt' + (selected === id ? ' is-selected' : '')
+                    + '" data-id="' + id + '" role="option">'
+                    + '<span class="nm">' + esc(a.n) + '</span>' + qChip(a.q, 1) + '</div>';
+            });
+            if (!count) {
+                html += '<div class="sec-wm__combo-empty">没有匹配的配件</div>';
+            }
+            return html;
+        }
+
+        function renderSlots(w) {
+            var html = '';
+            w.slots.forEach(function (slot) {
+                if (!showSlot(slot.s)) { return; }
+                var cur = state.sel[slot.s];
+                var a = cur ? ATT[cur] : null;
+                var fx = a ? shortFx(a, w) : '未装配';
+                html += '<div class="sec-wm__slot" data-slot="' + esc(slot.s) + '">'
+                    + '<div class="sec-wm__slot-head"><span class="n">' + esc(slot.s)
+                    + (slot.s === AMP_SLOT ? '<em class="sec-wm__slot-note">精致及以上</em>' : '') + '</span>'
+                    + (a ? qChip(a.q, 1) : '') + '</div>'
+                    + '<div class="sec-wm__combo" data-slot="' + esc(slot.s) + '">'
+                    + '<input class="sec-wm__combo-input" type="text" data-slot="' + esc(slot.s)
+                    + '" placeholder="搜索配件…" autocomplete="off" spellcheck="false"'
+                    + ' role="combobox" aria-autocomplete="list" aria-expanded="false"'
+                    + ' value="' + esc(a ? a.n : '') + '">'
+                    + (a ? '<button type="button" class="sec-wm__combo-clear" data-clear-slot="'
+                        + esc(slot.s) + '" title="卸下">×</button>' : '')
+                    + '<div class="sec-wm__combo-list" role="listbox">'
+                    + comboOptions(slot, '', cur) + '</div>'
+                    + '</div>'
+                    + '<div class="sec-wm__slot-fx' + (a ? ' is-on' : '') + '">' + esc(fx) + '</div>'
+                    + '</div>';
+            });
+            return html || '<div class="sec-wm__empty">该武器没有可用槽位。</div>';
+        }
+
+        // ---------- 整体渲染 ----------
+        function renderResults() {
+            var w = weapon();
+            if (!w) { return; }
+            $root.querySelector('[data-role="panel"]').innerHTML = renderPanel(w, state.q);
+            $root.querySelector('[data-role="selected"]').innerHTML = renderSelected(w);
+            $root.querySelector('[data-role="substats"]').innerHTML = renderSub(w);
+        }
+
+        function renderQuals(w) {
+            var html = '';
+            DATA.qualityOrder.forEach(function (item) {
+                var q = item[0];
+                var on = state.q === q;
+                html += '<span class="sec-wm__qual' + (on ? ' is-on' : '') + '" data-q="' + q + '">'
+                    + esc(item[1]) + '<em>' + fmt(w.damage[String(q)], 1) + '</em></span>';
+            });
+            return html;
+        }
+
+        function render() {
+            var w = weapon();
+            if (!w) { return; }
+            $root.innerHTML =
+                '<div class="sec-wm__head">'
+                + '<div class="sec-wm__desc">选择武器与品质，在槽位中选择配件，实时查看面板与细分手感的变化。</div>'
+                + '</div>'
+                + '<div class="sec-wm__toolbar">'
+                + '<div class="sec-wm__field"><label>武器</label>'
+                + '<div class="sec-wm__combo sec-wm__combo--weapon" data-role="weapon-combo">'
+                + '<button type="button" class="sec-wm__combo-input sec-wm__combo-trigger" data-role="weapon-trigger" aria-haspopup="listbox" aria-expanded="false">' + esc(w.name) + '</button>'
+                + '<div class="sec-wm__combo-list" data-role="weapon-list" role="listbox"></div>'
+                + '</div></div>'
+                + '<div class="sec-wm__field"><label>品质</label><div class="sec-wm__quals" data-role="quals">' + renderQuals(w) + '</div></div>'
+                + '<button type="button" class="sec-wm__reset" data-role="reset">清空配件</button>'
+                + '</div>'
+                + '<div class="sec-wm__panel" data-role="panel"></div>'
+                + '<div class="sec-wm__main">'
+                + '<div class="sec-wm__card sec-wm__subs"><div class="sec-wm__card-body" data-role="substats"></div></div>'
+                + '<div class="sec-wm__slots" data-role="slots">' + renderSlots(w) + '</div>'
+                + '<div class="sec-wm__side">'
+                + '<div class="sec-wm__card"><div class="sec-wm__card-head">已装配件<span class="t">LOADOUT</span></div>'
+                + '<div class="sec-wm__card-body" data-role="selected"></div></div>'
+                + '</div>'
+                + '</div>';
+
+            renderResults();
+        }
+
+        function weaponListHtml(selectedId) {
+            var html = '';
+            var group = '';
+            DATA.weapons.forEach(function (w) {
+                if (w.type !== group) {
+                    group = w.type;
+                    html += '<div class="sec-wm__combo-group">' + esc(group) + '</div>';
+                }
+                html += '<div class="sec-wm__combo-opt' + (w.id === selectedId ? ' is-selected' : '') + '" role="option" data-wid="' + w.id + '">'
+                    + '<span class="nm">' + esc(w.name) + '</span></div>';
+            });
+            return html;
+        }
+
+        // ---------- 事件 ----------
+        $root.addEventListener('change', function (ev) {
+            var el = ev.target;
+            if (el.getAttribute('data-role') === 'only-changed') {
+                state.onlyChanged = !!el.checked;
+                renderResults();
+                return;
+            }
+        });
+
+        function slotDef(slotName) {
+            var def = null;
+            var w = weapon();
+            if (!w) { return null; }
+            w.slots.forEach(function (s) { if (s.s === slotName) { def = s; } });
+            return def;
+        }
+
+        function weaponCombo() {
+            return $root.querySelector('[data-role="weapon-combo"]');
+        }
+
+        function weaponTrigger(combo) {
+            return combo.querySelector('[data-role="weapon-trigger"]');
+        }
+
+        function openWeaponCombo() {
+            var combo = weaponCombo();
+            if (!combo) { return; }
+            closeOtherCombos(null);
+            combo.querySelector('[data-role="weapon-list"]').innerHTML = weaponListHtml(state.wid);
+            combo.classList.add('is-open');
+            var trigger = weaponTrigger(combo);
+            if (trigger) { trigger.setAttribute('aria-expanded', 'true'); }
+        }
+
+        function closeWeaponCombo() {
+            var combo = weaponCombo();
+            if (!combo) { return; }
+            combo.classList.remove('is-open');
+            var trigger = weaponTrigger(combo);
+            if (trigger) { trigger.setAttribute('aria-expanded', 'false'); }
+        }
+
+        function chooseWeapon(id) {
+            if (!id) { return; }
+            state.wid = id;
+            state.sel = {};
+            render();
+        }
+
+        function syncCombo(combo) {
+            var slot = combo.getAttribute('data-slot');
+            var id = state.sel[slot];
+            var input = combo.querySelector('.sec-wm__combo-input');
+            if (input) { input.value = id && ATT[id] ? ATT[id].n : ''; }
+        }
+
+        function closeCombo(combo) {
+            if (!combo) { return; }
+            combo.classList.remove('is-open');
+            var row = combo.closest('.sec-wm__slot');
+            if (row) { row.classList.remove('is-open'); }
+            var input = combo.querySelector('.sec-wm__combo-input');
+            if (input) { input.setAttribute('aria-expanded', 'false'); }
+            var def = slotDef(combo.getAttribute('data-slot'));
+            var list = combo.querySelector('.sec-wm__combo-list');
+            if (def && list) { list.innerHTML = comboOptions(def, '', state.sel[def.s]); }
+            syncCombo(combo);
+        }
+
+        function closeOtherCombos(except) {
+            var list = $root.querySelectorAll('.sec-wm__combo[data-slot].is-open');
+            for (var i = 0; i < list.length; i++) {
+                if (list[i] !== except) { closeCombo(list[i]); }
+            }
+        }
+
+        function openCombo(input) {
+            var combo = input.closest ? input.closest('.sec-wm__combo') : null;
+            if (!combo) { return; }
+            closeOtherCombos(combo);
+            closeWeaponCombo();
+            var def = slotDef(combo.getAttribute('data-slot'));
+            if (!def) { return; }
+            var list = combo.querySelector('.sec-wm__combo-list');
+            list.innerHTML = comboOptions(def, '', state.sel[def.s]);
+            combo.classList.add('is-open');
+            var row = combo.closest('.sec-wm__slot');
+            if (row) { row.classList.add('is-open'); }
+            input.setAttribute('aria-expanded', 'true');
+            setTimeout(function () { try { input.select(); } catch (e) { } }, 0);
+        }
+
+        function filterCombo(input) {
+            var combo = input.closest ? input.closest('.sec-wm__combo') : null;
+            if (!combo) { return; }
+            var def = slotDef(combo.getAttribute('data-slot'));
+            if (!def) { return; }
+            var list = combo.querySelector('.sec-wm__combo-list');
+            list.innerHTML = comboOptions(def, input.value, state.sel[def.s]);
+            combo.classList.add('is-open');
+            var row = combo.closest('.sec-wm__slot');
+            if (row) { row.classList.add('is-open'); }
+        }
+
+        function chooseCombo(combo, id) {
+            if (!combo) { return; }
+            var slot = combo.getAttribute('data-slot');
+            if (id) { state.sel[slot] = id; } else { delete state.sel[slot]; }
+            closeCombo(combo);
+            var host = $root.querySelector('[data-role="slots"]');
+            if (host) { host.innerHTML = renderSlots(weapon()); }
+            renderResults();
+        }
+
+        $root.addEventListener('focusin', function (ev) {
+            var input = ev.target.closest ? ev.target.closest('.sec-wm__combo-input') : null;
+            if (!input || input.getAttribute('data-role') === 'weapon-trigger') { return; }
+            openCombo(input);
+        });
+
+        $root.addEventListener('input', function (ev) {
+            var input = ev.target.closest ? ev.target.closest('.sec-wm__combo-input') : null;
+            if (input) { filterCombo(input); }
+        });
+
+        $root.addEventListener('focusout', function (ev) {
+            var input = ev.target.closest ? ev.target.closest('.sec-wm__combo-input') : null;
+            if (!input) { return; }
+            var combo = input.closest('.sec-wm__combo');
+            if (!combo || !combo.getAttribute('data-slot')) {
+                setTimeout(function () {
+                    if (combo && !combo.contains(document.activeElement)) { closeWeaponCombo(); }
+                }, 120);
+                return;
+            }
+            setTimeout(function () {
+                if (combo && !combo.contains(document.activeElement)) { closeCombo(combo); }
+            }, 120);
+        });
+
+        $root.addEventListener('mousedown', function (ev) {
+            var wOpt = ev.target.closest ? ev.target.closest('[data-role="weapon-list"] .sec-wm__combo-opt') : null;
+            if (wOpt) {
+                ev.preventDefault();
+                chooseWeapon(parseInt(wOpt.getAttribute('data-wid'), 10));
+                return;
+            }
+            var opt = ev.target.closest ? ev.target.closest('.sec-wm__combo-opt') : null;
+            if (!opt) { return; }
+            ev.preventDefault();
+            var combo = opt.closest('.sec-wm__combo');
+            var raw = opt.getAttribute('data-id');
+            chooseCombo(combo, raw ? parseInt(raw, 10) : 0);
+        });
+
+        $root.addEventListener('keydown', function (ev) {
+            var wTrigger = ev.target.closest ? ev.target.closest('[data-role="weapon-trigger"]') : null;
+            if (wTrigger) {
+                var wCombo = wTrigger.closest('.sec-wm__combo');
+                var wList, wOpts, wActive, wIdx;
+                if (ev.key === 'Escape') {
+                    ev.preventDefault();
+                    closeWeaponCombo();
+                    wTrigger.blur();
+                    return;
+                }
+                if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+                    ev.preventDefault();
+                    if (!wCombo.classList.contains('is-open')) { openWeaponCombo(); }
+                    wList = wCombo.querySelector('[data-role="weapon-list"]');
+                    wOpts = Array.prototype.slice.call(wList.querySelectorAll('.sec-wm__combo-opt'));
+                    if (!wOpts.length) { return; }
+                    wActive = wList.querySelector('.sec-wm__combo-opt.is-active');
+                    wIdx = wActive ? wOpts.indexOf(wActive) : -1;
+                    wIdx = ev.key === 'ArrowDown' ? Math.min(wOpts.length - 1, wIdx + 1) : Math.max(0, wIdx - 1);
+                    wOpts.forEach(function (o) { o.classList.remove('is-active'); });
+                    wOpts[wIdx].classList.add('is-active');
+                    if (wOpts[wIdx].scrollIntoView) { wOpts[wIdx].scrollIntoView({ block: 'nearest' }); }
+                    return;
+                }
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    if (!wCombo.classList.contains('is-open')) { openWeaponCombo(); return; }
+                    wList = wCombo.querySelector('[data-role="weapon-list"]');
+                    wActive = wList.querySelector('.sec-wm__combo-opt.is-active') || wList.querySelector('.sec-wm__combo-opt.is-selected');
+                    if (wActive) { chooseWeapon(parseInt(wActive.getAttribute('data-wid'), 10)); }
+                }
+                return;
+            }
+            var input = ev.target.closest ? ev.target.closest('.sec-wm__combo-input') : null;
+            if (!input) { return; }
+            var combo = input.closest('.sec-wm__combo');
+            if (!combo.classList.contains('is-open')) { openCombo(input); }
+            if (ev.key === 'Escape') {
+                ev.preventDefault();
+                closeCombo(combo);
+                input.blur();
+                return;
+            }
+            var list = combo.querySelector('.sec-wm__combo-list');
+            var opts = Array.prototype.slice.call(list.querySelectorAll('.sec-wm__combo-opt'));
+            if (!opts.length) { return; }
+            var active = list.querySelector('.sec-wm__combo-opt.is-active');
+            var idx = active ? opts.indexOf(active) : -1;
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+                ev.preventDefault();
+                idx = ev.key === 'ArrowDown'
+                    ? Math.min(opts.length - 1, idx + 1)
+                    : Math.max(0, idx - 1);
+                opts.forEach(function (o) { o.classList.remove('is-active'); });
+                opts[idx].classList.add('is-active');
+                if (opts[idx].scrollIntoView) { opts[idx].scrollIntoView({ block: 'nearest' }); }
+                return;
+            }
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                var pick = active || opts[0];
+                if (pick) {
+                    var raw = pick.getAttribute('data-id');
+                    chooseCombo(combo, raw ? parseInt(raw, 10) : 0);
+                }
+            }
+        });
+
+        $root.addEventListener('click', function (ev) {
+            var t = ev.target;
+            if (!t.closest) { return; }
+            var wTrigger = t.closest('[data-role="weapon-trigger"]');
+            if (wTrigger) {
+                ev.preventDefault();
+                var wc = wTrigger.closest('.sec-wm__combo');
+                if (wc.classList.contains('is-open')) { closeWeaponCombo(); } else { openWeaponCombo(); }
+                return;
+            }
+            var clear = t.closest('[data-clear-slot]');
+            if (clear) {
+                ev.preventDefault();
+                var slot = clear.getAttribute('data-clear-slot');
+                delete state.sel[slot];
+                var host = $root.querySelector('[data-role="slots"]');
+                if (host) { host.innerHTML = renderSlots(weapon()); }
+                renderResults();
+                return;
+            }
+            var input = t.closest('.sec-wm__combo-input');
+            if (input) { openCombo(input); return; }
+            var qual = t.closest('.sec-wm__qual');
+            if (qual) {
+                state.q = parseInt(qual.getAttribute('data-q'), 10);
+                if (state.q === 1) { delete state.sel[AMP_SLOT]; }
+                render();
+                return;
+            }
+            if (t.closest('[data-role="reset"]')) {
+                state.sel = {};
+                render();
+            }
+        });
+
+        document.addEventListener('click', function (ev) {
+            if (!ev.target.closest || !ev.target.closest('.sec-wm__combo')) {
+                closeOtherCombos(null);
+                closeWeaponCombo();
+            }
+        });
+
+        // ---------- 数据加载 ----------
+        function apiBase() {
+            var apiPath = $root.getAttribute('data-api-path') || '/api.php';
+            var fixed = $root.getAttribute('data-api') || '';
+            if (fixed) { return fixed; }
+            var base = '';
+            if (window.mw && mw.config) {
+                var script = mw.config.get('wgScript') || '';
+                if (/\/index\.php$/.test(script)) {
+                    base = script.replace(/\/index\.php$/, '');
+                } else {
+                    base = (mw.config.get('wgScriptPath') || '').replace(/\/index\.php$/, '').replace(/\/+$/, '');
+                }
+            }
+            if (!base) {
+                var path = location.pathname.replace(/\/+$/, '');
+                var idx = path.lastIndexOf('/index.php/');
+                if (idx >= 0) {
+                    base = path.slice(0, idx);
+                } else if (/\/index\.php$/.test(path)) {
+                    base = path.slice(0, -10);
+                } else {
+                    var cut = path.lastIndexOf('/');
+                    base = cut > 0 ? path.slice(0, cut) : path;
+                }
+            }
+            return base + apiPath;
+        }
+
+        function dataUrl() {
+            return apiBase() + '?action=query&format=json&formatversion=2'
+                + '&prop=revisions&rvslots=main&rvprop=content'
+                + '&titles=' + encodeURIComponent($root.getAttribute('data-data-title'))
+                + '&cb=' + Date.now();
+        }
+
+        function parseData(d) {
+            var page = (((d.query || {}).pages) || [])[0] || {};
+            if (page.missing) { throw new Error('数据页不存在'); }
+            var content = (((page.revisions || [])[0] || {}).slots || {}).main.content;
+            if (typeof content !== 'string') { throw new Error('数据页内容为空'); }
+            return JSON.parse(content);
+        }
+
+        function loadData() {
+            if (window.__SEC_WM_DATA__) { return Promise.resolve(window.__SEC_WM_DATA__); }
+            var url = dataUrl();
+            if (window.jQuery) {
+                return new Promise(function (resolve, reject) {
+                    window.jQuery.ajax({ url: url, dataType: 'json', cache: false })
+                        .then(function (resp) {
+                            try { resolve(parseData(resp)); } catch (e) { reject(e); }
+                        }, function (jqXHR, textStatus, err) {
+                            reject(err || new Error(textStatus));
+                        });
+                });
+            }
+            return fetch(url, { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(parseData);
+        }
+
+        function init(data) {
+            DATA = data;
+            data.panel.forEach(function (p) { PG_LABEL[p.k] = p.n; });
+            PG_LABEL.MonsterDamage = PG_LABEL.MonsterDamage || '晶源体伤害';
+            data.groups.forEach(function (g) {
+                g.params.forEach(function (p) {
+                    SUB_META[p.k] = p;
+                    SUB_GROUP[p.k] = g;
+                });
+            });
+            data.weapons.forEach(function (w) { WEAPON_BY_ID[w.id] = w; });
+            ATT = data.attachments;
+            state.wid = data.weapons[0].id;
+            data.weapons.forEach(function (w) {
+                if (w.name === DEFAULT_WEAPON) { state.wid = w.id; }
+            });
+            state.q = 1;
+            var pageWeapon = matchWeaponByPage($root.getAttribute('data-page-name'));
+            if (pageWeapon) { state.wid = pageWeapon.id; }
+            render();
+        }
+
+        loadData().then(init).catch(function (err) {
+            console.error('[sec-wm]', err);
+            $root.innerHTML = '<div class="sec-wm__error">数据加载失败，请刷新重试。</div>';
+        });
+    }
+
+    var tries = 0;
+    var timer = setInterval(function () {
+        tries += 1;
+        var el = document.getElementById('sec-wm-root');
+        if (el) {
+            clearInterval(timer);
+            boot();
+        } else if (tries > 100) {
+            clearInterval(timer);
+            console.warn('[sec-wm] 等待 #sec-wm-root 超时，放弃初始化');
+        }
+    }, 100);
+})();
+</script></includeonly>

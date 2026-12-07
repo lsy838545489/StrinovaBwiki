@@ -99,27 +99,30 @@
     border-radius: 10px;
 }
 
+/* 区块标题：对齐全站二级标题，仅保留中文，保留下边框，字号维持原样 */
 .klbq-weapon-section-title {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding-left: 8px;
-    border-left: 3px solid var(--klbq-signal);
-    line-height: 1;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 107, 47, 0.8);
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
-.klbq-weapon-section-title span {
-    color: var(--klbq-signal);
-    font-size: 0.75rem;
-    font-weight: 850;
-    letter-spacing: 0.075rem;
-}
-
-.klbq-weapon-section-title em {
-    color: var(--klbq-text-muted);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 700;
+.klbq-weapon-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
 }
 
 .klbq-weapon-intro {
@@ -377,7 +380,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 12px;
     background: radial-gradient(circle at center, rgba(0, 172, 193, 0.08) 0%, rgba(248, 249, 250, 0.85) 80%);
     border: 1px solid rgba(0, 172, 193, 0.25);
     border-radius: 12px;
@@ -398,7 +401,7 @@
 }
 
 .klbq-sub-hero__name {
-    margin-top: 10px;
+    margin-top: 6px;
     font-size: 1.125rem;
     font-weight: 850;
     color: #1e293b;
@@ -412,7 +415,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 6px;
 }
 
 .klbq-sub-badge {
@@ -427,10 +430,11 @@
 
 .klbq-sub-hero__intro {
     width: 100%;
-    margin-top: 12px;
+    margin-top: 8px;
     font-size: 0.875rem;
     color: var(--klbq-text-muted);
-    line-height: 1.7;
+    line-height: 1.6;
+    text-align: center;
 }
 
 .klbq-sub-grid {
@@ -456,27 +460,30 @@
     border-radius: 10px;
 }
 
+/* 区块标题：对齐全站二级标题，仅保留中文，保留下边框，字号维持原样 */
 .klbq-sub-section-title {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding-left: 8px;
-    border-left: 3px solid var(--klbq-signal);
-    line-height: 1;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 107, 47, 0.8);
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
-.klbq-sub-section-title span {
-    color: var(--klbq-signal);
-    font-size: 0.75rem;
-    font-weight: 850;
-    letter-spacing: 0.075rem;
-}
-
-.klbq-sub-section-title em {
-    color: var(--klbq-text-muted);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 700;
+.klbq-sub-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
 }
 
 .klbq-sub-metric-grid {
@@ -654,6 +661,21 @@
    暗色模式适配 (Dark Mode)
    ========================================================= */
 
+/* 区块标题：参考全站二级标题的暗色样式 */
+.client-js.wiki-dark-mode .klbq-weapon-section-title,
+.client-js.wiki-dark-mode .klbq-sub-section-title,
+.client-js.wiki-dark-mode .klbq-melee-section-title {
+    color: var(--klbq-accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    border-bottom-color: var(--klbq-border);
+}
+
+.client-js.wiki-dark-mode .klbq-weapon-section-title::before,
+.client-js.wiki-dark-mode .klbq-sub-section-title::before,
+.client-js.wiki-dark-mode .klbq-melee-section-title::before {
+    background-color: var(--klbq-accent);
+}
+
 .client-js.wiki-dark-mode .klbq-sub-hero {
     background: radial-gradient(circle at center, rgba(14, 165, 233, 0.15) 0%, rgba(15, 23, 42, 0.8) 80%);
     border-color: rgba(14, 165, 233, 0.3);
@@ -688,8 +710,7 @@
     border-color: rgba(255, 255, 255, 0.08);
 }
 
-.client-js.wiki-dark-mode .klbq-sub-metric__val,
-.client-js.wiki-dark-mode .klbq-sub-section-title em {
+.client-js.wiki-dark-mode .klbq-sub-metric__val {
     color: var(--klbq-accent);
 }
 
@@ -919,7 +940,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 12px;
     background: radial-gradient(circle at center, rgba(0, 172, 193, 0.08) 0%, rgba(248, 249, 250, 0.85) 80%);
     border: 1px solid rgba(0, 172, 193, 0.25);
     border-radius: 12px;
@@ -940,7 +961,7 @@
 }
 
 .klbq-melee-hero__name {
-    margin-top: 10px;
+    margin-top: 6px;
     font-size: 1.125rem;
     font-weight: 850;
     color: #1e293b;
@@ -954,7 +975,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 6px;
 }
 
 .klbq-melee-badge {
@@ -969,10 +990,11 @@
 
 .klbq-melee-hero__intro {
     width: 100%;
-    margin-top: 12px;
+    margin-top: 8px;
     font-size: 0.875rem;
     color: var(--klbq-text-muted);
-    line-height: 1.7;
+    line-height: 1.6;
+    text-align: center;
 }
 
 /* 2. 参数 / 伤害 双栏 */
@@ -999,27 +1021,30 @@
     border-radius: 10px;
 }
 
+/* 区块标题：对齐全站二级标题，仅保留中文，保留下边框，字号维持原样 */
 .klbq-melee-section-title {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding-left: 8px;
-    border-left: 3px solid var(--klbq-signal);
-    line-height: 1;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 107, 47, 0.8);
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
-.klbq-melee-section-title span {
-    color: var(--klbq-signal);
-    font-size: 0.75rem;
-    font-weight: 850;
-    letter-spacing: 0.075rem;
-}
-
-.klbq-melee-section-title em {
-    color: var(--klbq-text-muted);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 700;
+.klbq-melee-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
 }
 
 .klbq-melee-note {
@@ -1223,8 +1248,7 @@
 }
 
 .client-js.wiki-dark-mode .klbq-melee-gauge__val,
-.client-js.wiki-dark-mode .klbq-melee-chip strong,
-.client-js.wiki-dark-mode .klbq-melee-section-title em {
+.client-js.wiki-dark-mode .klbq-melee-chip strong {
     color: var(--klbq-accent);
 }
 

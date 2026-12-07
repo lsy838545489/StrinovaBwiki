@@ -28,7 +28,7 @@
 </div>
 <!-- L2-Block 2: 综合档案区 (人物 + 声优 + 生活) -->
 <div class="klbq-dossier-block">
-<div class="klbq-role-section-title"><span>DATA ARCHIVE</span><em>综合档案</em></div>
+<div class="klbq-role-section-title">综合档案</div>
 <div class="klbq-role-info-grid">
 <div class="klbq-role-info__intro-text">{{{角色简介|}}}</div>
 <div class="klbq-role-info"><span>身份</span><strong>{{{身份|}}}</strong></div>
@@ -68,14 +68,14 @@
 </div>
 <!-- L2-Block 3: 超弦体特性 -->
 <div class="klbq-dossier-block klbq-dossier-block--traits">
-<div class="klbq-role-section-title"><span>ROLE TRAITS</span><em>超弦体特性</em></div>
+<div class="klbq-role-section-title">超弦体特性</div>
 <div class="klbq-role-header__traits">
 {{#arraymap:{{{超弦体特性|}}}|、|@|<span class="klbq-role-trait">◆ @</span>| | }}
 </div>
 </div>
 <!-- L2-Block 4: 武器紧凑卡片 -->
 <div class="klbq-dossier-block">
-<div class="klbq-role-section-title"><span>WEAPON</span><em>可用武器</em></div>
+<div class="klbq-role-section-title">可用武器</div>
 <div class="klbq-weapon-pool">
 {{#ask:[[分类:主武器]][[使用者::{{{中文名|{{ROOTPAGENAME}}}}}]]
 |?使用者
@@ -92,7 +92,7 @@
 </div>
 <!-- 右侧：角色时装展示展馆 -->
 <div class="klbq-role-layout__skins">
-<div class="klbq-role-section-title"><span>ROLE SKIN</span><em>角色时装</em></div>
+<div class="klbq-role-section-title">角色时装</div>
 <div class="klbq-role-skins">
 <div class="klbq-role-skins__content">{{#invoke:角色|角色时装}}</div>
 </div>
@@ -212,29 +212,28 @@
     border: 1px solid rgba(75, 119, 220, 0.35);
 }
 
-/* Section Title */
+/* Section Title：对齐全站二级标题，仅保留中文，无下边框，字号维持原样 */
 .klbq-role-section-title {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    margin-bottom: 10px;
-    padding-left: 8px;
-    border-left: 3px solid var(--klbq-signal);
-    line-height: 1;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 0;
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
-.klbq-role-section-title span {
-    color: var(--klbq-signal);
-    font-size: 0.75rem;
-    font-weight: 850;
-    letter-spacing: 0.075rem;
-}
-
-.klbq-role-section-title em {
-    color: var(--klbq-text-muted);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 700;
+.klbq-role-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
 }
 
 .klbq-role-info__intro-text {
@@ -748,6 +747,17 @@
 /* =========================================================
    Dark Mode (暗色模式适配)
    ========================================================= */
+
+/* 区块标题：参考全站二级标题的暗色样式 */
+.client-js.wiki-dark-mode .klbq-role-section-title {
+    color: var(--klbq-accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.client-js.wiki-dark-mode .klbq-role-section-title::before {
+    background-color: var(--klbq-accent);
+}
+
 .client-js.wiki-dark-mode .klbq-role-layout {
     background: var(--klbq-surface-glass, rgba(30, 41, 59, 0.92));
     border-color: var(--klbq-border, rgba(255, 255, 255, 0.1));

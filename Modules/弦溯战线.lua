@@ -37,6 +37,9 @@ local ICON_PATTERN = "弦溯战线图标_%d.png"
 -- 玩家交易行是 ST_SECShop.TradeHouse = 自由商会，别混用）
 local SHOP_NAME = "物资中心"
 
+-- 价格换算提示：四个图鉴页共用（价格走 money_text，超过 1 万会换算并四舍五入）
+local PRICE_NOTE = '<div class="sec-price-note">价格超过 1 万时以「万 / 亿」换算显示；显示值经过四舍五入，可能与原始数值存在细微差异。</div>'
+
 -- 品质编号 → 名称（弦溯战线口径）
 local QUALITY_NAME = {
 	[1] = "优秀",
@@ -119,6 +122,14 @@ local function money_text(n)
 	return format("%d", v)
 end
 
+-- 价值文本：源数据缺失（无交易行参考价）时不显示
+local function value_text(v)
+	if not v or tonumber(v) <= 0 then
+		return ""
+	end
+	return "价值 " .. money_text(v)
+end
+
 -- 品质标签：按本模式编号先翻成名称，再交给站点的「稀有度标签」模板，
 -- 避免 5 被站点的通用表渲染成「传说」
 --   注：卡片上已不再显示品质徽章（边框色已能区分品质），此函数暂未调用；
@@ -158,10 +169,10 @@ local function card_args(frame, item)
 		tag_text = table.concat(item.tags, ",")
 	end
 
-	-- 搜刮耗时：原始值单位是毫秒（170 / 270 / 300 / 400），展示换算成秒
+	-- 搜刮耗时：原始值单位是厘秒（100 = 1.00 秒），展示换算成秒
 	local search_text = ""
 	if item.searchTime and item.searchTime > 0 then
-		search_text = format("搜刮 %.2fs", item.searchTime / 1000)
+		search_text = format("搜刮 %.2fs", item.searchTime / 100)
 	end
 
 	-- 系统售价（与交易行参考价 value 区分）
@@ -228,7 +239,7 @@ local function card_args(frame, item)
 		"File:" .. format(ICON_PATTERN, item.icon or item.id),
 		"", -- 品质徽章：卡片上不显示（边框色已区分品质），此处留空占位以保持参数位不变
 		item.name or "",
-		"价值 " .. money_text(item.value),
+		value_text(item.value),
 		desc_text(item.desc),
 		tostring(tonumber(item.quality) or 0),
 		item.typeName3 or "",
@@ -313,7 +324,7 @@ local function att_card_args(frame, att)
 	end
 	local search_text = ""
 	if att.searchTime and att.searchTime > 0 then
-		search_text = format("搜刮 %.2fs", att.searchTime / 1000)
+		search_text = format("搜刮 %.2fs", att.searchTime / 100)
 	end
 
 	-- 流通与废弃：只标注少见情况
@@ -329,7 +340,7 @@ local function att_card_args(frame, att)
 		"File:" .. format(ICON_PATTERN, att.icon or att.id),
 		"", -- 品质徽章：卡片上不显示（边框色已区分品质），此处留空占位以保持参数位不变
 		att.name or "",
-		"价值 " .. money_text(att.value),
+		value_text(att.value),
 		desc_text(att.desc),
 		tostring(tonumber(att.quality) or 0),
 		att.typeName3 or "",
@@ -394,7 +405,7 @@ local function weapon_card_args(frame, w)
 	local cost = {}
 	if w.price and w.price > 0 then table.insert(cost, "售价 " .. money_text(w.price)) end
 	if w.searchTime and w.searchTime > 0 then
-		table.insert(cost, format("搜刮 %.2fs", w.searchTime / 1000))
+		table.insert(cost, format("搜刮 %.2fs", w.searchTime / 100))
 	end
 
 	-- 可出容器数（同物品卡：说明「常见于」是这么多容器里的最高值）
@@ -407,7 +418,7 @@ local function weapon_card_args(frame, w)
 		"File:" .. format(ICON_PATTERN, w.icon or w.id),
 		"",
 		w.name or "",
-		"价值 " .. money_text(w.value),
+		value_text(w.value),
 		desc_text(w.desc),
 		tostring(tonumber(w.quality) or 0),
 		wp.weaponType or "",
@@ -480,7 +491,7 @@ local function armor_card_args(frame, a)
 		"File:" .. format(ICON_PATTERN, a.icon or a.id),
 		"",
 		a.name or "",
-		"价值 " .. money_text(a.value),
+		value_text(a.value),
 		desc_text(a.desc),
 		tostring(tonumber(a.quality) or 0),
 		a.typeName3 or "",
@@ -532,7 +543,7 @@ local function render_cards(frame, data, tpl, grid, builder, unit)
 	if frame.args["隐藏计数"] == "1" then
 		return body
 	end
-	return format("共 '''%d''' %s（可按下方条件筛选与排序）\n%s", #data, unit, body)
+	return format("共 '''%d''' %s（可按上方条件筛选与排序）\n%s\n%s", #data, unit, PRICE_NOTE, body)
 end
 
 
@@ -574,7 +585,7 @@ p["图鉴"] = function(frame)
 	if args["隐藏计数"] == "1" then
 		return body
 	end
-	return format("共 '''%d''' 件物品（可按下方条件筛选与排序）\n%s", #data, body)
+	return format("共 '''%d''' 件物品（可按上方条件筛选与排序）\n%s\n%s", #data, PRICE_NOTE, body)
 end
 
 -- 配件图鉴（枪械配件，137 条；废弃与占位条目已在导出侧剔除）
@@ -613,7 +624,7 @@ p["配件图鉴"] = function(frame)
 	if args["隐藏计数"] == "1" then
 		return body
 	end
-	return format("共 '''%d''' 件配件（可按下方条件筛选与排序）\n%s", #data, body)
+	return format("共 '''%d''' 件配件（可按上方条件筛选与排序）\n%s\n%s", #data, PRICE_NOTE, body)
 end
 
 -- 枪械图鉴（180 件：30 把枪 × 6 品质档）

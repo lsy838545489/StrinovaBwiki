@@ -109,29 +109,28 @@
     border: 1px solid rgba(75, 119, 220, 0.35);
 }
 
-/* Section Title */
+/* Section Title：对齐全站二级标题，仅保留中文，无下边框，字号维持原样 */
 .klbq-role-section-title {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    margin-bottom: 10px;
-    padding-left: 8px;
-    border-left: 3px solid var(--klbq-signal);
-    line-height: 1;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 0;
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
-.klbq-role-section-title span {
-    color: var(--klbq-signal);
-    font-size: 0.75rem;
-    font-weight: 850;
-    letter-spacing: 0.075rem;
-}
-
-.klbq-role-section-title em {
-    color: var(--klbq-text-muted);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 700;
+.klbq-role-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
 }
 
 .klbq-role-info__intro-text {
@@ -645,6 +644,17 @@
 /* =========================================================
    Dark Mode (暗色模式适配)
    ========================================================= */
+
+/* 区块标题：参考全站二级标题的暗色样式 */
+.client-js.wiki-dark-mode .klbq-role-section-title {
+    color: var(--klbq-accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.client-js.wiki-dark-mode .klbq-role-section-title::before {
+    background-color: var(--klbq-accent);
+}
+
 .client-js.wiki-dark-mode .klbq-role-layout {
     background: var(--klbq-surface-glass, rgba(30, 41, 59, 0.92));
     border-color: var(--klbq-border, rgba(255, 255, 255, 0.1));

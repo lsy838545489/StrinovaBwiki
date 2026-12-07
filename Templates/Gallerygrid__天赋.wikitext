@@ -1,0 +1,129 @@
+<includeonly><div class="gallerygrid-item talent-card">
+<div class="talent-card__imagebox">[[文件:{{{filename|}}}|96px|link=]]</div>
+<div class="talent-card__body">
+<div class="talent-card__name">{{{1|}}}</div>
+<div class="talent-card__meta"><span class="talent-card__badge">解锁 Lv.{{{2|}}}</span><span class="talent-card__badge talent-card__badge--max">上限 Lv.{{{3|}}}</span></div>
+<div class="talent-card__effect"><span class="talent-card__label">效果（逐级）</span>{{{4|}}}</div>
+</div>
+</div></includeonly><noinclude>{{Documentation}}[[分类:模板]]</noinclude>
+{{#if:{{#varexists:talent-card-css}} || {{#vardefine:talent-card-css | 1 }}<bstyle>/*<pre>*/
+/* ===== 超弦体天赋 · 天赋卡片 ===== */
+/* 列数只作用于本卡片组（容器带 talent-gallery 类），不影响同页其他 gallerygrid */
+@media (min-width: 320px) {
+    .gallerygrid.talent-gallery {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+@media (min-width: 768px) {
+    .gallerygrid.talent-gallery {
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    }
+}
+
+.talent-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: rgb(var(--klbq-surface-rgb) / .9);
+    border: 1.5px solid var(--klbq-card-border, rgba(216, 222, 227, .8));
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .28s ease;
+}
+.talent-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(18, 26, 33, .12);
+}
+
+.talent-card__imagebox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 104px;
+    padding: 10px 8px 2px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(247, 248, 246, 0) 100%);
+}
+.talent-card__imagebox img {
+    object-fit: contain;
+    transition: transform .3s ease;
+}
+.talent-card:hover .talent-card__imagebox img {
+    transform: scale(1.06);
+}
+
+.talent-card__body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 6px 12px 12px;
+}
+.talent-card__name {
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--klbq-text);
+    text-align: center;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed rgba(0, 172, 193, .5);
+}
+.talent-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.talent-card__badge {
+    font-size: .6875rem;
+    color: var(--klbq-text-muted);
+    background: rgba(216, 222, 227, .8);
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+.talent-card__badge--max {
+    color: var(--klbq-warning);
+    background: rgba(253, 230, 138, .35);
+}
+.talent-card__effect {
+    font-size: .8125rem;
+    line-height: 1.55;
+    color: var(--klbq-accent-strong);
+    background: rgba(207, 250, 254, .6);
+    border: 1px solid rgba(77, 208, 225, .12);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-top: auto;
+    word-break: break-word;
+}
+.talent-card__label {
+    display: block;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    margin-bottom: 3px;
+    color: var(--klbq-text-subtle);
+}
+
+/* ===== 暗色模式 ===== */
+.client-js.wiki-dark-mode .talent-card {
+    background: rgba(18, 26, 33, .85);
+}
+.client-js.wiki-dark-mode .talent-card__name { color: var(--klbq-text); }
+.client-js.wiki-dark-mode .talent-card__badge {
+    background: rgba(51, 65, 85, .9);
+    color: var(--klbq-text);
+}
+.client-js.wiki-dark-mode .talent-card__badge--max {
+    color: #fcd34d;
+    background: rgba(180, 83, 9, .25);
+}
+.client-js.wiki-dark-mode .talent-card__effect {
+    background: rgba(14, 116, 144, .18);
+    color: var(--klbq-accent);
+    border-color: rgba(34, 211, 238, .15);
+}
+.client-js.wiki-dark-mode .talent-card__label { color: var(--klbq-text-muted); }
+.client-js.wiki-dark-mode .talent-card__imagebox {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .05) 0%, rgba(18, 26, 33, 0) 100%);
+}
+/*</pre>*/</bstyle>}}

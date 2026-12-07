@@ -136,6 +136,7 @@ end
 p["聊天气泡移动端"] = function (frame)
 	local data = mw.loadData("模块:玩家装饰移动端/ChatBubblesData")
 	local args = generate_gallery_args(frame, data, frame.args[1], {
+		heights = '200px',
 		itemType = 'ChatBubblesMobile',
 		filePattern = '聊天气泡移动端_%d.png',
 	})

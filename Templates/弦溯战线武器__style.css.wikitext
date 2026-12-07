@@ -1,5 +1,30 @@
 /* 武器增量样式（基座见 模板:武器/style.css；正文禁双花括号与竖线） */
 
+/* 区块标题：对齐全站二级标题，仅保留中文并略缩小 */
+.klbq-sec-weapon .klbq-weapon-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 107, 47, 0.8);
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+.klbq-sec-weapon .klbq-weapon-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
 /* 一、两栏布局与品质伤害柱 */
 .klbq-sec-weapon .klbq-weapon-grid__col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .klbq-sec-weapon .klbq-weapon-grid > .klbq-weapon-grid__col:only-child { grid-column: 1 / -1; }
@@ -18,12 +43,20 @@
 .klbq-sec-tier__name { font-size: 0.7rem; font-weight: 700; color: var(--klbq-text-muted); line-height: 1; white-space: nowrap; }
 .klbq-sec-tier--top .klbq-sec-tier__bar { background: linear-gradient(180deg, rgba(240, 160, 32, 0.9), rgba(240, 160, 32, 0.3)); }
 .klbq-sec-tier--top .klbq-sec-tier__val { color: #d98a13; }
-.klbq-sec-tierbar-note { font-size: 0.72rem; color: var(--klbq-text-subtle); font-weight: 700; margin-bottom: 2px; }
+.klbq-sec-tierbar-note { font-size: 0.75rem; color: var(--klbq-text-subtle); font-weight: 700; margin-bottom: 2px; }
 
 /* 标题下的配件标签 */
 .klbq-sec-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .klbq-sec-tags:empty { display: none; }
 .klbq-sec-attachments { margin-bottom: 0; }
+
+/* 配件分组：槽位名 + 具体道具列表 */
+.klbq-sec-attach-list { display: flex; flex-direction: column; gap: 8px; }
+.klbq-sec-attach-group { padding-top: 8px; border-top: 1px dashed rgba(0, 172, 193, 0.18); }
+.klbq-sec-attach-group:first-child { padding-top: 0; border-top: 0; }
+.klbq-sec-attach-group__name { font-size: 0.875rem; font-weight: 850; letter-spacing: 0.06em; color: var(--klbq-text-subtle); margin-bottom: 3px; }
+.klbq-sec-attach-group__note { margin-left: 6px; padding: 1px 6px; border: 1px solid rgba(0, 172, 193, 0.2); border-radius: 999px; font-size: 0.6875rem; font-style: normal; font-weight: 800; letter-spacing: 0; color: var(--klbq-accent); background: rgba(0, 172, 193, 0.08); }
+.klbq-sec-attach-group__chips { display: flex; flex-wrap: wrap; gap: 4px 5px; }
 .klbq-sec-tag {
     padding: 2px 9px;
     border: 1px solid rgba(0, 172, 193, 0.28);
@@ -37,7 +70,7 @@
 
 /* 二、手感键值芯片（标签一行、数值与单位一行） */
 .klbq-sec-group { margin-top: 12px; }
-.klbq-sec-group__title { font-size: 0.72rem; font-weight: 850; letter-spacing: 0.08em; color: var(--klbq-text-subtle); margin-bottom: 6px; }
+.klbq-sec-group__title { font-size: 0.75rem; font-weight: 850; letter-spacing: 0.08em; color: var(--klbq-text-subtle); margin-bottom: 6px; }
 .klbq-sec-kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; }
 .klbq-sec-kv {
     display: grid;
@@ -49,16 +82,37 @@
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.55);
 }
-.klbq-sec-kv span { grid-column: 1 / -1; font-size: 0.7rem; font-weight: 700; color: var(--klbq-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.klbq-sec-kv span { grid-column: 1 / -1; font-size: 0.75rem; font-weight: 700; color: var(--klbq-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .klbq-sec-kv strong { font-size: 0.88rem; font-weight: 850; color: var(--klbq-text); line-height: 1.1; }
-.klbq-sec-kv em { font-size: 0.66rem; font-style: normal; color: var(--klbq-text-subtle); }
+.klbq-sec-kv em { font-size: 0.6875rem; font-style: normal; color: var(--klbq-text-subtle); }
 
-/* 三、物资与版本戳 */
-.klbq-sec-econ { margin-top: 16px; }
-.klbq-sec-stamp { margin-top: 10px; font-size: 0.7rem; color: var(--klbq-text-subtle); text-align: right; }
+.klbq-sec-weapon .klbq-weapon-meta-chip .klbq-sec-unit { margin-left: 0; font-size: 0.6875rem; font-style: normal; font-weight: 400; color: var(--klbq-text-subtle); }
+
+/* 三、物资属性 */
+.klbq-sec-econ { margin-top: auto; }
+
+/* 品质色：品质伤害格与价格芯片仅用稀有度色描边 */
+.klbq-sec-weapon .klbq-sec-kv[data-quality],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality] {
+    border-width: 1px;
+    border-style: solid;
+}
+.klbq-sec-weapon .klbq-sec-kv[data-quality="优秀"],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality="优秀"] { border-color: var(--item-quality-Initial-border, var(--item-quality-Initial)); }
+.klbq-sec-weapon .klbq-sec-kv[data-quality="精致"],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality="精致"] { border-color: var(--item-quality-Exquisite-border, var(--item-quality-Exquisite)); }
+.klbq-sec-weapon .klbq-sec-kv[data-quality="卓越"],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality="卓越"] { border-color: var(--item-quality-Superior-border, var(--item-quality-Superior)); }
+.klbq-sec-weapon .klbq-sec-kv[data-quality="完美"],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality="完美"] { border-color: var(--item-quality-Perfect-border, var(--item-quality-Perfect)); }
+.klbq-sec-weapon .klbq-sec-kv[data-quality="臻藏"],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality="臻藏"] { border-color: var(--item-quality-Secret-border, var(--item-quality-Secret)); }
+.klbq-sec-weapon .klbq-sec-kv[data-quality="传说"],
+.klbq-sec-weapon .klbq-weapon-meta-chip[data-quality="传说"] { border-color: var(--item-quality-Legendary-border, var(--item-quality-Legendary)); }
 
 /* 四、暗色 */
 .client-js.wiki-dark-mode .klbq-sec-tag { background: rgba(0, 172, 193, 0.14); }
+.client-js.wiki-dark-mode .klbq-sec-attach-group__note { background: rgba(0, 172, 193, 0.16); }
 .client-js.wiki-dark-mode .klbq-sec-kv { background: rgba(30, 41, 59, 0.55); border-color: rgba(0, 172, 193, 0.22); }
 .client-js.wiki-dark-mode .klbq-sec-kv span,
 .client-js.wiki-dark-mode .klbq-sec-tier__name,
@@ -73,3 +127,4 @@
     .klbq-sec-tier__val { font-size: 0.7rem; }
     .klbq-sec-tier__name { font-size: 0.62rem; }
 }
+<noinclude>[[分类:弦溯战线模板]]</noinclude>

@@ -1,96 +1,207 @@
-<includeonly><div class="alert alert-warning" style="padding: 5px;margin-bottom: 10px;">[[文件:AI.svg|35px|link=]]&nbsp;以下内容使用[https://chat.deepseek.com/ Deepseek]分析游戏数据获得，仅供参考</div>
-<div style="display: flex;flex-wrap: wrap;">
-<div style="margin: 5px;">
-{| class="klbqtable"
-|-
-! 单发间隔
-| {{{单发间隔|}}}
-|-
-! 快速换弹时间
-| {{{快速换弹|}}} 秒
-|-
-! 空仓换弹时间
-| {{{空仓换弹|}}} 秒
-{{#if: {{{拉栓时间|}}}|
-<tr><th>拉栓时间</th><td>{{{拉栓时间|}}} 秒</td></tr>}}
-|-
-! 最小散布<info>静止站立时的最小准星扩散</info>
-| {{{最小散布|}}}
-|-
-! 最大散布<info>持续射击达到的最大扩散</info>
-| {{{最大散布|}}}
-|-
-! 散布修正系数<info>每次射击增加的散布量</info>
-| {{{散布修正系数|}}}
-|-
-! 散布衰减速度<info>停止射击后准星回缩的速度</info>
-| {{{散布衰减速度|}}}
-|-
-! 移动时散布增量<info>移动时散布增加速度</info>
-| {{{移动散布增量|}}}
-|-
-! 静止时散布衰减<info>静止时散布恢复速度</info>
-| {{{静止散布衰减|}}}
-|-
-! 腰射散布缩放系数
-| {{{腰射散布缩放系数|}}}
-|-
-! 肩射散布缩放系数
-| {{{肩射散布缩放系数|}}}
-|-
-! 开镜散布缩放系数
-| {{{开镜散布缩放系数|}}}
-|}
+<includeonly>{{#tag:nowiki|{{#tag:bstyle|
+.klbq-detail-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.klbq-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.klbq-detail-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 10px;
+}
+
+/* 复用武器系列区块标题：橙色下边框 + 左标条 */
+.klbq-detail-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 107, 47, 0.8);
+    color: var(--klbq-logo-color);
+    font-size: 0.875rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.klbq-detail-section-title::before {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 12px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.klbq-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    width: 100%;
+}
+
+.klbq-detail-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 8px;
+}
+
+.klbq-detail-stat__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--klbq-text-muted);
+}
+
+.klbq-detail-stat__val {
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: var(--klbq-accent);
+    white-space: nowrap;
+}
+
+.klbq-detail-mono {
+    font-family: "Roboto Mono", "Consolas", monospace;
+}
+
+/* 窄屏单列：必须放在基础规则之后，否则被 grid-template-columns 覆盖 */
+@media screen and (max-width: 850px) {
+    .klbq-detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .klbq-detail-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+.klbq-detail-note {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--klbq-text-subtle);
+    line-height: 1.6;
+}
+
+.klbq-detail-note__symbol {
+    color: var(--klbq-signal);
+    font-weight: 800;
+}
+.klbq-detail-empty {
+    padding: 12px 4px;
+	font-size: .75rem;
+	color: var(--klbq-text-subtle, #94a3b8);
+	line-height: 1.7;
+}
+
+/* 暗色模式适配 */
+.client-js.wiki-dark-mode .klbq-detail-panel {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-detail-section-title {
+    color: var(--klbq-accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    border-bottom-color: var(--klbq-border);
+}
+
+.client-js.wiki-dark-mode .klbq-detail-section-title::before {
+    background-color: var(--klbq-accent);
+}
+
+.client-js.wiki-dark-mode .klbq-detail-stat {
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-detail-stat__val {
+    color: var(--klbq-accent);
+}
+
+.client-js.wiki-dark-mode .klbq-detail-note {
+    color: var(--klbq-text-muted);
+}
+.client-js.wiki-dark-mode .klbq-detail-empty {
+	color: var(--klbq-text-muted, #94a3b8);
+} }} }}
+<div class="klbq-detail-overview">
+<div class="klbq-detail-grid">
+
+<!-- 左栏：散布与装填 -->
+<div class="klbq-detail-panel">
+<div class="klbq-detail-section-title">射击散布与装填</div>
+<div class="klbq-detail-stats">
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">单发间隔</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{单发间隔|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">快速换弹</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{快速换弹|}}} 秒</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">空仓换弹</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{空仓换弹|}}} 秒</code></div>
+{{#if: {{{拉栓时间|}}}|<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">拉栓时间</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{拉栓时间}}} 秒</code></div>}}
 </div>
-<div style="margin: 5px;">
-{| class="klbqtable"
-|-
-! 后坐力持续时间<info>单发后坐力作用时长</info>
-| {{{后坐力持续时间|}}} 秒
-|-
-! 后坐力恢复时间<info>后坐力完全恢复所需时间</info>
-| {{{后坐力恢复时间|}}} 秒
-|-
-! 后坐力恢复峰值<info>恢复过程中的最大回弹幅度</info>
-| {{{后坐力恢复峰值|}}}
-|-
-! colspan="2" class="text-center"|垂直后坐力
-|-
-! 垂直后坐力随机值下限<info>每次射击垂直上跳的最小幅度</info>
-| {{{垂直后坐力随机值下限|}}}
-|-
-! 垂直后坐力随机值上限<info>每次射击垂直上跳的最大幅度</info>
-| {{{垂直后坐力随机值上限|}}}
-|-
-! 垂直后坐力修正系数<info>随连续射击逐步增加的上跳修正</info>
-| {{{垂直后坐力修正系数|}}}
-|-
-! 垂直后坐力修正上限<info>连续射击时上跳累加的上限</info>
-| {{{垂直后坐力修正上限|}}}
-|-
-! 垂直后坐力缩放系数<info>整体垂直后坐力的缩放</info>
-| {{{垂直后坐力缩放系数|}}}
-|-
-! 垂直后坐力上限<info>垂直后坐力累计最大不可超过的值</info>
-| {{{垂直后坐力上限|}}}
-|-
-! colspan="2" class="text-center"|水平后坐力
-|-
-! 水平后坐力随机值下限<info>每次射击水平偏移的最小幅度</info>
-| {{{水平后坐力随机值下限|}}}
-|-
-! 水平后坐力随机值上限<info>每次射击水平偏移的最大幅度</info>
-| {{{水平后坐力随机值上限|}}}
-|-
-! 水平后坐力修正系数<info>随连续射击逐步增加的上跳修正</info>
-| {{{水平后坐力修正系数|}}}
-|-
-! 水平后坐力修正上限<info>连续射击时水平偏移累加的上限</info>
-| {{{水平后坐力修正上限|}}}
-|-
-! 水平后坐力上限<info>水平后坐力累计最大不可超过的值</info>
-| {{{水平后坐力上限|}}}
-|}
+<div class="klbq-detail-section-title">散布模型</div>
+<div class="klbq-detail-stats">
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">最小散布<info>静止站立时的最小准星扩散</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{最小散布|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">最大散布<info>持续射击达到的最大扩散</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{最大散布|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">散布修正系数<info>每次射击增加的散布量</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{散布修正系数|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">散布衰减速度<info>停止射击后准星回缩的速度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{散布衰减速度|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">移动时散布增量<info>移动时散布增加速度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{移动散布增量|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">静止时散布衰减<info>静止时散布恢复速度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{静止散布衰减|}}}</code></div>
+</div>
+<div class="klbq-detail-section-title">姿态散布缩放</div>
+<div class="klbq-detail-stats">
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">腰射散布缩放系数</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{腰射散布缩放系数|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">肩射散布缩放系数</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{肩射散布缩放系数|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">开镜散布缩放系数</span><code class="klbq-detail-mono klbq-detail-stat__val">{{{开镜散布缩放系数|}}}</code></div>
 </div>
 </div>
-* 实际散布公式（推测）：<code>最终散布 = (最小散布 + 射击累积增量) × 姿势缩放系数 × 移动修正</code>[[分类:主武器]]</includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>
+
+<!-- 右栏：后坐力 -->
+<div class="klbq-detail-panel">
+<div class="klbq-detail-section-title">后坐力总览</div>
+<div class="klbq-detail-stats">
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">后坐力持续时间<info>单发后坐力作用时长</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{后坐力持续时间|}}} 秒</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">后坐力恢复时间<info>后坐力完全恢复所需时间</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{后坐力恢复时间|}}} 秒</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">后坐力恢复峰值<info>恢复过程中的最大回弹幅度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{后坐力恢复峰值|}}}</code></div>
+</div>
+<div class="klbq-detail-section-title">垂直后坐力</div>
+<div class="klbq-detail-stats">
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">随机值下限<info>每次射击垂直上跳的最小幅度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{垂直后坐力随机值下限|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">随机值上限<info>每次射击垂直上跳的最大幅度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{垂直后坐力随机值上限|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">修正系数<info>随连续射击逐步增加的上跳修正</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{垂直后坐力修正系数|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">修正上限<info>连续射击时上跳累加的上限</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{垂直后坐力修正上限|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">缩放系数<info>整体垂直后坐力的缩放</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{垂直后坐力缩放系数|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">垂直上限<info>垂直后坐力累计最大不可超过的值</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{垂直后坐力上限|}}}</code></div>
+</div>
+<div class="klbq-detail-section-title">水平后坐力</div>
+<div class="klbq-detail-stats">
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">随机值下限<info>每次射击水平偏移的最小幅度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{水平后坐力随机值下限|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">随机值上限<info>每次射击水平偏移的最大幅度</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{水平后坐力随机值上限|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">修正系数<info>随连续射击逐步增加的水平修正</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{水平后坐力修正系数|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">修正上限<info>连续射击时水平偏移累加的上限</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{水平后坐力修正上限|}}}</code></div>
+<div class="klbq-detail-stat"><span class="klbq-detail-stat__label">水平上限<info>水平后坐力累计最大不可超过的值</info></span><code class="klbq-detail-mono klbq-detail-stat__val">{{{水平后坐力上限|}}}</code></div>
+</div>
+</div>
+
+</div>
+<div class="klbq-detail-note"><span class="klbq-detail-note__symbol">ƒ</span> 实际散布公式（推测）：<code>最终散布 = (最小散布 + 射击累积增量) × 姿势缩放系数 × 移动修正</code></div>
+</div>
+<div class="klbq-detail-empty">本章节内容使用Deepseek分析游戏数据获得，仅供参考。</div></includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>

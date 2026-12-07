@@ -1543,7 +1543,6 @@ return {
 		name = "激化晶体",
 		desc = "用于芯元阵列相关的系统功能，带出对局时会自动转化为对应资源。",
 		quality = 3,
-		value = 1250,
 		price = 500,
 		type = 807,
 		typeName = "材料",

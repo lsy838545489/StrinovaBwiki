@@ -7,48 +7,271 @@
 |keywords={{{中文名|{{SUBPAGENAME}}}}}, {{{英文名|}}}, {{{日文名|}}}, 卡拉彼丘
 |description={{{简介|}}}
 }}{{#set:|ID={{{ID|}}}|简介={{{简介|}}}|晶源体特性={{{晶源体特性}}}}}
-<div class="row">
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12" style="margin-bottom:10px">
-== 晶源体设定&数值 ==
-{| class="klbqtable text-center role-profile-table" itemscope itemtype="https://schema.org/Person"
-|-
-! rowspan="3" style="border-bottom-left-radius: 0;"|[[文件:{{{中文名|{{PAGENAME}}}}}头像.png|80px|class=radius50]]
-| itemprop="name"|{{{中文名|{{PAGENAME}}}}}
-|-
-| <span lang="en">{{{英文名|}}}</span>
-|-
-| <span lang="ja">{{{日文名|}}}</span>
-|-
-! 简介
-| itemprop="description"|{{{简介|}}}
+== 晶源体 ==
+<div class="klbq-zombie-layout">
+<div class="klbq-zombie-layout__profile">
+<div class="klbq-zombie-dossier">
+<!-- L1: 顶部身份标识区 -->
+<div class="klbq-zombie-top">
+<div class="klbq-zombie-header__identity">
+<div class="klbq-zombie-header__eyebrow">#{{{ID|}}}</div>
+<div class="klbq-zombie-header__name">{{{中文名|{{PAGENAME}}}}}</div>
+<div class="klbq-zombie-header__name-sub"><span lang="en" class="klbq-zombie-header__name-en">{{{英文名|}}}</span><span lang="ja" class="klbq-zombie-header__name-ja">{{{日文名|}}}</span></div>
+</div>
+<div class="klbq-zombie-header__badges">
+<div class="klbq-zombie-avatar">[[文件:{{{中文名|{{PAGENAME}}}}}头像.png|56px|class=radius50|alt=]]</div>
+<div class="klbq-zombie-badge">晶源体</div>
+</div>
+</div>
+<!-- L2: 综合档案区 -->
+<div class="klbq-zombie-block">
+<div class="klbq-zombie-section-title">综合档案</div>
+<div class="klbq-zombie-info-grid">
+<div class="klbq-zombie-info__intro-text">{{{简介|}}}</div>
 {{#forargs:
 | key 
 | value 
 | {{#switch:{{#var:key}}
-|中文名 |英文名 |日文名 |简介 |晶源体特性 |ID=<!-- 跳过参数 -->
-|#default = <tr><th>{{#var:key}}</th><td>{{#var:value}}</td></tr>
+|中文名 |英文名 |日文名 |简介 |晶源体特性 |ID=
+|#default = <div class="klbq-zombie-info"><span>{{#var:key}}</span><strong>{{#var:value}}</strong></div>
 }} 
 }}
-|-
-! style="width: 30%;"|每提升1级
-| 增加2%移动速度
-|-
-! style="width: 30%;"|晶源体特性
-| {{#arraymap:{{{晶源体特性|}}}|、|@|<span class="label label-default" style="display: inline-flex;font-size: 14px;margin: 4px 2px;padding: .3em .6em;">@</span>| | }}
-|}
+<div class="klbq-zombie-info klbq-zombie-info--full"><span>每提升1级</span><strong>增加2%移动速度</strong></div>
 </div>
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12" style="margin-bottom:10px">
-== 晶源体立绘 ==
-{{#invoke:角色|角色时装}}
-</div></div>[[分类:晶源体]]</includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>
+</div>
+<!-- L2: 晶源体特性 -->
+<div class="klbq-zombie-block">
+<div class="klbq-zombie-section-title">晶源体特性</div>
+<div class="klbq-zombie-header__traits">
+{{#arraymap:{{{晶源体特性|}}}|、|@|<span class="klbq-zombie-trait">◆ @</span>| | }}
+</div>
+</div>
+</div>
+</div>
+<!-- 右侧：晶源体立绘 -->
+<div class="klbq-zombie-layout__skins">
+<div class="klbq-zombie-section-title">晶源体立绘</div>
+<div class="klbq-zombie-skins">
+<div class="klbq-zombie-skins__content">{{#invoke:角色|角色时装}}</div>
+</div>
+</div>
+</div>[[分类:晶源体]]</includeonly><noinclude>[[分类:模板]]{{Documentation}}</noinclude>
 <bstyle>/*<pre>*/
-/* 角色设定表格 */
-.role-profile-table {
+.klbq-zombie-layout {
+    display: grid;
+    grid-template-columns: minmax(480px, 560px) minmax(0, 1fr);
+    gap: 1.5rem;
     width: 100%;
+    padding: 1rem;
+    background: rgb(var(--klbq-surface-rgb) / 0.82);
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 1.25rem;
+    position: relative;
 }
-.role-profile-table th {
-    text-align: center;
+.klbq-zombie-layout__profile,
+.klbq-zombie-layout__skins {
+    min-width: 0;
 }
+
+/* =========================================================
+   L1: 单一主框体 (Unified Dossier Card Outer Layer)
+   ========================================================= */
+.klbq-zombie-dossier {
+    position: relative;
+    width: 100%;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    color: var(--klbq-text);
+    border-right: 1px dashed rgba(226, 232, 240, 0.9);
+}
+
+/* =========================================================
+   L2: 二级功能区块 (Sub-block Layering)
+   ========================================================= */
+.klbq-zombie-block {
+    padding: 14px 16px;
+    background: rgb(var(--klbq-surface-rgb) / 0.65);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 10px;
+}
+
+.klbq-zombie-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(226, 232, 240, 0.9);
+}
+
+/* Identity & Eyebrow */
+.klbq-zombie-header__eyebrow {
+    margin-bottom: 4px;
+    color: var(--klbq-text-subtle);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.0938rem;
+    font-family: "Roboto Mono", monospace;
+}
+
+.klbq-zombie-header__name {
+    color: #1e293b;
+    font-size: 1.75rem;
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.klbq-zombie-header__name-sub {
+    display: flex;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.klbq-zombie-header__name-en,
+.klbq-zombie-header__name-ja {
+    color: var(--klbq-text-subtle);
+    font-size: 0.75rem;
+}
+
+/* Badges & Avatar */
+.klbq-zombie-header__badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.klbq-zombie-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(226, 232, 240, 0.95);
+    background: rgb(var(--klbq-surface-rgb) / 0.8);
+    flex-shrink: 0;
+}
+
+.klbq-zombie-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.klbq-zombie-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 750;
+    background: rgba(255, 113, 50, 0.1);
+    color: var(--klbq-signal);
+    border: 1px solid rgba(255, 113, 50, 0.3);
+}
+
+/* Section Title：对齐全站二级标题，仅保留中文，无下边框 */
+.klbq-zombie-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 0;
+    color: var(--klbq-logo-color);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.klbq-zombie-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 14px;
+    background-color: var(--klbq-logo-color);
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.klbq-zombie-info__intro-text {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+    padding-left: 8px;
+    color: var(--klbq-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.75;
+}
+
+/* Data Archive Grid */
+.klbq-zombie-info-grid {
+    display: grid;
+    column-gap: 16px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.klbq-zombie-info {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: center;
+    min-height: 32px;
+    border-bottom: 1px dashed rgba(226, 232, 240, 0.7);
+}
+
+.klbq-zombie-info--full {
+    grid-column: 1 / -1;
+}
+
+.klbq-zombie-info span {
+    color: var(--klbq-text-subtle);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.klbq-zombie-info strong {
+    overflow-wrap: anywhere;
+    color: var(--klbq-text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+/* Traits */
+.klbq-zombie-header__traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.klbq-zombie-trait {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    color: var(--klbq-text-muted);
+    background: rgba(255, 113, 50, 0.08);
+    border: 1px solid rgba(255, 113, 50, 0.2);
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* =========================================================
+   Skins (右侧立绘展馆 & 图片自适应)
+   ========================================================= */
+.klbq-zombie-skins {
+    width: 100%;
+    padding: 0 18px;
+}
+
+.klbq-zombie-skins__content {
+    width: 100%;
+    min-width: 0;
+}
+
 /* 外层：皮肤稀有度切换选项卡 (Outer Tabs) */
 .klbq-skin-group .klbq-skin-group__nav {
     margin: 15px 0 !important;
@@ -270,7 +493,79 @@
     border-radius: 10px 0 0 10px;
 }
 
-/* 暗色模式 */
+/* =========================================================
+   Responsive Mobile (移动端适配)
+   ========================================================= */
+@media (max-width: 900px) {
+    .klbq-zombie-layout {
+        grid-template-columns: 1fr;
+    }
+    .klbq-zombie-dossier {
+        border-right: none !important;
+        border-bottom: 1px dashed rgba(226, 232, 240, 0.9);
+        padding-bottom: 18px;
+    }
+    .klbq-zombie-layout__skins {
+        margin-top: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .klbq-zombie-info-grid {
+        grid-template-columns: 1fr;
+    }
+    .klbq-zombie-info,
+    .klbq-zombie-info:nth-child(odd),
+    .klbq-zombie-info:nth-child(even) {
+        grid-column: auto;
+    }
+}
+
+/* =========================================================
+   Dark Mode (暗色模式适配)
+   ========================================================= */
+
+/* 区块标题：参考全站二级标题的暗色样式 */
+.client-js.wiki-dark-mode .klbq-zombie-section-title {
+    color: var(--klbq-accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-section-title::before {
+    background-color: var(--klbq-accent);
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-layout {
+    background: var(--klbq-surface-glass, rgba(30, 41, 59, 0.92));
+    border-color: var(--klbq-border, rgba(255, 255, 255, 0.1));
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-dossier {
+    border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-block {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-header__name,
+.client-js.wiki-dark-mode .klbq-zombie-info strong {
+    color: var(--klbq-text, var(--klbq-text));
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-header__name-en,
+.client-js.wiki-dark-mode .klbq-zombie-header__name-ja,
+.client-js.wiki-dark-mode .klbq-zombie-header__eyebrow,
+.client-js.wiki-dark-mode .klbq-zombie-info span,
+.client-js.wiki-dark-mode .klbq-zombie-trait {
+    color: var(--klbq-text-muted, var(--klbq-text-muted));
+}
+
+.client-js.wiki-dark-mode .klbq-zombie-avatar {
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
 .client-js.wiki-dark-mode .klbq-skin-group .tab-content {
     background-color: transparent;
     border: none;

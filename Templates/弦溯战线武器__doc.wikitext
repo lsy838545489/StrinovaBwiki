@@ -1,0 +1,26 @@
+本模板用于武器页的「搜打撤（弦溯战线）」数据段，卡片族样式沿用 [[模板:武器]]，只追加键值芯片与配件标签两类新样式（[[模板:弦溯战线武器/style.css]]）。
+
+== 参数 ==
+; 说明
+: 本模板'''不含武器展台'''（图片 / 名称 / 介绍 / 枪种 / 原型由页面原有的 {{tl|武器}} 提供），只输出携带参数、枪械属性、可用配件、物资属性四块数据。
+: 携带参数、基础属性、品质伤害与物资属性按完整数据渲染，不再逐项隐藏；可用配件仍按槽位可选。
+; 携带参数
+: <code>弹种</code>、<code>弹匣</code>、<code>槽位</code>、<code>耐久消耗</code>。四项为必填，生成器保证 30 把武器齐全。
+: <code>槽位</code> 显示为「配件槽位数量」，填可装配件槽位数（不含枪械弹药），与右侧配件列表对应。
+: <code>耐久消耗</code> 是每发消耗的原始耐久值（<code>CostDurability</code>），显示为「N/发」。武器总耐久为 10000，面板显示为 100/100；理论可用次数约为 10000 ÷ 耐久消耗。品质不改变耐久与消耗，配件可能调整实际消耗。
+; 基础属性（七项必填）
+: <code>射速</code>（发/分）、<code>枪口初速</code>（m/s）、<code>散射控制</code>、<code>后坐力控制</code>、<code>操控速度</code>（0–100 评分）、<code>弦化伤害倍率</code>（%，游戏内显示 85 即 85%）、<code>枪声传播距离</code>（m）。
+: 对应 <code>SECWeapon.DefaultProperty</code>：<code>AttackSpeed</code>、<code>AmmoSpeed</code>、<code>Scattering</code>、<code>GunRecoil</code>、<code>HandlingSpeed</code>、<code>2DDamageMagnification</code>、<code>GunShotsDistanceTraveled</code>。
+; 品质伤害
+: <code>伤害优秀</code> / <code>伤害精致</code> / <code>伤害卓越</code> / <code>伤害完美</code> / <code>伤害臻藏</code> / <code>伤害传说</code>，以键值芯片展示，和基础属性同构。
+: '''顺序按游戏 sortId：优秀 → 精致 → 卓越 → 完美 → 臻藏 → 传说'''，不是按 quality 数字（臻藏 8 排在传说 5 之前）。六档伤害为必填，生成器保证齐全。
+: 晶源体伤害恒为伤害 ×1.2，不设参数。
+; 可用配件（按槽位分组，全部可选）
+: <code>枪口配件</code>、<code>枪管配件</code>、<code>瞄具配件</code>、<code>枪栓配件</code>、<code>枪械增幅器配件</code>、<code>导轨配件</code>、<code>握把配件</code>、<code>弹匣配件</code>、<code>枪托配件</code>。
+: 每个参数填该槽位可用的具体道具名，用「、」分隔，保留品质后缀（如「收束器 Ⅰ、收束器 Ⅱ」）；空值则该槽位不显示。
+: <code>枪械增幅器配件</code> 仅精致（Q2）及以上可用，优秀（Q1）无此槽；模板会在组名旁标注「仅精致及以上品质武器可使用此槽位」。
+; 物资属性
+: 价格按品质逐档用键值芯片展示：<code>价值优秀</code>…<code>价值臻藏</code> 为交易行参考价，<code>售价优秀</code>…<code>售价传说</code> 为系统售价。
+: 传说档交易行参考价源数据暂缺，模板暂不接收 <code>价值传说</code>；该档系统售价仍正常展示。
+: <code>价值</code>、<code>售价</code> 为旧版优秀档别名，仍兼容；<code>重量</code>、<code>搜索时间</code> 取优秀档。价格芯片为固定档位，缺失值会显示为空，生成器保证当前各档齐全，不做估算。
+: 面板位于左栏底部，与枪械属性同列。

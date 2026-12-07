@@ -1,0 +1,841 @@
+<noinclude>
+__NOTOC__
+== StrinovaMap ==
+弦溯战线（搜打撤）互动地图。整张地图——底图、点位数据、样式、交互逻辑——全部封装在本 Widget 内，页面只需一行调用。
+
+; 用法
+<pre>{{#widget:StrinovaMap}}</pre>
+
+; 参数
+当前版本地图与高度均为内置值（4203 / 75vh）。数据按难度拆成两页：[[MediaWiki:维里昂裂隙Map-基点.json]] 与 [[MediaWiki:维里昂裂隙Map-升变.json]]；新增地图只需在 JSON 顶层加代号。
+
+; 交互
+* 侧栏地图名旁的「基点 / 升变」按钮切换难度；切换时重新拉取对应数据页，已加载过的难度会缓存
+* 点位类型筛选是地图左上角的浮层，点标题栏可收起 / 展开
+* 默认只勾选「撤离点」与「保险箱」；<code>POINT_DEF</code> 每行末位控制默认状态（1 开 / 0 关）
+* 侧栏「分层地图」列出 4 个有多层结构的区域 + 石室隐藏洞窟，点击后地图放大到该区域、主图其余部分变暗凸显分层范围，右上角出现楼层条（总览 / 各层 / 退出分层）；分层期间主图标点与钥匙点暂时隐藏，只显示楼层对应的点位（石室这类无主区域的分层保留钥匙点）
+* 缩放与重置按钮在地图右下角，侧栏仅保留区域、分层与钥匙列表
+
+; 依赖
+* [[MediaWiki:Leaflet.js]]（1.9.4）
+* [[MediaWiki:Leaflet.css]]
+* [[MediaWiki:维里昂裂隙Map-基点.json]]（基点难度数据）
+* [[MediaWiki:维里昂裂隙Map-升变.json]]（升变难度数据）
+* [[:File:SCMap-sprite.png]]（标点图标精灵图）
+
+; 数据来源
+* 底图：[[:File:Map Mini2D 384202.jpg]]（4096×4096），源自 <code>T_Dynamic_Map_Mini2D_384202</code>
+* 分层平面图：<code>T_Dynamic_Map_Mini2D_4203xxx</code> 共 22 张（4 个区域总览 + 石室隐藏洞窟 1 张 + 17 个楼层），按区域范围裁切后以源 PNG 直叠（保留透明通道）
+* 坐标：<code>MapCfg</code> MinimapPixelsize 4096，左上 (-80000,-90000)，右下 (90000,80000)
+* 区域与钥匙：8 个区域锚点 + 10 张钥匙卡使用点（<code>SECKey.UseCoordinate</code>）
+* 点位标记：基点 1518 个、升变 2306 个点位。攻略向 12 类（基点 120 / 升变 184：撤离、保险箱、空投、空投呼叫、传送、精英、据点、任务接取、任务区域、任务目标、事件、复活），密集层 6 类（基点 1398 / 升变 2122：物资、怪物、机关、出生点、增益、区域标记），次生晶簇单列（基点 51 / 升变 93），重合坐标已合并，来自 [https://map.kqhub.win/ 卡丘HUB · 弦溯战线大地图]
+* 标点图标：游戏客户端 SCMap 图标集，拼为 [[:File:SCMap-sprite.png]]（7 列 × 5 行，36px 格）
+* 版本：2026-11-21 数据口径
+
+; 图标对照
+{| class="wikitable" style="font-size:12px;text-align:center"
+! 类型 !! 图标号 !! 类型 !! 图标号
+|-
+| 撤离点（常规撤离点） || 01 || 保险箱（高价值容器） || 08
+|-
+| 空投 || 25 || 空投呼叫站 || 35
+|-
+| 传送门 || 07 || 精英怪（精英目标） || 26
+|-
+| 据点（怪物据点） || 27 || 任务接取（任务） || 06
+|-
+| 任务区域（合约范围） || 20 || 任务目标（借用线索） || 21
+|-
+| 复活点（增援装置） || 09 || 次生晶簇（借用贵重） || 18
+|-
+| 事件（官方未定义） || 19 || ||
+|}
+
+图例编号即精灵图内的格子序号（从左到右、从上到下，1 起计）。映射依据游戏配置 <code>MapWayPointMarkInfo.json</code>（标点类型 → MarkIcon）与 <code>MapDiagram.json</code>（地图图示 → 图标）；改映射只需改 <code>POINT_DEF</code> 里对应项的第五个数值。
+
+; 改数据
+* 区域锚点、钥匙卡、攻略点位分别在两个难度数据页，Widget 不存数据
+* 数据由浏览器端加载，改完保存即生效；若仍显示旧点位，对数据页做一次 purge 或 Ctrl+F5 强刷
+* 结构：顶层是地图代号，下面 <code>name / base / img / size / span / ox / oy / focus / regions / keys / points / floors</code>
+* <code>points</code> 的键名固定为 <code>extraction / safe / airdrop / airdropCall / portal / elite / stronghold / task / taskArea / taskObject / event / revival / loot / crystal / monster / interactable / spawn / buff / region</code>，值是 <code>[x, y]</code> 或 <code>[x, y, 楼层]</code> 像素坐标数组；改不到标签就到 <code>POINT_DEF</code> 里改
+* 点位第三项：楼层 id（如 <code>2205</code>），进入该层时只显示楼层一致的点位；无第三项的点（撤离点、钥匙等没有楼层信息）在分层模式下隐藏，回到主图才显示
+* <code>floors</code> 是 <code>{"组号": [{id, level, name, url, bounds}]}</code>；<code>bounds</code> 为 <code>[x0, y0, x1, y1]</code> 像素范围，平面图按此范围铺在主底图上。键名不对应任何区域锚点时（如 <code>10</code> 石室），首项的 <code>label</code> 会作为侧栏名称单列
+* 源数据 <code>SECRegionActorInfo</code> 的层行没有独立名称，只有 <code>LayerHigh</code>；界面按它显示层名（地上 n 层、地下 Bn），不显示楼层 ID
+* 新增地图：在两个 JSON 顶层加一个代号，并把 <code>&lt;div class="sm-app" data-map="4203"&gt;</code> 里的代号换掉（本站 Widget 不解析参数，一页一图）
+
+; 已知不足
+密集层用纯色圆点（图标号 0，canvas 渲染），不显示单点名称；重合点已按坐标 + 楼层合并。藏品与场外点尚未接入。
+
+; 已知边界
+场外点（Boss 房 / 晶骸核心等，坐标超出 4096 边界）尚未入图；只有 4 个区域（组 1/3/5/6）有分层平面图，另有石室隐藏洞窟单列；弦集洞窟（组 9）在源数据里只有单层锚点，没有独立的洞窟平面图，其余区域仅主图显示；分层点位只覆盖有 floorId 的类别（机关 141/164、物资 287/782、区域标记 47/59、保险箱 14/24、精英 3/7 等），撤离点、据点、钥匙卡等没有楼层信息，分层模式下不显示。
+
+----
+; 预览
+{{#widget:StrinovaMap|map=4203}}
+</noinclude><includeonly><div class="sm-app" data-map="4203"><div class="sm-loading">地图加载中…</div></div><style>
+.sm-app{--sm-bg:#f7f8f6;--sm-panel:#ffffff;--sm-panel2:#eef3f4;--sm-line:#d8dee3;--sm-line-strong:#b8c4cc;--sm-text:#33414d;--sm-dim:#5a6b73;--sm-accent:#00acc1;--sm-accent-weak:rgba(0,172,193,.1);--sm-accent-line:rgba(0,172,193,.4);--sm-badge-bg:#e8f2f3;--sm-keybg:rgba(0,172,193,.12);--sm-scroll:#c6d2d8;--sm-o3:#e8590c;--sm-o2:#b45309;--sm-o1:#0b7c8c;--sm-key:#0097a7;--sm-map-bg:#0b1117;display:flex;width:100%;height:clamp(520px,75vh,900px);background:var(--sm-bg);border:1px solid var(--sm-line);border-radius:10px;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--sm-text)}
+html.wiki-dark-mode .sm-app{--sm-bg:#121a21;--sm-panel:#1e2a33;--sm-panel2:#26343f;--sm-line:rgba(77,208,225,.2);--sm-line-strong:rgba(77,208,225,.4);--sm-text:#e8edf0;--sm-dim:#93a3ad;--sm-accent:#4dd0e1;--sm-accent-weak:rgba(77,208,225,.12);--sm-accent-line:rgba(77,208,225,.4);--sm-badge-bg:#243441;--sm-keybg:rgba(126,224,200,.14);--sm-scroll:#24384c;--sm-o3:#ff6b35;--sm-o2:#ffc53d;--sm-o1:#5b8fb9;--sm-key:#7ee0c8}
+.sm-app *{box-sizing:border-box}
+.sm-app .sm-side{width:300px;flex:0 0 300px;height:100%;display:flex;flex-direction:column;background:var(--sm-panel);border-right:1px solid var(--sm-line);z-index:500}
+.sm-app .sm-brand{padding:15px 16px 12px;border-bottom:1px solid var(--sm-line);flex:0 0 auto}
+.sm-app .sm-brand h3{font-size:15px;margin:0;font-weight:600;letter-spacing:.4px;color:var(--sm-text);border:none;padding:0;line-height:1.4}
+.sm-app .sm-brand-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sm-app .sm-diff{display:flex;gap:2px;padding:2px;background:var(--sm-panel2);border:1px solid var(--sm-line);border-radius:14px;flex:0 0 auto}
+.sm-app .sm-diff button{appearance:none;border:none;background:none;color:var(--sm-dim);font:inherit;font-size:11px;line-height:1;padding:4px 9px;border-radius:11px;cursor:pointer;transition:.15s}
+.sm-app .sm-diff button:hover{color:var(--sm-text)}
+.sm-app .sm-diff button.on{background:var(--sm-accent);color:var(--sm-panel)}
+.sm-app .sm-brand p{font-size:11px;color:var(--sm-dim);margin:5px 0 0;line-height:1.5}
+.sm-app .sm-chip{font-size:11px;padding:4px 9px;border-radius:20px;cursor:pointer;user-select:none;background:var(--sm-panel2);color:var(--sm-dim);border:1px solid var(--sm-line);transition:.15s}
+.sm-app .sm-chip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.sm-app .sm-chip b{font-weight:400;font-size:10px;opacity:.55;margin-left:3px}
+/* 点位类型浮层：贴画布左上角，固定深色（与底图同域，不跟站点亮暗主题） */
+.sm-app .sm-pf{
+  position:absolute; left:10px; top:10px; z-index:900;
+  max-width:min(316px, calc(100% - 64px));
+  background:rgba(13,21,29,.84); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(126,224,200,.16); border-radius:10px;
+  box-shadow:0 10px 28px rgba(0,0,0,.45); padding:7px 8px 8px;
+}
+.sm-app .sm-pf-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 3px 6px;font-size:10px;letter-spacing:1px;color:#8fa4b6;user-select:none}
+.sm-app .sm-pf-hd span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-app .sm-pf-t{flex:0 0 auto;cursor:pointer;color:#7f95ab;font-size:14px;line-height:1;padding:0 2px;text-decoration:none}
+.sm-app .sm-pf-t:hover{color:#4dd0e1}
+.sm-app .sm-pf.sm-collapsed .sm-ptfilters{display:none}
+.sm-app .sm-ptfilters{display:flex;flex-wrap:wrap;gap:5px;max-height:184px;overflow-y:auto;overflow-x:hidden}
+.sm-app .sm-ptfilters .sm-chip{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.075);color:#93a3ad;font-size:11px;line-height:1.5;white-space:nowrap}
+.sm-app .sm-ptfilters .sm-chip:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#dce8f2}
+.sm-app .sm-ptfilters .sm-chip.on{background:rgba(77,208,225,.16);border-color:rgba(77,208,225,.46);color:#e6f6f9}
+.sm-app .sm-ptfilters .sm-chip i{flex:0 0 7px}
+.sm-app .sm-ptfilters .sm-chip b{margin-left:1px;opacity:.5}
+.sm-app .sm-poi{background:none;border:none}
+.sm-app .sm-poi i{
+  position:absolute; inset:0; display:block; background-image:var(--sm-spr); background-repeat:no-repeat;
+  background-size:calc(var(--s)*7) calc(var(--s)*5);
+  background-position:calc(var(--c)*var(--s)*-1) calc(var(--r)*var(--s)*-1);
+  transform-origin:50% 50%; transition:transform .12s;
+  filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 5px rgba(0,0,0,.45));
+}
+.sm-app .sm-poi:hover i{transform:scale(1.18)}
+.sm-app.sm-far .sm-poi i{transform:scale(.7)}
+.sm-app .sm-ptfilters .sm-chip i.sm-ci{
+  width:16px; height:16px; flex:0 0 16px; border-radius:0; margin-right:0;
+  background-image:var(--sm-spr); background-repeat:no-repeat;
+  background-size:112px 80px;
+  background-position:calc(var(--c)*16px*-1) calc(var(--r)*16px*-1);
+}
+.sm-app .sm-cl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-app .sm-ptfilters::-webkit-scrollbar{width:5px}
+.sm-app .sm-ptfilters::-webkit-scrollbar-thumb{background:var(--sm-scroll);border-radius:3px}
+.sm-app .sm-list{flex:1;min-height:0;overflow-y:auto;padding:6px 9px 16px}
+.sm-app .sm-list::-webkit-scrollbar{width:6px}
+.sm-app .sm-list::-webkit-scrollbar-thumb{background:var(--sm-scroll);border-radius:3px}
+.sm-app .sm-glabel{font-size:10px;color:var(--sm-dim);letter-spacing:1.4px;padding:11px 7px 5px}
+.sm-app .sm-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;cursor:pointer;transition:.13s;border:1px solid transparent}
+.sm-app .sm-item:hover{background:var(--sm-panel2);border-color:var(--sm-line)}
+.sm-app .sm-item.active{background:var(--sm-accent-weak);border-color:var(--sm-accent-line)}
+.sm-app .sm-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;box-shadow:0 0 8px currentColor}
+.sm-app .sm-meta{flex:1;min-width:0}
+.sm-app .sm-nm{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-app .sm-sub{font-size:10.5px;color:var(--sm-dim);margin-top:2px}
+.sm-app .sm-badge{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--sm-badge-bg);color:var(--sm-dim);white-space:nowrap}
+.sm-app .sm-badge.k{background:var(--sm-keybg);color:var(--sm-key)}
+.sm-app .sm-dot-o3{background:var(--sm-o3);color:var(--sm-o3)}
+.sm-app .sm-dot-o2{background:var(--sm-o2);color:var(--sm-o2)}
+.sm-app .sm-dot-o1{background:var(--sm-o1);color:var(--sm-o1)}
+.sm-app .sm-dot-key{background:var(--sm-key);color:var(--sm-key);border-radius:1px;transform:rotate(45deg)}
+.sm-app .sm-lg i.o3{background:var(--sm-o3)}
+.sm-app .sm-lg i.o2{background:var(--sm-o2)}
+.sm-app .sm-lg i.o1{background:var(--sm-o1)}
+.sm-app .sm-lg i.k{background:var(--sm-key)}
+.sm-app .sm-src{grid-column:1/-1;font-size:12px;opacity:.72;margin-top:5px;line-height:1.5}
+.sm-app .sm-src a{color:var(--sm-accent);text-decoration:none}
+.sm-app .sm-src a:hover{text-decoration:underline}
+.sm-app .sm-legend{padding:10px 15px 12px;border-top:1px solid var(--sm-line);flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:10.5px;color:var(--sm-dim);background:var(--sm-panel);position:relative;z-index:3}
+.sm-app .sm-legend b{grid-column:1/-1;color:var(--sm-text);font-weight:500;font-size:10.5px;margin-bottom:2px}
+.sm-app .sm-lg{display:flex;align-items:center;gap:6px;line-height:1.5}
+.sm-app .sm-lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sm-app .sm-lg i.k{border-radius:1px;transform:rotate(45deg);width:7px;height:7px}
+.sm-app .sm-map{flex:1;height:100%;position:relative;background:var(--sm-map-bg);min-width:0;color:#e8edf0}
+.sm-app .leaflet-container{background:var(--sm-map-bg);font-family:inherit}
+.sm-app .leaflet-control-zoom a{background:rgba(17,26,36,.92)!important;color:#e8edf0!important;border-color:#233447!important}
+.sm-app .leaflet-control-zoom a:hover{background:#1d2c3c!important;color:#4dd0e1!important}
+.sm-app .leaflet-control-attribution{background:rgba(10,17,24,.7)!important;color:#5d7085!important;font-size:10px!important}
+.sm-app .leaflet-control-attribution a{color:#7f95ab!important}
+.sm-app .leaflet-control.sm-reset{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin-top:8px;cursor:pointer;background:rgba(17,26,36,.92);border:1px solid #233447;border-radius:5px;color:#e8edf0;font-size:16px;line-height:1;text-decoration:none}
+.sm-app .leaflet-control.sm-reset:hover{background:#1d2c3c;color:#4dd0e1}
+.sm-app .leaflet-popup-content-wrapper{background:#101a24;color:#e8edf0;border:1px solid #233447;border-radius:9px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.sm-app .leaflet-popup-tip{background:#101a24;border:1px solid #233447}
+.sm-app .leaflet-popup-content{margin:13px 15px;font-size:12px;line-height:1.65}
+.sm-app .leaflet-container a.leaflet-popup-close-button{color:#6b8299}
+.sm-app .leaflet-container a.leaflet-popup-close-button:hover{color:#4dd0e1}
+.sm-app .sm-pop h4{font-size:14px;margin:0 0 2px;letter-spacing:.4px;color:#e8edf0;font-weight:600;border:none;padding:0;line-height:1.4}
+.sm-app .sm-pop .sm-pid{font-size:10px;color:#93a3ad;letter-spacing:1px;margin-bottom:8px}
+.sm-app .sm-pop .sm-row{display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-bottom:1px dashed #1e2e3f}
+.sm-app .sm-pop .sm-row:last-child{border-bottom:none}
+.sm-app .sm-pop .sm-row span:first-child{color:#93a3ad;font-size:11px;flex:0 0 auto}
+.sm-app .sm-pop .sm-row span:last-child{font-size:11.5px;text-align:right}
+.sm-app .sm-pop .sm-keys{margin-top:8px;padding-top:7px;border-top:1px solid #1e2e3f}
+.sm-app .sm-pop .sm-keys div{font-size:11px;color:#a9c0d4;padding:2px 0 2px 10px;position:relative}
+.sm-app .sm-pop .sm-keys div::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:1px;background:#7ee0c8}
+.sm-app .sm-tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:1px}
+.sm-app .sm-mk{position:relative}
+.sm-app .sm-mk .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid currentColor;opacity:.35}
+.sm-app .sm-mk .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.sm-app .sm-mk .lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font-size:11px;color:#e8f2fb;letter-spacing:.3px;padding:1px 6px;border-radius:4px;background:rgba(8,14,20,.66);border:1px solid rgba(140,180,215,.14);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.sm-app .sm-keyhalo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:1px solid rgba(126,224,200,.45)}
+.sm-app .sm-keydot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:9px;height:9px;background:#7ee0c8;border:1px solid #0a1017;box-shadow:0 0 8px rgba(126,224,200,.9)}
+.sm-app .leaflet-tooltip{background:#101a24;color:#dbe8f5;border:1px solid #233447;border-radius:5px;font-size:11px;box-shadow:0 6px 20px rgba(0,0,0,.5);padding:4px 8px}
+.sm-app .leaflet-tooltip-top::before{border-top-color:#233447}
+.sm-app .sm-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--sm-bg);color:var(--sm-accent);font-size:13px;letter-spacing:1px;z-index:50}
+.sm-app .sm-err{flex-direction:column;gap:5px;color:#e05c5c;letter-spacing:0;text-align:center;line-height:1.7}
+.sm-app .sm-err b{font-weight:500;font-size:13px}
+.sm-app .sm-err span{font-size:11px;color:var(--sm-dim)}
+/* 分层地图：楼层条 */
+.sm-app .sm-floorbar{position:absolute;top:10px;right:10px;z-index:920;display:none;flex-direction:column;gap:6px;padding:8px 9px;max-width:min(300px,calc(100% - 24px));background:rgba(13,21,29,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(126,224,200,.18);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);color:#dce8f2}
+.sm-app .sm-floorbar.on{display:flex}
+.sm-app .sm-floor-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.4px;color:#8fa4b6}
+.sm-app .sm-floor-hd b{font-weight:500;color:#dce8f2;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-app .sm-floor-x{flex:0 0 auto;color:#7f95ab;font-size:10px;text-decoration:none;cursor:pointer}
+.sm-app .sm-floor-x:hover{color:#4dd0e1}
+.sm-app .sm-floor-btns{display:flex;flex-wrap:wrap;gap:4px;max-width:260px}
+.sm-app .sm-floor-btns button{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#93a3ad;font:inherit;font-size:11px;line-height:1;padding:5px 9px;border-radius:6px;cursor:pointer;transition:.13s}
+.sm-app .sm-floor-btns button:hover{background:rgba(255,255,255,.12);color:#dce8f2}
+.sm-app .sm-floor-btns button.on{background:rgba(77,208,225,.2);border-color:rgba(77,208,225,.5);color:#e6f6f9}
+.sm-app .sm-badge.layer{background:rgba(77,208,225,.16);color:#7ee0c8}
+@media (max-width:820px){.sm-app{flex-direction:column;height:auto}.sm-app .sm-side{width:100%;flex:0 0 auto;height:auto;border-right:none;border-bottom:1px solid var(--sm-line)}.sm-app .sm-list{max-height:190px}.sm-app .sm-legend{display:none}.sm-app .sm-map{height:60vh;min-height:340px}}
+.sm-app.sm-narrow{flex-direction:column;height:auto}
+.sm-app.sm-narrow .sm-side{width:100%;flex:0 0 auto;height:auto;border-right:none;border-bottom:1px solid var(--sm-line)}
+.sm-app.sm-narrow .sm-list{max-height:190px}
+.sm-app.sm-narrow .sm-legend{display:none}
+.sm-app.sm-narrow .sm-map{height:62vh;min-height:420px}
+</style><script>
+(function () {
+  'use strict';
+
+  /* ================= 地图与点位数据 ================= */
+  /* 地图数据按难度拆两页（基点 / 升变），改点位只改对应页面；
+     本 Widget 只保留展示逻辑，数据每次现取、不走长缓存 */
+  var CACHE = {};
+  var DATA_TITLES = {
+    base: 'MediaWiki:维里昂裂隙Map-基点.json',
+    ascended: 'MediaWiki:维里昂裂隙Map-升变.json'
+  };
+  var DATA_LOCAL = {
+    base: 'build/StrinovaMapData-base.json',
+    ascended: 'build/StrinovaMapData-ascended.json'
+  };
+  var DIFFS = [['base', '基点'], ['ascended', '升变']];
+
+  /* 标点图标：游戏内 SCMap 图标集，7 列 × 5 行、36px 格，按图标编号定位
+     图源 [[:File:SCMap-sprite.png]]；取不到时 probe.onerror 会把整层退回彩色圆点 */
+  var SPRITE_URL = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+    ? 'build/SCMap-sprite.png'
+    : 'https://patchwiki.biligame.com/images/klbq/9/91/2s7cqyf5pzusx38gntd0yr2s519shgg.png';
+  var SPRITE = SPRITE_URL;
+  var SPRITE_COLS = 7;
+  var spriteOK = !!SPRITE;
+
+  /* [key, 名称, 圆点色, 圆点半径, 图标号(0=纯圆点), 图标尺寸, 默认开] */
+  /* 末位 = 默认是否显示：只开撤离点与保险箱，其余进页面后按需勾选 */
+  var POINT_DEF=[
+    ['extraction','撤离点','#00e676',4.5,1,26,1],
+    ['safe','保险箱','#ffc53d',3.8,8,22,1],
+    ['airdrop','空投','#ff8a5c',3.8,25,22,0],
+    ['airdropCall','空投呼叫','#ffab40',3.2,35,22,0],
+    ['portal','传送门','#b388ff',3.8,7,22,0],
+    ['elite','精英怪','#ff4081',4.2,26,24,0],
+    ['stronghold','据点','#ff6b35',3.4,27,24,0],
+    ['task','任务接取','#40c4ff',3.4,6,22,0],
+    ['taskArea','任务区域','#4dd0e1',3.4,20,22,0],
+    ['taskObject','任务目标','#29b6f6',2.8,21,20,0],
+    ['event','事件','#ffd54f',3.4,19,20,0],
+    ['revival','复活点','#69f0ae',2.8,9,20,0],
+    ['loot','物资','#c6e64a',2.2,0,0,0],
+    ['crystal','次生晶簇','#ffb74d',3.0,18,20,0],
+    ['monster','怪物','#ff5252',2.6,0,0,0],
+    ['interactable','机关','#a1887f',2.2,0,0,0],
+    ['spawn','出生点','#7986cb',2.2,0,0,0],
+    ['buff','增益','#ce93d8',2.4,0,0,0],
+    ['region','区域标记','#90a4ae',2.0,0,0,0]
+  ];
+
+  var OUT_COLOR = { 3: '#ff6b35', 2: '#ffc53d', 1: '#5b8fb9' };
+  var OUT_TEXT  = { 3: '高', 2: '中', 1: '低' };
+
+  function esc(s) {
+    return String(s).replace(/[&<>\"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c];
+    });
+  }
+
+  /* ================= Leaflet 加载 ================= */
+  /* 脚本路径三层取值：mw.util.wikiScript('index')（与剑星 Widget 同一接口）
+     → mw.config 的 wgScriptPath / wgScript / wgArticlePath → 从当前地址第一段反推。
+     之所以要兜底：RLCONF 内联配置里没有这几个键，它们是启动后才补进 mw.config 的，
+     过早调用会拿到 null（当初拼出 /null/index.php 就是这个原因）。 */
+  function rawUrl(title, mime) {
+    var q = '?title=' + encodeURIComponent(title) + '&action=raw&ctype=' + mime;
+    if (window.mw && mw.util && mw.util.wikiScript) {
+      try {
+        var s = mw.util.wikiScript('index');
+        if (s) return s + q;
+      } catch (e) { /* 下面的兜底继续 */ }
+    }
+    if (window.mw && mw.config && mw.config.get) {
+      var p = mw.config.get('wgScriptPath');
+      if (!p) { var sc = mw.config.get('wgScript'); if (sc) p = String(sc).replace(/\/index\.php$/, ''); }
+      if (!p) { var ap = mw.config.get('wgArticlePath'); if (ap) p = String(ap).replace(/\$1$/, '').replace(/\/$/, ''); }
+      if (p) return p + '/index.php' + q;
+    }
+    var m = location.pathname.match(/^\/([^\/]+)\//);
+    return (m ? '/' + m[1] : '') + '/index.php' + q;
+  }
+  function addCSS(id, href) {
+    if (!href || document.getElementById(id)) return;
+    var l = document.createElement('link');
+    l.id = id; l.rel = 'stylesheet'; l.href = href;
+    document.head.appendChild(l);
+  }
+  function addJS(src, cb) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = cb; s.onerror = cb;
+    document.body.appendChild(s);
+  }
+  function waitL(cb) {
+    var t0 = Date.now();
+    (function poll() {
+      if (window.L && window.L.map) return cb();
+      if (Date.now() - t0 > 20000) { console.warn('[StrinovaMap] Leaflet 加载超时'); return; }
+      setTimeout(poll, 80);
+    })();
+  }
+  function ensureLeaflet(cb) {
+    if (window.L && window.L.map) return cb();
+    var cssRaw = rawUrl('MediaWiki:Leaflet.css', 'text/css');
+    var jsRaw  = rawUrl('MediaWiki:Leaflet.js', 'text/javascript');
+    if (cssRaw) addCSS('sm-leaflet-css', cssRaw);
+    if (jsRaw) {
+      addJS(jsRaw, function () {
+        if (window.L && window.L.map) return cb();
+        /* 站内副本没起来，回退 CDN */
+        addCSS('sm-leaflet-cdn', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+        addJS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', function () { waitL(cb); });
+      });
+    } else {
+      addCSS('sm-leaflet-cdn', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+      addJS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', function () { waitL(cb); });
+    }
+  }
+
+  /* ================= 渲染 ================= */
+  function renderMap(root, cfg, diff) {
+    if (root.dataset.smReady === '1' && root.dataset.smDiff === diff) return;
+    if (root._smTeardown) { root._smTeardown(); root._smTeardown = null; }
+    root.dataset.smReady = '1';
+    root.dataset.smDiff = diff;
+    root.classList.remove('sm-far');
+
+    root.innerHTML =
+      '<div class="sm-side">' +
+        '<div class="sm-brand"><div class="sm-brand-hd"><h3>' + esc(cfg.name) + '</h3>' +
+          '<div class="sm-diff">' + DIFFS.map(function (d) {
+            return '<button type="button" data-diff="' + d[0] + '"' + (d[0] === diff ? ' class="on"' : '') + '>' + d[1] + '</button>';
+          }).join('') + '</div></div>' +
+          '<p>' + cfg.regions.length + ' 个主区域 · ' + (cfg.floors ? Object.keys(cfg.floors).length : 0) + ' 个分层区域 · ' + cfg.keys.length + ' 张钥匙卡使用点</p></div>' +
+        '<div class="sm-list"></div>' +
+        '<div class="sm-legend"><b>图例</b>' +
+          '<div class="sm-lg"><i class="o3"></i>产出高 · 3</div>' +
+          '<div class="sm-lg"><i class="o2"></i>产出中 · 2</div>' +
+          '<div class="sm-lg"><i class="o1"></i>产出低 · 1</div>' +
+          '<div class="sm-lg"><i class="k"></i>钥匙卡使用点</div>' +
+          '<div class="sm-src">点位数据：<a href="https://map.kqhub.win/" target="_blank" rel="noopener">卡丘HUB</a></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sm-map">' +
+        '<div class="sm-pf">' +
+          '<div class="sm-pf-hd"><span>点位类型</span><a class="sm-pf-t" href="#" title="收起点位类型">–</a></div>' +
+          '<div class="sm-ptfilters"></div>' +
+        '</div>' +
+        '<div class="sm-floorbar"></div>' +
+      '</div>';
+
+    var mapEl  = root.querySelector('.sm-map');
+    var listEl = root.querySelector('.sm-list');
+
+    var diffBox = root.querySelector('.sm-diff');
+    if (diffBox) {
+      diffBox.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-diff]');
+        if (!b) return;
+        var nd = b.getAttribute('data-diff');
+        if (nd === diff) return;
+        switchDiff(root, nd);
+      });
+    }
+
+    function applyLayout() {
+      var w = root.clientWidth || 0;
+      if (w && w < 820) root.classList.add('sm-narrow');
+      else root.classList.remove('sm-narrow');
+    }
+    applyLayout();
+    window.addEventListener('resize', applyLayout);
+
+    var map = L.map(mapEl, {
+      crs: L.CRS.Simple, minZoom: -3, maxZoom: 1.5,
+      zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+      attributionControl: false, zoomControl: false
+    });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    L.imageOverlay(cfg.base, [[0, 0], [cfg.img, cfg.img]]).addTo(map);
+    /* 分层变暗遮罩：主底图之上、楼层平面图之下 */
+    map.createPane('smDim');
+    map.getPane('smDim').style.zIndex = 440;
+    map.getPane('smDim').style.pointerEvents = 'none';
+    /* 分层平面图压在主底图之上、点位之下 */
+    map.createPane('smFloor');
+    map.getPane('smFloor').style.zIndex = 450;
+    map.getPane('smFloor').style.pointerEvents = 'none';
+    map.createPane('smPts');
+    map.getPane('smPts').style.zIndex = 460;
+    map.invalidateSize(true);
+
+    function fitView(animate) {
+      map.fitBounds(cfg.focus, { animate: !!animate, duration: 0.6, padding: [0, 0] });
+    }
+    fitView();
+    var t0 = Date.now();
+    var ro = null;
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(function () {
+        map.invalidateSize();
+        if (Date.now() - t0 < 1500) fitView();
+      });
+      ro.observe(mapEl);
+    }
+    map.setMaxBounds([[-400, -400], [cfg.img + 400, cfg.img + 400]]);
+
+    var ResetCtl = L.Control.extend({
+      options: { position: 'bottomright' },
+      onAdd: function () {
+        var a = L.DomUtil.create('a', 'sm-reset');
+        a.href = '#'; a.title = '重置视图'; a.innerHTML = '&#10530;';
+        L.DomEvent.disableClickPropagation(a);
+        L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); fitView(true); });
+        return a;
+      }
+    });
+    map.addControl(new ResetCtl());
+
+    function px2ll(px, py) {
+      var k = cfg.img / cfg.size;
+      return [cfg.img - py * k, px * k];
+    }
+
+    var regionLayer = L.layerGroup().addTo(map);
+    var keyLayer = L.layerGroup().addTo(map);
+    var markers = {};
+
+    /* ---- 分层地图：楼层平面图 + 点位按楼层过滤 ---- */
+    var floorBar = root.querySelector('.sm-floorbar');
+    var floorOverlay = null;
+    var dimRect = null;
+    var layerState = null;
+
+    function floorList(group) {
+      return (cfg.floors || {})[String(group)] || null;
+    }
+    /* 无主区域的独立分层（石室隐藏洞窟）：floors 里有、但不对应任何区域锚点 */
+    function standaloneLayers() {
+      var out = [];
+      Object.keys(cfg.floors || {}).forEach(function (g) {
+        if (cfg.regions.some(function (r) { return String(r.group) === g; })) return;
+        var list = cfg.floors[g];
+        if (!list || !list.length) return;
+        out.push({ group: g, name: list[0].label || ('分层区域 ' + g), out: 1, standalone: true });
+      });
+      return out;
+    }
+    function floorRange(f) {
+      var b = f.bounds;
+      return [px2ll(b[0], b[3]), px2ll(b[2], b[1])];
+    }
+    /* 游戏内层名：地上 n 层、地下 Bn */
+    function floorLabel(f) {
+      if (f.level === null) return '总览';
+      return f.level < 0 ? 'B' + (-f.level) : f.level + '层';
+    }
+    function regionLayers(r) {
+      var list = floorList(r.group);
+      if (!list || list.length < 2) return r.layers;
+      var names = list.filter(function (f) { return f.level !== null; }).map(floorLabel);
+      return names.length + ' 层（' + names.join(' → ') + '）';
+    }
+    /* 点位第三项 = 楼层 id；无楼层信息的点在分层模式下隐藏 */
+    function pointMatch(p) {
+      if (!layerState) return true;
+      var tag = p[2];
+      if (tag == null || typeof tag === 'string') return false;
+      /* 总览显示本区域各层点位，具体楼层只显示该层 */
+      return layerState.idx === 0 ? !!layerState.ids[tag] : tag === layerState.cur.id;
+    }
+    function renderFloorBar() {
+      if (!layerState) {
+        floorBar.classList.remove('on');
+        floorBar.innerHTML = '';
+        return;
+      }
+      floorBar.classList.add('on');
+      floorBar.innerHTML =
+        '<div class="sm-floor-hd"><b>' + esc(layerState.region.name) + '</b><a class="sm-floor-x" href="#">退出分层</a></div>' +
+        '<div class="sm-floor-btns">' + layerState.list.map(function (f, i) {
+          return '<button type="button" data-fi="' + i + '"' + (i === layerState.idx ? ' class="on"' : '') + '>' +
+            esc(floorLabel(f)) + '</button>';
+        }).join('') + '</div>';
+    }
+    function setFloor(i) {
+      if (!layerState) return;
+      var f = layerState.list[i];
+      if (!f) return;
+      layerState.idx = i;
+      layerState.cur = f;
+      if (floorOverlay) { map.removeLayer(floorOverlay); floorOverlay = null; }
+      floorOverlay = L.imageOverlay(f.url, floorRange(f), { pane: 'smFloor', interactive: false }).addTo(map);
+      renderFloorBar();
+      buildPoints();
+    }
+    function enterLayer(r) {
+      var list = floorList(r.group);
+      if (!list || !list.length) return;
+      var ids = {};
+      list.forEach(function (f) { ids[f.id] = 1; });
+      layerState = { group: r.group, region: r, list: list, ids: ids, idx: 0, cur: list[0] };
+      if (map.hasLayer(regionLayer)) map.removeLayer(regionLayer);
+      if (!r.standalone && map.hasLayer(keyLayer)) map.removeLayer(keyLayer);
+      if (!dimRect) {
+        /* 中间挖洞：只压分层区域以外，透明 PNG 直叠时区域内的底图保持原亮度 */
+        var ob = cfg.img + 400, ib = floorRange(list[0]);
+        dimRect = L.polygon([
+          [[-400, -400], [ob, -400], [ob, ob], [-400, ob]],
+          [[ib[0][0], ib[0][1]], [ib[1][0], ib[0][1]], [ib[1][0], ib[1][1]], [ib[0][0], ib[1][1]]]
+        ], {
+          pane: 'smDim', interactive: false, stroke: false, fillRule: 'evenodd',
+          fillColor: '#05090d', fillOpacity: 0.6
+        }).addTo(map);
+      }
+      setFloor(0);
+      map.flyToBounds(floorRange(list[0]), { padding: [12, 12], duration: 0.6 });
+    }
+    function exitLayer() {
+      if (!layerState) return;
+      layerState = null;
+      if (floorOverlay) { map.removeLayer(floorOverlay); floorOverlay = null; }
+      if (dimRect) { map.removeLayer(dimRect); dimRect = null; }
+      renderFloorBar();
+      if (!map.hasLayer(regionLayer)) map.addLayer(regionLayer);
+      if (!map.hasLayer(keyLayer)) map.addLayer(keyLayer);
+      buildPoints();
+      fitView(true);
+    }
+    if (floorBar && L.DomEvent) {
+      L.DomEvent.disableClickPropagation(floorBar);
+      floorBar.addEventListener('click', function (e) {
+        if (e.target.closest('.sm-floor-x')) { e.preventDefault(); exitLayer(); return; }
+        var b = e.target.closest('button[data-fi]');
+        if (b) setFloor(+b.getAttribute('data-fi'));
+      });
+    }
+
+    /* ---- 点位图层（kqhub 数据） ---- */
+    var canvasRenderer = L.canvas({ pane: 'smPts', padding: 0.5 });
+    var pointLayers = {};
+    var ptVisible = {};
+    POINT_DEF.forEach(function (d) { ptVisible[d[0]] = d[6] !== 0; });
+    var ptBox = root.querySelector('.sm-ptfilters');
+    var pfBox = root.querySelector('.sm-pf');
+    var pfTog = root.querySelector('.sm-pf-t');
+    if (pfBox && L.DomEvent) {
+      L.DomEvent.disableClickPropagation(pfBox);
+      L.DomEvent.disableScrollPropagation(pfBox);
+    }
+    if (pfTog && pfBox) {
+      pfTog.addEventListener('click', function (e) {
+        e.preventDefault();
+        var collapsed = pfBox.classList.toggle('sm-collapsed');
+        pfTog.textContent = collapsed ? '+' : '–';
+        pfTog.title = (collapsed ? '展开' : '收起') + '点位类型';
+      });
+    }
+    if (spriteOK) root.style.setProperty('--sm-spr', 'url("' + SPRITE + '")');
+
+    function buildPoints() {
+    Object.keys(pointLayers).forEach(function (k) {
+      if (map.hasLayer(pointLayers[k])) map.removeLayer(pointLayers[k]);
+    });
+    pointLayers = {};
+    ptBox.innerHTML = '';
+    POINT_DEF.forEach(function (def) {
+      var pts = ((cfg.points || {})[def[0]] || []).filter(pointMatch);
+      var g = L.layerGroup();
+      var no = def[4], isz = def[5] || 22;
+      var col = no ? (no - 1) % SPRITE_COLS : 0;
+      var row = no ? Math.floor((no - 1) / SPRITE_COLS) : 0;
+      var useIcon = spriteOK && no > 0;
+
+      pts.forEach(function (p) {
+        var ll = px2ll(p[0], p[1]);
+        if (useIcon) {
+          L.marker(ll, {
+            keyboard: false,
+            zIndexOffset: 300 + isz,
+            icon: L.divIcon({
+              className: 'sm-poi',
+              iconSize: [isz, isz], iconAnchor: [isz / 2, isz / 2],
+              html: '<i style="--c:' + col + ';--r:' + row + ';--s:' + isz + 'px"></i>'
+            })
+          }).bindTooltip(def[1], { direction: 'top', offset: [0, -isz / 2 - 3], opacity: 1 }).addTo(g);
+        } else {
+          L.circleMarker(ll, {
+            renderer: canvasRenderer, radius: def[3], weight: 0,
+            fillColor: def[2], fillOpacity: 0.85, color: def[2]
+          }).bindTooltip(def[1], { direction: 'top', offset: [0, -4] }).addTo(g);
+        }
+      });
+
+      pointLayers[def[0]] = g;
+      if (ptVisible[def[0]]) g.addTo(map);
+      ptBox.insertAdjacentHTML('beforeend',
+        '<div class="sm-chip' + (ptVisible[def[0]] ? ' on' : '') + '" data-p="' + def[0] + '">' +
+        (useIcon
+          ? '<i class="sm-ci" style="--c:' + col + ';--r:' + row + '"></i>'
+          : '<i style="background:' + def[2] + '"></i>') +
+        '<span class="sm-cl">' + def[1] + '</span><b>' + pts.length + '</b></div>');
+    });
+    }
+    buildPoints();
+
+    /* 精灵图取不到时自动退回圆点，避免整层点位凭空消失 */
+    if (spriteOK) {
+      var probe = new Image();
+      probe.onerror = function () {
+        spriteOK = false;
+        root.style.removeProperty('--sm-spr');
+        Object.keys(pointLayers).forEach(function (k) { map.removeLayer(pointLayers[k]); });
+        pointLayers = {}; ptBox.innerHTML = '';
+        buildPoints();
+      };
+      probe.src = SPRITE;
+    }
+
+    /* 缩小到远景时整体压小图标 */
+    function syncPoiScale() { root.classList.toggle('sm-far', map.getZoom() < -1.05); }
+    map.on('zoomend', syncPoiScale); syncPoiScale();
+    ptBox.addEventListener('click', function (e) {
+      var c = e.target.closest('.sm-chip');
+      if (!c) return;
+      var k = c.getAttribute('data-p');
+      var g = pointLayers[k];
+      if (!g) return;
+      var on = c.classList.toggle('on');
+      ptVisible[k] = on;
+      if (on) map.addLayer(g); else map.removeLayer(g);
+    });
+
+    cfg.regions.forEach(function (r) {
+      var s = r.out === 3 ? 13 : r.out === 2 ? 10 : 8;
+      var html = '<div class="sm-mk" style="color:' + OUT_COLOR[r.out] + '">' +
+        '<div class="ring" style="width:' + (s * 2.9) + 'px;height:' + (s * 2.9) + 'px"></div>' +
+        '<div class="ring" style="width:' + (s * 1.9) + 'px;height:' + (s * 1.9) + 'px;opacity:.55"></div>' +
+        '<div class="core" style="width:' + s + 'px;height:' + s + 'px"></div>' +
+        '<div class="lbl">' + esc(r.name) + '</div></div>';
+      var m = L.marker(px2ll(r.px, r.py), {
+        icon: L.divIcon({ className: '', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }),
+        zIndexOffset: 600 + r.out * 100
+      });
+      m.bindPopup(regionPopup(r), { maxWidth: 300, offset: L.point(0, -6) });
+      m.addTo(regionLayer);
+      markers[r.id] = m;
+    });
+
+    cfg.keys.forEach(function (k) {
+      var m = L.marker(px2ll(k.px, k.py), {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="sm-keyhalo"></div><div class="sm-keydot"></div>',
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        }),
+        zIndexOffset: 500
+      });
+      m.bindTooltip(esc(k.name) + ' · ' + esc(k.use), { direction: 'top', offset: [0, -9], opacity: 1 });
+      m.bindPopup(keyPopup(k), { maxWidth: 280, offset: L.point(0, -4) });
+      m.addTo(keyLayer);
+    });
+
+    var filter = 'all';
+    function renderList() {
+      var rows = cfg.regions.filter(function (r) {
+        if (filter === 'all') return true;
+        if (filter === 'high') return r.out === 3;
+        if (filter === 'key') return r.keys > 0;
+        return r.keys === 0;
+      });
+      var lrows = cfg.regions.filter(function (r) { return !!floorList(r.group); }).concat(standaloneLayers());
+      listEl.innerHTML =
+        '<div class="sm-glabel">区域锚点 · ' + rows.length + '</div>' +
+        rows.map(function (r) {
+          return '<div class="sm-item" data-id="' + r.id + '">' +
+            '<i class="sm-dot sm-dot-o' + r.out + '"></i>' +
+            '<div class="sm-meta"><div class="sm-nm">' + esc(r.name) + '</div>' +
+            '<div class="sm-sub">产出' + OUT_TEXT[r.out] + '</div></div>' +
+            (r.keys ? '<span class="sm-badge k">' + r.keys + ' 钥匙</span>' : '<span class="sm-badge">—</span>') +
+            '</div>';
+        }).join('') +
+        '<div class="sm-glabel">分层地图 · ' + lrows.length + '</div>' +
+        lrows.map(function (r) {
+          var n = floorList(r.group).length - 1;
+          return '<div class="sm-item" data-layer="' + r.group + '">' +
+            '<i class="sm-dot sm-dot-o' + r.out + '"></i>' +
+            '<div class="sm-meta"><div class="sm-nm">' + esc(r.name) + '</div>' +
+            '<div class="sm-sub">' + (n > 0 ? n + ' 个楼层' : '仅区域总览') + '</div></div>' +
+            '<span class="sm-badge layer">分层</span></div>';
+        }).join('') +
+        '<div class="sm-glabel">钥匙卡使用点 · ' + cfg.keys.length + '</div>' +
+        cfg.keys.map(function (k) {
+          return '<div class="sm-item" data-key="' + k.id + '">' +
+            '<i class="sm-dot sm-dot-key"></i>' +
+            '<div class="sm-meta"><div class="sm-nm">' + esc(k.name) + '</div>' +
+            '<div class="sm-sub">' + esc(k.use) + '</div></div></div>';
+        }).join('');
+    }
+    renderList();
+
+    listEl.addEventListener('click', function (e) {
+      var it = e.target.closest('.sm-item');
+      if (!it) return;
+      listEl.querySelectorAll('.sm-item').forEach(function (n) { n.classList.remove('active'); });
+      it.classList.add('active');
+      if (layerState && !it.dataset.layer) exitLayer();
+      if (it.dataset.layer) {
+        var lr = cfg.regions.filter(function (x) { return String(x.group) === it.dataset.layer; })[0] ||
+                 standaloneLayers().filter(function (x) { return String(x.group) === it.dataset.layer; })[0];
+        if (lr) enterLayer(lr);
+        return;
+      }
+      if (it.dataset.id) {
+        var r = cfg.regions.filter(function (x) { return x.id === +it.dataset.id; })[0];
+        map.flyTo(px2ll(r.px, r.py), 0.6, { duration: 0.7 });
+        setTimeout(function () { markers[r.id].openPopup(); }, 720);
+      } else {
+        var k = cfg.keys.filter(function (x) { return x.id === +it.dataset.key; })[0];
+        map.flyTo(px2ll(k.px, k.py), 0.9, { duration: 0.7 });
+      }
+    });
+
+    /* 点位类型切换由 .sm-ptfilters 自己处理，此处不再拦截 */
+
+    function regionPopup(r) {
+      var ks = cfg.keys.filter(function (k) { return k.region === r.name; });
+      return '<div class="sm-pop">' +
+        '<h4>' + esc(r.name) + '<span class="sm-tag" style="background:' + OUT_COLOR[r.out] + '22;color:' + OUT_COLOR[r.out] + '">产出 ' + OUT_TEXT[r.out] + '</span></h4>' +
+        '<div class="sm-row"><span>钥匙卡</span><span>' + ks.length + ' 张</span></div>' +
+        '<div class="sm-row"><span>分层</span><span>' + esc(regionLayers(r)) + '</span></div>' +
+
+        (ks.length ? '<div class="sm-keys">' + ks.map(function (k) { return '<div>' + esc(k.name) + '</div>'; }).join('') + '</div>' : '') +
+        '</div>';
+    }
+    function keyPopup(k) {
+      return '<div class="sm-pop">' +
+        '<h4>' + esc(k.name) + '</h4>' +
+        '<div class="sm-row"><span>使用点</span><span>' + esc(k.use) + '</span></div>' +
+        '<div class="sm-row"><span>归属区域</span><span>' + esc(k.region) + '</span></div>' +
+        '</div>';
+    }
+
+    root._smTeardown = function () {
+      if (ro) { try { ro.disconnect(); } catch (e) {} }
+      window.removeEventListener('resize', applyLayout);
+      try { map.remove(); } catch (e) {}
+    };
+  }
+
+  /* 数据页地址：站内走 index.php?action=raw，本地调试读静态文件 */
+  function localDev() {
+    return location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  }
+
+  function loadData(diff, cb) {
+    if (CACHE[diff]) { cb(CACHE[diff]); return; }
+    if (localDev()) {
+      fetch(DATA_LOCAL[diff], { cache: 'no-cache' }).then(function (r) { return r.json(); })
+        .then(function (d) { CACHE[diff] = d; cb(d); })
+        .catch(function () { cb(null); });
+      return;
+    }
+    /* 每个难度一个数据页；maxage=0 让 CDN 每次回源，改完立即生效 */
+    var title = DATA_TITLES[diff];
+    var url = rawUrl(title, 'application/json');
+    if (!url) { cb(null); return; }
+    fetch(url + '&maxage=0&smaxage=0', { credentials: 'same-origin', cache: 'no-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (t) { CACHE[diff] = JSON.parse(t); cb(CACHE[diff]); })
+      .catch(function (e) {
+        console.warn('[StrinovaMap] 点位数据加载失败', title, e);
+        cb(null);
+      });
+  }
+
+  function showError(root, diff) {
+    root.innerHTML = '<div class="sm-loading sm-err"><b>点位数据加载失败</b><span>数据页：' + esc(DATA_TITLES[diff]) + '</span></div>';
+  }
+
+  /* 切换难度：先保留当前地图，新数据到位后整块重建 */
+  function switchDiff(root, diff) {
+    var code = root.getAttribute('data-map') || '4203';
+    root._smReq = diff;
+    var mapEl = root.querySelector('.sm-map');
+    if (mapEl && !mapEl.querySelector('.sm-loading')) {
+      var l = document.createElement('div');
+      l.className = 'sm-loading';
+      l.textContent = '地图加载中…';
+      mapEl.appendChild(l);
+    }
+    loadData(diff, function (data) {
+      if (root._smReq !== diff) return;
+      var cfg = data && data[code];
+      if (!cfg) {
+        var err = root.querySelector('.sm-map .sm-loading');
+        if (err) {
+          err.className = 'sm-loading sm-err';
+          err.innerHTML = '<b>点位数据加载失败</b><span>数据页：' + esc(DATA_TITLES[diff]) + '</span>';
+        }
+        return;
+      }
+      renderMap(root, cfg, diff);
+    });
+  }
+
+  function boot() {
+    var roots = document.querySelectorAll('.sm-app[data-map]');
+    if (!roots.length) return;
+    ensureLeaflet(function () {
+      Array.prototype.forEach.call(roots, function (root) {
+        var diff = root.getAttribute('data-diff') || 'base';
+        root.dataset.smDiff = diff;
+        loadData(diff, function (data) {
+          var code = root.getAttribute('data-map') || '4203';
+          var cfg = data && data[code];
+          if (!cfg) { showError(root, diff); return; }
+          renderMap(root, cfg, diff);
+        });
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script></includeonly>

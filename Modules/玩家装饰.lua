@@ -161,6 +161,7 @@ end
 p["聊天气泡"] = function (frame)
 	local data = mw.loadData("模块:玩家装饰/ChatBubblesData")
 	local args = generate_gallery_args(frame, data, nil, {
+		heights = '200px',
 		itemType = 'ChatBubbles',
 		filePattern = '聊天气泡_%d.png',
 	})
